@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Star, Heart, Plus, Check, Clock, Flame, Sparkles, ChevronRight, Eye, Store, Award, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { useOrders } from "../context/OrderContext";
 
@@ -171,6 +172,7 @@ export function LatestFoodCard({
   index?: number;
   isVisible?: boolean;
 }) {
+  const router = useRouter();
   const { requireAuth } = useAuth();
   const { addToCart } = useOrders();
   const [isLiked, setIsLiked] = useState(false);
@@ -178,6 +180,13 @@ export function LatestFoodCard({
   const [imgSrc, setImgSrc] = useState(item.imageUrl);
   const FALLBACK_IMAGE =
     "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
+
+  const handleCardClick = () => {
+    try {
+      sessionStorage.setItem("selectedFood", JSON.stringify(item));
+    } catch {}
+    router.push(`/Food/${item.id}`);
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -198,11 +207,12 @@ export function LatestFoodCard({
 
   return (
     <div
+      onClick={handleCardClick}
       style={{
         transitionDelay: `${isVisible ? index * 75 : 0}ms`,
         transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
       }}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white border border-gray-200/80 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl hover:border-emerald-300 ${
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white border border-gray-200/80 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl hover:border-emerald-300 cursor-pointer ${
         isVisible
           ? "opacity-100 translate-y-0 scale-100"
           : "opacity-0 translate-y-8 scale-95"

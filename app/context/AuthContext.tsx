@@ -1,8 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { CheckCircle2, Gift } from 'lucide-react';
-import LoginModal from '../components/LoginModal';
 
 export type UserCoupon = {
   id: string;
@@ -126,6 +126,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const AUTH_STORAGE_KEY = 'tastybyte_auth_user_v1';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
@@ -495,8 +496,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       setPendingCallback(null);
     }
-    setIsLoginModalOpen(true);
-  }, []);
+    // Navigate directly to the login page instead of opening a modal
+    if (typeof window !== 'undefined') {
+      const currentPath = window.location.pathname + window.location.search;
+      const targetUrl =
+        currentPath && currentPath !== '/login' && currentPath !== '/signin'
+          ? `/login?redirect=${encodeURIComponent(currentPath)}`
+          : '/login';
+      router.push(targetUrl);
+    }
+  }, [router]);
 
   const closeLoginModal = useCallback(() => {
     setIsLoginModalOpen(false);
@@ -509,14 +518,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         action();
         return true;
       } else {
-        openLoginModal(
-          message || 'Please log in first to order menu items and proceed to checkout.',
-          action
-        );
+        if (action) {
+          setPendingCallback(() => action);
+        }
+        if (typeof window !== 'undefined') {
+          const currentPath = window.location.pathname + window.location.search;
+          const targetUrl =
+            currentPath && currentPath !== '/login' && currentPath !== '/signin'
+              ? `/login?redirect=${encodeURIComponent(currentPath)}`
+              : '/login';
+          router.push(targetUrl);
+        }
         return false;
       }
     },
-    [isLoggedIn, openLoginModal]
+    [isLoggedIn, router]
   );
 
   return (
@@ -554,12 +570,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* High-End Login & Registration Modal */}
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={closeLoginModal}
-        promptMessage={loginPromptMessage}
-      />
+      {/* Dedicated Google-style login page is used via /login navigation */}
     </AuthContext.Provider>
   );
 }

@@ -220,34 +220,37 @@ export default function Navbar() {
                   )}
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => openLoginModal('Sign in to your TastyByte account to order food.')}
+                <Link
+                  href="/login"
                   className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
                   aria-label="User Login"
                 >
                   <User size={15} />
                   <span>Login / Sign In</span>
-                </button>
+                </Link>
               )}
             </div>
 
             {/* Mobile Actions (User & Hamburger) */}
             <div className="md:hidden flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  if (isLoggedIn) {
-                    setIsProfileModalOpen(true);
-                  } else {
-                    openLoginModal('Sign in to your TastyByte account to order food.');
-                  }
-                }}
-                className="p-2 rounded-xl text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                aria-label="User Profile"
-              >
-                <User size={20} className={isLoggedIn ? 'text-emerald-600' : 'text-gray-700'} />
-              </button>
+              {isLoggedIn ? (
+                <button
+                  type="button"
+                  onClick={() => setIsProfileModalOpen(true)}
+                  className="p-2 rounded-xl text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+                  aria-label="User Profile"
+                >
+                  <User size={20} className="text-emerald-600" />
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  className="p-2 rounded-xl text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+                  aria-label="User Login"
+                >
+                  <User size={20} className="text-gray-700" />
+                </Link>
+              )}
 
               <button
                 onClick={() => setIsOpen(!isOpen)}
@@ -286,20 +289,26 @@ export default function Navbar() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  if (isLoggedIn) {
+              {isLoggedIn ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
                     setIsProfileModalOpen(true);
-                  } else {
-                    openLoginModal('Sign in to your TastyByte account to order food.');
-                  }
-                }}
-                className="text-xs font-bold text-emerald-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 cursor-pointer"
-              >
-                {isLoggedIn ? 'Edit Profile' : 'Login'}
-              </button>
+                  }}
+                  className="text-xs font-bold text-emerald-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 cursor-pointer"
+                >
+                  Edit Profile
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setIsOpen(false)}
+                  className="text-xs font-bold text-emerald-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 cursor-pointer"
+                >
+                  Login
+                </Link>
+              )}
             </div>
 
             {/* Mobile Rewards Shortcut */}

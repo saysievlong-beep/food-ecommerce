@@ -11,8 +11,12 @@ import {
   Heart,
   ArrowRight,
   ShoppingBag,
+  Eye,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "../context/AuthContext";
+import { useOrders } from "../context/OrderContext";
 
 export interface DiscountMenuItem {
   id: string;
@@ -110,7 +114,7 @@ export const DISCOUNT_MENU_ITEMS: DiscountMenuItem[] = [
     reviewsCount: 128,
     discountBadge: "46% OFF",
     imageSrc:
-      "https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=800&q=80",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSB4Bu6-_G61wpIuO8IDsWkiEiv5CdWfSMJhniFgmqLlw&s=10",
     description:
       "Flash-fried wild tender squid rings, charred Amalfi lemon wedges, fresh parsley, and smoked paprika garlic aioli dip.",
     prepTime: "10 min",
@@ -323,18 +327,59 @@ export function FrontSpotlightCard({
   item: DiscountMenuItem;
   onOrderAction?: (item: DiscountMenuItem) => void;
 }) {
+  const router = useRouter();
+  const { requireAuth } = useAuth();
+  const { addToCart } = useOrders();
   const [isLiked, setIsLiked] = useState(false);
   const [isOrdered, setIsOrdered] = useState(false);
 
+  const handleCardClick = () => {
+    try {
+      sessionStorage.setItem(
+        "selectedFood",
+        JSON.stringify({
+          id: item.id,
+          name: item.title,
+          category: "Special Promotion",
+          categoryId: "promotion",
+          price: item.discountPrice,
+          originalPrice: item.originalPrice,
+          rating: item.rating,
+          reviews: item.reviewsCount,
+          description: item.description,
+          imageUrl: item.imageSrc,
+          tag: item.discountBadge,
+          prepTime: item.prepTime,
+          calories: item.calories,
+        })
+      );
+    } catch {}
+    router.push(`/Food/${item.id}`);
+  };
+
   const handleOrder = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsOrdered(true);
-    onOrderAction?.(item);
-    setTimeout(() => setIsOrdered(false), 1800);
+    requireAuth(() => {
+      setIsOrdered(true);
+      addToCart({
+        id: item.id,
+        name: item.title,
+        category: "Special Promotion",
+        categoryId: "promotion",
+        price: item.discountPrice,
+        imageUrl: item.imageSrc,
+        quantity: 1,
+      });
+      onOrderAction?.(item);
+      setTimeout(() => setIsOrdered(false), 1800);
+    }, `Please log in to order ${item.title}.`);
   };
 
   return (
-    <div className="group relative flex flex-col justify-between w-full h-full rounded-3xl overflow-hidden bg-white border border-gray-200/90 shadow-xs hover:shadow-xl hover:border-emerald-300 transition-all duration-300">
+    <div
+      onClick={handleCardClick}
+      className="group relative flex flex-col justify-between w-full h-full rounded-3xl overflow-hidden bg-white border border-gray-200/90 shadow-xs hover:shadow-xl hover:border-emerald-300 transition-all duration-300 cursor-pointer"
+    >
       {/* 1. Picture Container with 3. Button Heart */}
       <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-slate-100 shrink-0">
         <img
@@ -347,6 +392,14 @@ export function FrontSpotlightCard({
         {/* Ambient Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
 
+        {/* View Details Hover Badge */}
+        <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+          <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 text-gray-900 text-xs font-extrabold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-200 border border-gray-100">
+            <Eye size={14} className="text-emerald-600 stroke-[2.5]" />
+            <span>View Dish Details</span>
+          </span>
+        </div>
+
         {/* 3. Button Heart */}
         <button
           type="button"
@@ -354,7 +407,7 @@ export function FrontSpotlightCard({
             e.stopPropagation();
             setIsLiked(!isLiked);
           }}
-          className={`absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-90 shadow-sm ${
+          className={`absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-90 shadow-sm z-10 ${
             isLiked
               ? "bg-rose-50 text-rose-500"
               : "bg-white/85 text-gray-700 hover:bg-white hover:text-rose-500"
@@ -393,14 +446,14 @@ export function FrontSpotlightCard({
             onClick={handleOrder}
             className={`flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95 shadow-xs ${
               isOrdered
-                ? "bg-emerald-600 text-white"
+                ? "bg-emerald-700 text-white"
                 : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20 hover:shadow-md"
             }`}
           >
             {isOrdered ? (
               <>
                 <Check size={14} className="stroke-[3]" />
-                <span>Ordered!</span>
+                <span>Added to Cart!</span>
               </>
             ) : (
               <>
@@ -425,18 +478,59 @@ export function SwiperBlockCard({
   item: DiscountMenuItem;
   onOrderAction?: (item: DiscountMenuItem) => void;
 }) {
+  const router = useRouter();
+  const { requireAuth } = useAuth();
+  const { addToCart } = useOrders();
   const [isLiked, setIsLiked] = useState(false);
   const [isOrdered, setIsOrdered] = useState(false);
 
+  const handleCardClick = () => {
+    try {
+      sessionStorage.setItem(
+        "selectedFood",
+        JSON.stringify({
+          id: item.id,
+          name: item.title,
+          category: "Special Promotion",
+          categoryId: "promotion",
+          price: item.discountPrice,
+          originalPrice: item.originalPrice,
+          rating: item.rating,
+          reviews: item.reviewsCount,
+          description: item.description,
+          imageUrl: item.imageSrc,
+          tag: item.discountBadge,
+          prepTime: item.prepTime,
+          calories: item.calories,
+        })
+      );
+    } catch {}
+    router.push(`/Food/${item.id}`);
+  };
+
   const handleOrder = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsOrdered(true);
-    onOrderAction?.(item);
-    setTimeout(() => setIsOrdered(false), 1800);
+    requireAuth(() => {
+      setIsOrdered(true);
+      addToCart({
+        id: item.id,
+        name: item.title,
+        category: "Special Promotion",
+        categoryId: "promotion",
+        price: item.discountPrice,
+        imageUrl: item.imageSrc,
+        quantity: 1,
+      });
+      onOrderAction?.(item);
+      setTimeout(() => setIsOrdered(false), 1800);
+    }, `Please log in to order ${item.title}.`);
   };
 
   return (
-    <div className="group relative flex flex-row items-stretch w-[330px] sm:w-[410px] xl:w-[430px] h-[155px] shrink-0 overflow-hidden rounded-3xl bg-white border border-gray-200/90 shadow-xs hover:shadow-xl hover:border-emerald-300 transition-all duration-300 hover:-translate-y-1 select-none">
+    <div
+      onClick={handleCardClick}
+      className="group relative flex flex-row items-stretch w-[330px] sm:w-[410px] xl:w-[430px] h-[155px] shrink-0 overflow-hidden rounded-3xl bg-white border border-gray-200/90 shadow-xs hover:shadow-xl hover:border-emerald-300 transition-all duration-300 hover:-translate-y-1 select-none cursor-pointer"
+    >
       {/* 1. Picture Container with 3. Button Heart */}
       <div className="relative w-36 sm:w-44 shrink-0 overflow-hidden bg-slate-100">
         <img
@@ -449,6 +543,14 @@ export function SwiperBlockCard({
         {/* Ambient Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
 
+        {/* View Details Hover Badge */}
+        <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-gray-900 text-[10px] font-extrabold shadow-sm">
+            <Eye size={12} className="text-emerald-600 stroke-[2.5]" />
+            <span>View</span>
+          </span>
+        </div>
+
         {/* 3. Button Heart */}
         <button
           type="button"
@@ -456,7 +558,7 @@ export function SwiperBlockCard({
             e.stopPropagation();
             setIsLiked(!isLiked);
           }}
-          className={`absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-md transition-all active:scale-90 shadow-sm ${
+          className={`absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-md transition-all active:scale-90 shadow-sm z-10 ${
             isLiked
               ? "bg-rose-50 text-rose-500"
               : "bg-white/80 text-gray-700 hover:bg-white hover:text-rose-500"
@@ -568,7 +670,7 @@ export default function PromotionDiscountSection() {
   };
 
   const handleClaim = (item: DiscountMenuItem) => {
-    setClaimedToast(`Claimed discount coupon "${item.couponCode}" for ${item.title}!`);
+    setClaimedToast(`Added "${item.title}" to cart! ($${item.discountPrice.toFixed(2)})`);
     setTimeout(() => setClaimedToast(null), 3500);
   };
 
@@ -597,7 +699,7 @@ export default function PromotionDiscountSection() {
           {/* Navigation Controls */}
           <div className="flex items-center gap-3 self-start md:self-auto">
             <Link
-              href="/Food"
+              href="/Food?category=promotion"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 px-4 py-2 rounded-xl transition-colors"
             >
               <span>Explore All Dishes</span>

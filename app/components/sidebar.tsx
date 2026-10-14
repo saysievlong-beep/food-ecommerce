@@ -17,6 +17,7 @@ import {
   ShoppingBag,
   Store,
   Hamburger,
+  Flame,
 } from "lucide-react";
 
 type Category = {
@@ -28,6 +29,7 @@ type Category = {
 
 const CATEGORIES: Category[] = [
   { id: "all", label: "All dishes", icon: UtensilsCrossed, count: 128 },
+  { id: "promotion", label: "Special Promotions", icon: Flame, count: 13 },
   { id: "pizza", label: "Pizza", icon: Pizza, count: 18 },
   { id: "burgers", label: "Burgers", icon: Hamburger, count: 14 },
   { id: "sushi", label: "Sushi", icon: Fish, count: 22 },

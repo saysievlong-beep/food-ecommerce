@@ -180,7 +180,7 @@ function OrdersPageContent() {
     }
 
     if (!isLoggedIn) {
-      openLoginModal("Please sign in to use your discount coupon.");
+      router.push("/login?redirect=/Orders");
       return;
     }
 
@@ -277,9 +277,7 @@ function OrdersPageContent() {
   const handleConfirmOrder = () => {
     if (cartItems.length === 0) return;
     if (!isLoggedIn) {
-      openLoginModal("Please sign in to confirm and place your order.", () => {
-        handleConfirmOrder();
-      });
+      router.push("/login?redirect=/Orders");
       return;
     }
 

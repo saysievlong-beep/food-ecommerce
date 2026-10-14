@@ -6,26 +6,10 @@ import { useAuth } from "../context/AuthContext";
 import { useOrders, calculateItemRewardPoints, isDoublePointItem } from "../context/OrderContext";
 import FoodDetailModal from "./FoodDetailModal";
 import Link from "next/link";
-import router from "next/router";
+import { useRouter } from "next/navigation";
 
-export type FoodMenuItem = {
-  id: string;
-  name: string;
-  category: string;
-  categoryId: string;
-  price: number;
-  originalPrice?: number;
-  rating: number;
-  reviews: number;
-  description: string;
-  imageUrl: string;
-  tag?: string;
-  prepTime?: string;
-  calories?: number;
-  spicyLevel?: number;
-  isVegetarian?: boolean;
-  isNew?: boolean;
-};
+import { FoodMenuItem } from "./foodData";
+export type { FoodMenuItem };
 
 export type PictureCardProps = {
   item: FoodMenuItem;
@@ -40,6 +24,7 @@ export default function PictureCard({
   onViewDetailsAction,
   index = 0,
 }: PictureCardProps) {
+  const router = useRouter();
   const { requireAuth } = useAuth();
   const { addToCart } = useOrders();
   const [isLiked, setIsLiked] = useState(false);
@@ -51,12 +36,16 @@ export default function PictureCard({
 
   const pointsEarned = calculateItemRewardPoints(item);
   const isDouble = isDoublePointItem(item);
+  const handleCardClick = () => {
+  // Save the food that was clicked
+  sessionStorage.setItem(
+    "selectedFood",
+    JSON.stringify(item)
+  );
 
- const handleCardClick = () => {
+  // Go to detail page
   router.push(`/Food/${item.id}`);
 };
-  // const relatedFoods = FOOD_ITEMS.filter((foodMenuItem) => foodMenuItem.categoryId === item.categoryId && foodMenuItem.id !== item.id);
-
   const handleAdd = () => {
     setIsAdded(true);
     addToCart({

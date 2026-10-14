@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Star, Sparkles, Plus, Check } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useOrders } from "../context/OrderContext";
@@ -99,9 +100,31 @@ export function FoodCard({
   index = 0,
   isVisible = true,
 }: FoodCardProps) {
+  const router = useRouter();
   const { requireAuth } = useAuth();
   const { addToCart } = useOrders();
   const [isAdded, setIsAdded] = useState(false);
+
+  const handleCardClick = () => {
+    try {
+      sessionStorage.setItem(
+        "selectedFood",
+        JSON.stringify({
+          id,
+          name,
+          category: category || "Trending",
+          categoryId: category?.toLowerCase().includes("pizza") ? "pizza" : category?.toLowerCase().includes("burger") ? "burgers" : category?.toLowerCase().includes("sushi") ? "sushi" : "pizza",
+          price,
+          rating: rating || 4.8,
+          reviews: reviews || 50,
+          description,
+          imageUrl,
+          tag,
+        })
+      );
+    } catch {}
+    router.push(`/Food/${id}`);
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -122,11 +145,12 @@ export function FoodCard({
 
   return (
     <div
+      onClick={handleCardClick}
       style={{
         transitionDelay: `${isVisible ? index * 90 : 0}ms`,
         transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
       }}
-      className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-white border border-gray-200 shadow-xs transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lg hover:border-emerald-200 ${
+      className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-white border border-gray-200 shadow-xs transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lg hover:border-emerald-300 cursor-pointer ${
         isVisible
           ? "opacity-100 translate-y-0 scale-100"
           : "opacity-0 translate-y-8 scale-90"

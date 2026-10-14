@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Zap, Flame, Clock, Star, Plus, Check, Heart, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { useOrders } from "../context/OrderContext";
 
@@ -134,11 +135,19 @@ export function FlashSaleCard({
   index?: number;
   isVisible?: boolean;
 }) {
+  const router = useRouter();
   const { requireAuth } = useAuth();
   const { addToCart } = useOrders();
   const [isLiked, setIsLiked] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const percentClaimed = Math.min(100, Math.round((item.soldCount / item.totalStock) * 100));
+
+  const handleCardClick = () => {
+    try {
+      sessionStorage.setItem("selectedFood", JSON.stringify(item));
+    } catch {}
+    router.push(`/Food/${item.id}`);
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -159,11 +168,12 @@ export function FlashSaleCard({
 
   return (
     <div
+      onClick={handleCardClick}
       style={{
         transitionDelay: `${index * 60}ms`,
         transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
       }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white border border-rose-100 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-rose-300 opacity-100 translate-y-0"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white border border-rose-100 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-rose-300 opacity-100 translate-y-0 cursor-pointer"
     >
       {/* Media Image */}
       <div className="relative h-48 w-full overflow-hidden bg-rose-50/50">

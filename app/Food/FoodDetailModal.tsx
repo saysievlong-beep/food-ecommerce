@@ -113,6 +113,7 @@ export default function FoodDetailModal({
       onClose();
     }, 900);
   };
+  
 
   return (
     <div
