@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   User,
   LogIn,
@@ -16,21 +16,31 @@ import {
   CheckCircle2,
   ChevronDown,
   Gift,
+  ShieldCheck,
+  Globe,
+  Check,
+  Search,
 } from 'lucide-react';
 import PersonalInfoModal from './PersonalInfoModal';
 import RewardCouponModal from './RewardCouponModal';
 import { useAuth } from '../context/AuthContext';
 import { useOrders } from '../context/OrderContext';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
+  const [langSearch, setLangSearch] = useState('');
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isRewardModalOpen, setIsRewardModalOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const langMenuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
 
+  const { selectedCountry, setCountryLanguage, allCountries } = useLanguage();
   const { isLoggedIn, user, openLoginModal, logout } = useAuth();
   const { orders, totalCartCount } = useOrders();
   const displayName = user?.name || 'Alex Vance';
@@ -45,16 +55,41 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close user dropdown when clicking outside
+  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setIsUserMenuOpen(false);
       }
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setIsLangMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const adminRoles = [
+    'Super Admin',
+    'Restaurant Manager',
+    'Store Manager',
+    'Kitchen Dispatcher',
+    'Kitchen / Chef Staff',
+    'Dispatch & Riders',
+    'Inventory Controller',
+    'Admin',
+  ];
+  const isAdmin = Boolean(isLoggedIn && user?.role && adminRoles.includes(user.role));
+
+  const handleLogoutAction = () => {
+    const wasAdmin = isAdmin;
+    logout();
+    setIsUserMenuOpen(false);
+    setIsOpen(false);
+    if (wasAdmin && (pathname?.startsWith('/admin') || pathname?.startsWith('/pos'))) {
+      router.push('/');
+    }
+  };
 
   const navLinks = [
     { name: 'Home', href: '/' },
@@ -73,21 +108,21 @@ export default function Navbar() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Grid layout ensuring logo, centered nav, and right user button */}
-          <div className="grid grid-cols-2 md:grid-cols-3 h-16 items-center">
+          {/* Flexible responsive header layout */}
+          <div className="flex items-center justify-between h-16 gap-3 sm:gap-4">
 
             {/* Logo (Left aligned) */}
-            <div className="flex justify-start">
+            <div className="flex items-center shrink-0">
               <Link
                 href="/"
-                className="text-2xl font-bold text-emerald-600 hover:text-emerald-700 transition-colors flex items-center gap-1.5"
+                className="text-xl sm:text-2xl font-black text-emerald-600 hover:text-emerald-700 transition-colors flex items-center gap-1.5 tracking-tight"
               >
                 <span>TastyByte</span>
               </Link>
             </div>
 
-            {/* Desktop Navigation (Centered with Active Dot) */}
-            <div className="hidden md:flex justify-center space-x-8">
+            {/* Desktop & Tablet Navigation (Centered with Active Dot) */}
+            <div className="hidden md:flex items-center justify-center space-x-5 lg:space-x-8 flex-1 px-2 lg:px-4">
               {navLinks.map((link) => {
                 const isActive =
                   pathname === link.href ||
@@ -99,7 +134,7 @@ export default function Navbar() {
                     href={link.href}
                     className={`relative py-1 text-sm font-semibold transition-colors duration-200 flex flex-col items-center ${
                       isActive
-                        ? 'text-emerald-600'
+                        ? 'text-emerald-600 font-bold'
                         : 'text-gray-700 hover:text-emerald-600'
                     }`}
                   >
@@ -112,14 +147,116 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* Right: User Profile / Login Button (Desktop) */}
-            <div className="hidden md:flex justify-end items-center" ref={userMenuRef}>
+            {/* Right: User Profile / Responsive Login Button & Mobile Actions */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0" ref={userMenuRef}>
+              {/* Country & Language Selector (Replaces Admin Portal) */}
+              <div className="relative" ref={langMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white hover:bg-emerald-50/50 border border-gray-200 text-gray-800 text-xs font-semibold transition-all shadow-2xs hover:border-emerald-300 cursor-pointer"
+                  title="Select Country & Language"
+                  aria-label="Select Country and Language"
+                >
+                  <span className="text-sm sm:text-base leading-none">{selectedCountry.flag}</span>
+                  <span className="font-bold text-gray-800 hidden md:inline text-xs">{selectedCountry.nativeName}</span>
+                  <span className="font-bold text-gray-800 md:hidden text-xs">{selectedCountry.code.split('-')[0].toUpperCase()}</span>
+                  <ChevronDown
+                    size={13}
+                    className={`text-gray-400 transition-transform duration-200 ${
+                      isLangMenuOpen ? 'rotate-180 text-emerald-600' : ''
+                    }`}
+                  />
+                </button>
+
+                {/* Dropdown Menu */}
+                {isLangMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 z-50 animate-fadeIn">
+                    <div className="px-3.5 py-2 border-b border-gray-100 flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-gray-800">
+                        <Globe size={14} className="text-emerald-600" />
+                        <span>Country &amp; Language</span>
+                      </div>
+                      <span className="text-[10px] text-gray-400 font-semibold uppercase">
+                        {allCountries.length} Countries
+                      </span>
+                    </div>
+
+                    {/* Instant Search Bar */}
+                    <div className="p-2.5 border-b border-gray-100 bg-gray-50/70">
+                      <div className="relative">
+                        <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <input
+                          type="text"
+                          value={langSearch}
+                          onChange={(e) => setLangSearch(e.target.value)}
+                          placeholder="Search country or language..."
+                          className="w-full pl-7 pr-3 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:border-emerald-500 focus:outline-none text-gray-800 placeholder:text-gray-400"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="max-h-64 overflow-y-auto py-1 divide-y divide-gray-50">
+                      {allCountries
+                        .filter((c) => {
+                          if (!langSearch.trim()) return true;
+                          const q = langSearch.toLowerCase();
+                          return (
+                            c.country.toLowerCase().includes(q) ||
+                            c.language.toLowerCase().includes(q) ||
+                            c.nativeName.toLowerCase().includes(q) ||
+                            (c.countryKh && c.countryKh.toLowerCase().includes(q)) ||
+                            c.code.toLowerCase().includes(q) ||
+                            c.currency.toLowerCase().includes(q)
+                          );
+                        })
+                        .map((c) => {
+                          const isSelected = selectedCountry.code === c.code;
+                          return (
+                            <button
+                              key={c.code}
+                              type="button"
+                              onClick={() => {
+                                setCountryLanguage(c.code);
+                                setIsLangMenuOpen(false);
+                                setLangSearch('');
+                              }}
+                              className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer text-left ${
+                                isSelected
+                                  ? 'bg-emerald-50/70 text-emerald-800 font-bold'
+                                  : 'text-gray-700 hover:bg-gray-50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="text-lg leading-none shrink-0">{c.flag}</span>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-bold leading-tight text-gray-900 truncate">
+                                    {c.nativeName} <span className="text-[10px] text-gray-400 font-normal">({c.language})</span>
+                                  </div>
+                                  <div className="text-[10px] text-gray-500 leading-tight truncate">
+                                    {c.country} · {c.currency} ({c.currencySymbol})
+                                  </div>
+                                </div>
+                              </div>
+
+                              {isSelected && (
+                                <Check size={14} className="text-emerald-600 stroke-[2.5] shrink-0 ml-2" />
+                              )}
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {isLoggedIn ? (
                 <div className="relative">
+                  {/* Desktop / Tablet User Button */}
                   <button
                     type="button"
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-800 transition-all cursor-pointer shadow-2xs"
+                    className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-800 transition-all cursor-pointer shadow-2xs"
                   >
                     <div className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                       {displayName.charAt(0).toUpperCase()}
@@ -133,6 +270,16 @@ export default function Navbar() {
                       </div>
                     </div>
                     <ChevronDown size={14} className="text-gray-500" />
+                  </button>
+
+                  {/* Mobile Small User Profile Button */}
+                  <button
+                    type="button"
+                    onClick={() => setIsProfileModalOpen(true)}
+                    className="sm:hidden p-2 rounded-xl text-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+                    aria-label="User Profile"
+                  >
+                    <User size={18} />
                   </button>
 
                   {/* User Dropdown Menu */}
@@ -201,15 +348,24 @@ export default function Navbar() {
                           <ShoppingBag size={14} className="text-emerald-600" />
                           <span>Food Menu &amp; Cart</span>
                         </Link>
+
+                        {/* Admin panel link strictly reserved for Admin accounts */}
+                        {isAdmin && (
+                          <Link
+                            href="/admin"
+                            onClick={() => setIsUserMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100/80 transition-colors rounded-xl mx-2 my-1 border border-emerald-200/60"
+                          >
+                            <ShieldCheck size={14} className="text-emerald-700" />
+                            <span>Admin &amp; Kitchen Panel</span>
+                          </Link>
+                        )}
                       </div>
 
                       <div className="border-t border-gray-100 pt-1">
                         <button
                           type="button"
-                          onClick={() => {
-                            logout();
-                            setIsUserMenuOpen(false);
-                          }}
+                          onClick={handleLogoutAction}
                           className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
                         >
                           <LogOut size={14} />
@@ -220,39 +376,24 @@ export default function Navbar() {
                   )}
                 </div>
               ) : (
+                /* Responsive Pill Button - matching user screenshot exactly! */
                 <button
                   type="button"
                   onClick={() => openLoginModal('Sign in to your TastyByte account to order food.')}
-                  className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="flex items-center gap-1.5 sm:gap-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border-2 border-slate-900 shadow-xs transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                   aria-label="User Login"
                 >
-                  <User size={15} />
-                  <span>Login / Sign In</span>
+                  <User size={14} className="shrink-0 stroke-[2.5]" />
+                  <span className="hidden min-[420px]:inline">Login / Sign In</span>
+                  <span className="min-[420px]:hidden">Sign In</span>
                 </button>
               )}
-            </div>
 
-            {/* Mobile Actions (User & Hamburger) */}
-            <div className="md:hidden flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  if (isLoggedIn) {
-                    setIsProfileModalOpen(true);
-                  } else {
-                    openLoginModal('Sign in to your TastyByte account to order food.');
-                  }
-                }}
-                className="p-2 rounded-xl text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                aria-label="User Profile"
-              >
-                <User size={20} className={isLoggedIn ? 'text-emerald-600' : 'text-gray-700'} />
-              </button>
-
+              {/* Mobile Hamburger Menu button */}
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 type="button"
-                className="p-2 rounded-xl text-gray-700 hover:text-emerald-600 focus:outline-none"
+                className="md:hidden p-2 rounded-xl text-gray-700 hover:text-emerald-600 hover:bg-emerald-50 focus:outline-none transition-colors cursor-pointer"
                 aria-label="Toggle menu"
               >
                 <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24">
@@ -271,35 +412,45 @@ export default function Navbar() {
         {isOpen && (
           <div className="md:hidden bg-white/95 backdrop-blur-md border-t border-gray-100 px-4 pt-2 pb-4 space-y-2 text-center shadow-lg">
             {/* User status in mobile drawer */}
-            <div className="p-3 bg-emerald-50 rounded-2xl flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+            <div className="p-3 bg-emerald-50 rounded-2xl flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                   {isLoggedIn ? displayName.charAt(0).toUpperCase() : <User size={16} />}
                 </div>
-                <div className="text-left">
-                  <div className="text-xs font-bold text-gray-900">
+                <div className="text-left truncate">
+                  <div className="text-xs font-bold text-gray-900 truncate">
                     {isLoggedIn ? displayName : 'Guest User'}
                   </div>
-                  <div className="text-[10px] text-emerald-700 font-semibold">
+                  <div className="text-[10px] text-emerald-700 font-semibold truncate">
                     {isLoggedIn ? `${user?.phone || user?.role || 'Personal Info'}` : 'Sign in to order food'}
                   </div>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  if (isLoggedIn) {
-                    setIsProfileModalOpen(true);
-                  } else {
+              {!isLoggedIn ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
                     openLoginModal('Sign in to your TastyByte account to order food.');
-                  }
-                }}
-                className="text-xs font-bold text-emerald-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 cursor-pointer"
-              >
-                {isLoggedIn ? 'Edit Profile' : 'Login'}
-              </button>
+                  }}
+                  className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-full border-2 border-slate-900 shadow-xs cursor-pointer active:scale-95 transition-all shrink-0"
+                >
+                  <User size={13} className="stroke-[2.5]" />
+                  <span>Login / Sign In</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setIsProfileModalOpen(true);
+                  }}
+                  className="text-xs font-bold text-emerald-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 cursor-pointer shrink-0"
+                >
+                  Edit Profile
+                </button>
+              )}
             </div>
 
             {/* Mobile Rewards Shortcut */}
@@ -360,6 +511,70 @@ export default function Navbar() {
                 {totalCartCount > 0 ? `${totalCartCount} in cart` : `${orders.length} orders`}
               </span>
             </Link>
+
+            {/* Mobile Country & Language Selector */}
+            <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
+              <div className="flex items-center justify-between mb-2">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
+                  <Globe size={14} className="text-emerald-600" />
+                  <span>Country &amp; Language</span>
+                </span>
+                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  {selectedCountry.flag} {selectedCountry.nativeName}
+                </span>
+              </div>
+              <div className="relative mb-2">
+                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  value={langSearch}
+                  onChange={(e) => setLangSearch(e.target.value)}
+                  placeholder="Search countries..."
+                  className="w-full pl-7 pr-3 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto">
+                {allCountries
+                  .filter((c) => {
+                    if (!langSearch.trim()) return true;
+                    const q = langSearch.toLowerCase();
+                    return (
+                      c.country.toLowerCase().includes(q) ||
+                      c.language.toLowerCase().includes(q) ||
+                      c.nativeName.toLowerCase().includes(q) ||
+                      (c.countryKh && c.countryKh.toLowerCase().includes(q)) ||
+                      c.code.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((c) => (
+                    <button
+                      key={c.code}
+                      type="button"
+                      onClick={() => setCountryLanguage(c.code)}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 text-left transition-colors cursor-pointer ${
+                        selectedCountry.code === c.code
+                          ? 'bg-emerald-600 text-white font-bold'
+                          : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
+                      }`}
+                    >
+                      <span className="text-sm shrink-0">{c.flag}</span>
+                      <span className="truncate">{c.nativeName}</span>
+                    </button>
+                  ))}
+              </div>
+            </div>
+
+            {/* Mobile Sign Out Button */}
+            {isLoggedIn && (
+              <button
+                type="button"
+                onClick={handleLogoutAction}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200/60 transition-colors cursor-pointer"
+              >
+                <LogOut size={14} />
+                <span>Sign Out ({displayName})</span>
+              </button>
+            )}
           </div>
         )}
       </nav>

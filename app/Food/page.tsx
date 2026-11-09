@@ -597,6 +597,18 @@ const FOOD_ITEMS: FoodMenuItem[] = [
   },
 ];
 
+const CATEGORY_TABS = [
+  { id: "all", label: "All Dishes", emoji: "🍽️", count: 128 },
+  { id: "pizza", label: "Pizza", emoji: "🍕", count: 18 },
+  { id: "burgers", label: "Burgers", emoji: "🍔", count: 14 },
+  { id: "sushi", label: "Sushi", emoji: "🍣", count: 22 },
+  { id: "soups", label: "Soups", emoji: "🍜", count: 9 },
+  { id: "salads", label: "Salads", emoji: "🥗", count: 16 },
+  { id: "vegan", label: "Vegan", emoji: "🌿", count: 11 },
+  { id: "drinks", label: "Drinks", emoji: "🥤", count: 20 },
+  { id: "desserts", label: "Desserts", emoji: "🍰", count: 18 },
+];
+
 const CATEGORY_META: Record<
   string,
   { label: string; count: number; description: string }
@@ -729,8 +741,8 @@ function FoodCatalogContent() {
         <Navbar />
 
         {/* Hero Header Banner */}
-        <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white py-7 px-4 sm:px-6 lg:px-8 shadow-sm">
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white py-6 sm:py-7 px-4 sm:px-6 lg:px-8 shadow-sm">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider mb-1">
                 <Sparkles size={15} className="text-amber-300" />
@@ -745,22 +757,22 @@ function FoodCatalogContent() {
             </div>
 
             {/* Header Right Stats */}
-            <div className="flex items-center gap-3 flex-wrap">
-              <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl border border-white/20">
                 <div className="text-left">
                   <div className="text-[10px] text-emerald-200 uppercase font-medium">
                     Menu Total
                   </div>
-                  <div className="text-base font-bold text-white">
+                  <div className="text-sm sm:text-base font-bold text-white">
                     {currentMeta.count} Items
                   </div>
                 </div>
-                <div className="h-7 w-px bg-white/20" />
+                <div className="h-6 sm:h-7 w-px bg-white/20" />
                 <div className="text-left">
                   <div className="text-[10px] text-emerald-200 uppercase font-medium">
                     Displayed
                   </div>
-                  <div className="text-base font-bold text-amber-300">
+                  <div className="text-sm sm:text-base font-bold text-amber-300">
                     {filteredItems.length}
                   </div>
                 </div>
@@ -771,7 +783,7 @@ function FoodCatalogContent() {
 
         {/* Loyalty Reward Info Strip */}
         <div className="bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-teal-500/10 border-b border-emerald-100 py-2.5 px-4 sm:px-6">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap text-xs">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="flex h-5 w-5 rounded-full bg-amber-500 text-white items-center justify-center text-[11px] font-black shrink-0 shadow-2xs">
                 ★
@@ -794,11 +806,11 @@ function FoodCatalogContent() {
         </div>
 
         {/* Main Content Layout */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex flex-col md:flex-row items-start gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+          <div className="flex flex-col md:flex-row items-start gap-6 lg:gap-8">
 
-            {/* Left Category Sidebar with amount of each menu */}
-            <div className="w-full md:w-64 shrink-0 sticky top-20">
+            {/* Left Category Sidebar (Desktop Only) */}
+            <div className="hidden md:block w-64 shrink-0 sticky top-20">
               <Sidebar
                 activeCategory={selectedCategory}
                 onSelectAction={(id) => setSelectedCategory(id)}
@@ -837,8 +849,47 @@ function FoodCatalogContent() {
             {/* Food Picture Cards Grid Area */}
             <div className="flex-1 w-full min-w-0">
 
+              {/* Mobile Category Horizontal Scrolling Navigation (Mobile Only) */}
+              <div className="md:hidden mb-4">
+                <div className="flex items-center justify-between mb-2 px-0.5">
+                  <span className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <span>Menu Categories</span>
+                  </span>
+                  <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full">
+                    {filteredItems.length} dishes
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
+                  {CATEGORY_TABS.map((cat) => {
+                    const isActive = selectedCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.id)}
+                        className={`flex items-center gap-1.5 shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-150 active:scale-95 cursor-pointer ${
+                          isActive
+                            ? "bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600/30"
+                            : "bg-white text-gray-700 border border-gray-200/90 hover:bg-emerald-50 hover:text-emerald-700"
+                        }`}
+                      >
+                        <span className="text-sm leading-none">{cat.emoji}</span>
+                        <span>{cat.label}</span>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                            isActive ? "bg-white/25 text-white" : "bg-gray-100 text-gray-500"
+                          }`}
+                        >
+                          {cat.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Search & Filter Toolbar */}
-              <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200 shadow-xs mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 {/* Search Bar */}
                 <div className="relative flex-1">
                   <Search
@@ -850,12 +901,12 @@ function FoodCatalogContent() {
                     placeholder="Search dishes, ingredients, tags..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-gray-800 placeholder-gray-400"
+                    className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-gray-800 placeholder-gray-400"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600 p-1"
                     >
                       Clear
                     </button>
@@ -863,14 +914,14 @@ function FoodCatalogContent() {
                 </div>
 
                 {/* Filters / Sort Controls */}
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
 
                   {/* Vegetarian Filter Pill */}
                   <button
                     type="button"
                     onClick={() => setVegetarianOnly(!vegetarianOnly)}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors border ${vegetarianOnly
-                      ? "bg-emerald-600 text-white border-emerald-600"
+                    className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors border cursor-pointer ${vegetarianOnly
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
                       : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
                       }`}
                   >
@@ -878,13 +929,13 @@ function FoodCatalogContent() {
                   </button>
 
                   {/* Sort Dropdown */}
-                  <div className="relative flex items-center">
+                  <div className="relative flex-1 sm:flex-none flex items-center">
                     <ArrowUpDown size={14} className="absolute left-3 text-gray-400 pointer-events-none" />
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as any)}
                       aria-label="Sort dishes"
-                      className="pl-8 pr-7 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                      className="w-full sm:w-auto pl-8 pr-7 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
                     >
                       <option value="featured">Sort: Featured</option>
                       <option value="rating">Highest Rated</option>
@@ -909,7 +960,7 @@ function FoodCatalogContent() {
 
               {/* Cards Grid */}
               {filteredItems.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                   {filteredItems.map((item, idx) => (
                     <PictureCard
                       key={item.id}

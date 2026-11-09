@@ -46,6 +46,7 @@ export default function FloatingOrderButton() {
   }, [totalCartCount]);
 
   const isOrdersPage = pathname?.toLowerCase() === "/orders";
+  const isAdminPage = pathname?.toLowerCase().startsWith("/admin");
 
   const freeDeliveryThreshold = 35;
   const isFreeDelivery = totalCartSubtotal >= freeDeliveryThreshold;
@@ -55,8 +56,8 @@ export default function FloatingOrderButton() {
   );
   const neededForFree = Math.max(0, freeDeliveryThreshold - totalCartSubtotal);
 
-  // Do not show floating button when already on /Orders page
-  if (isOrdersPage) {
+  // Do not show floating button when already on /Orders page or in /admin
+  if (isOrdersPage || isAdminPage) {
     return null;
   }
 

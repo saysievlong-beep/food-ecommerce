@@ -6,7 +6,6 @@ import { useAuth } from "../context/AuthContext";
 import { useOrders, calculateItemRewardPoints, isDoublePointItem } from "../context/OrderContext";
 import FoodDetailModal from "./FoodDetailModal";
 import Link from "next/link";
-import router from "next/router";
 
 export type FoodMenuItem = {
   id: string;
@@ -52,9 +51,10 @@ export default function PictureCard({
   const pointsEarned = calculateItemRewardPoints(item);
   const isDouble = isDoublePointItem(item);
 
- const handleCardClick = () => {
-  router.push(`/Food/${item.id}`);
-};
+  const handleCardClick = () => {
+    setIsDetailOpen(true);
+    onViewDetailsAction?.(item);
+  };
   // const relatedFoods = FOOD_ITEMS.filter((foodMenuItem) => foodMenuItem.categoryId === item.categoryId && foodMenuItem.id !== item.id);
 
   const handleAdd = () => {
@@ -109,7 +109,7 @@ export default function PictureCard({
           </div>
 
           {/* Top Badges: Tag & Category */}
-          <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+          <div className="absolute top-3 left-3 right-12 flex items-center justify-between pointer-events-none">
             <div className="flex items-center gap-1.5 flex-wrap">
               {pointsEarned >= 4 && (
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 backdrop-blur-md px-2 py-0.5 text-[10px] font-black text-white uppercase tracking-wider shadow-sm border border-amber-200/40">
@@ -130,27 +130,27 @@ export default function PictureCard({
                 {item.category}
               </span>
             </div>
-
-            {/* Favorite button */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsLiked(!isLiked);
-              }}
-              className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-90 ${
-                isLiked
-                  ? "bg-rose-50 text-rose-500 shadow-sm"
-                  : "bg-white/80 text-gray-700 hover:bg-white hover:text-rose-500"
-              }`}
-              aria-label="Save to favorites"
-            >
-              <Heart
-                size={15}
-                className={isLiked ? "fill-rose-500 text-rose-500" : ""}
-              />
-            </button>
           </div>
+
+          {/* Favorite button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsLiked(!isLiked);
+            }}
+            className={`pointer-events-auto absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-90 ${
+              isLiked
+                ? "bg-rose-50 text-rose-500 shadow-sm"
+                : "bg-white/80 text-gray-700 hover:bg-white hover:text-rose-500"
+            }`}
+            aria-label="Save to favorites"
+          >
+            <Heart
+              size={15}
+              className={isLiked ? "fill-rose-500 text-rose-500" : ""}
+            />
+          </button>
 
           {/* Bottom Picture Info: Prep time & Calories */}
           <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] text-white/90 font-medium pointer-events-none">
@@ -196,8 +196,8 @@ export default function PictureCard({
 
           {/* Footer: Price, Points and Add button */}
           <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-1.5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs text-gray-400 font-normal">Price</span>
                 {pointsEarned > 0 && (
                   <span
@@ -208,8 +208,8 @@ export default function PictureCard({
                   </span>
                 )}
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-lg font-extrabold text-emerald-700 font-mono">
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="text-base sm:text-lg font-extrabold text-emerald-700 font-mono">
                   ${item.price.toFixed(2)}
                 </span>
                 {item.originalPrice && (
@@ -226,7 +226,7 @@ export default function PictureCard({
                 e.stopPropagation();
                 handleAdd();
               }}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 shadow-xs ${
+              className={`shrink-0 flex items-center gap-1.5 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 shadow-xs ${
                 isAdded
                   ? "bg-emerald-600 text-white"
                   : "bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"

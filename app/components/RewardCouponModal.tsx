@@ -217,7 +217,7 @@ export default function RewardCouponModal({ isOpen, onClose }: RewardCouponModal
 
           {coupons.length === 0 ? (
             <div className="p-4 bg-gray-50 rounded-2xl text-center text-xs text-gray-400 border border-dashed border-gray-200">
-              No coupons yet. Click "Redeem" above to exchange points for vouchers!
+              No coupons yet. Click &quot;Redeem&quot; above to exchange points for vouchers!
             </div>
           ) : (
             <div className="space-y-2">

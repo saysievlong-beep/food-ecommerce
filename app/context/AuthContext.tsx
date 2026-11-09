@@ -102,7 +102,14 @@ interface AuthContextType {
   loginPromptMessage: string;
   openLoginModal: (message?: string, onSuccessCallback?: () => void) => void;
   closeLoginModal: () => void;
-  login: (email?: string, name?: string, phone?: string, address?: string, isNewAccount?: boolean) => void;
+  login: (
+    email?: string,
+    name?: string,
+    phone?: string,
+    address?: string,
+    isNewAccount?: boolean,
+    customRole?: string
+  ) => void;
   logout: () => void;
   updateUserProfile: (updates: Partial<UserProfile>) => void;
   markCouponUsed: (code: string) => void;
@@ -200,7 +207,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       customName?: string,
       customPhone?: string,
       customAddress?: string,
-      isNewAccount: boolean = false
+      isNewAccount: boolean = false,
+      customRole?: string
     ) => {
       const now = new Date();
       // 3 days expiry from creation:
@@ -218,13 +226,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const isNew = Boolean(isNewAccount);
       const isDemo = !isNew && customEmail === 'alex.vance@example.com' && !customName;
+      const isAdminEmail = customEmail?.toLowerCase().includes('admin');
+      const isAdminRole =
+        customRole &&
+        [
+          'Super Admin',
+          'Restaurant Manager',
+          'Store Manager',
+          'Kitchen Dispatcher',
+          'Kitchen / Chef Staff',
+          'Dispatch & Riders',
+          'Inventory Controller',
+          'Admin',
+        ].includes(customRole);
+
+      const userRole = customRole || (isAdminEmail ? 'Super Admin' : (isNew ? 'Member' : (isDemo ? 'Gold Member' : 'Member')));
+      const isPrivilegedAdmin = [
+        'Super Admin',
+        'Restaurant Manager',
+        'Store Manager',
+        'Kitchen Dispatcher',
+        'Kitchen / Chef Staff',
+        'Dispatch & Riders',
+        'Inventory Controller',
+        'Admin',
+      ].includes(userRole);
 
       const authUser: UserProfile = {
         name: customName || (customEmail ? customEmail.split('@')[0] : 'Alex Vance'),
-        email: customEmail || 'alex.vance@example.com',
-        phone: customPhone || '+855 12 345 678',
-        role: isNew ? 'Member' : (isDemo ? 'Gold Member' : 'Member'),
-        address: customAddress || 'Phnom Penh, Cambodia',
+        email: customEmail || (isPrivilegedAdmin ? 'admin@tastybyte.com' : 'alex.vance@example.com'),
+        phone: customPhone || (isPrivilegedAdmin ? '+855 12 888 999' : '+855 12 345 678'),
+        role: userRole,
+        address: customAddress || (isPrivilegedAdmin ? 'HQ Admin Center, Phnom Penh' : 'Phnom Penh, Cambodia'),
         joinedDate: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
         rewardPoints: isNew ? 0 : 0, // Fresh/first user starts with 0 pts
         pointHistory: [],
@@ -239,7 +272,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error('Error saving auth to localStorage', e);
       }
 
-      if (isNewAccount) {
+      if (isPrivilegedAdmin) {
+        setToastMessage({
+          title: `🛡️ Admin Access Granted (${userRole})`,
+          subtitle: `Welcome back, ${authUser.name} · Full POS & Kitchen panel unlocked`,
+        });
+      } else if (isNewAccount) {
         setToastMessage({
           title: 'Account created! 🎁 10% OFF Coupon added',
           subtitle: 'Code: WELCOME10 (Expires in 3 days) • 0 Points to start',
@@ -247,7 +285,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setToastMessage({
           title: 'Signed in successfully!',
-          subtitle: `Welcome back, ${authUser.name}`,
+          subtitle: `Welcome back, ${authUser.name} (${userRole})`,
         });
       }
 
@@ -479,6 +517,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const logout = useCallback(() => {
+    const wasAdmin =
+      user?.role &&
+      [
+        'Super Admin',
+        'Restaurant Manager',
+        'Store Manager',
+        'Kitchen Dispatcher',
+        'Kitchen / Chef Staff',
+        'Dispatch & Riders',
+        'Inventory Controller',
+        'Admin',
+      ].includes(user.role);
+    const userName = user?.name || 'User';
+
     setUser(null);
     setIsLoggedIn(false);
     try {
@@ -486,7 +538,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       console.error('Error removing auth from localStorage', e);
     }
-  }, []);
+
+    setToastMessage({
+      title: wasAdmin ? '🛡️ Admin Logged Out' : '👋 Signed Out Successfully',
+      subtitle: wasAdmin
+        ? `${userName} signed out · Returned to public storefront`
+        : `Goodbye, ${userName}! Have a wonderful day.`,
+    });
+    setShowSuccessToast(true);
+    setTimeout(() => setShowSuccessToast(false), 3500);
+  }, [user]);
 
   const openLoginModal = useCallback((message?: string, onSuccessCallback?: () => void) => {
     setLoginPromptMessage(message || 'Please log in to your account.');
