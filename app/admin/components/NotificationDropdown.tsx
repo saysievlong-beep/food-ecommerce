@@ -536,8 +536,8 @@ export default function NotificationDropdown({
                       {/* Action Pill */}
                       <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/70 group-hover:bg-emerald-600 group-hover:text-white px-2 py-0.5 rounded-md transition-all inline-flex items-center gap-0.5">
                         {notif.type === "order" && "View Order"}
-                        {notif.type === "kitchen" && "Station Dispatch"}
-                        {notif.type === "inventory" && "Check Dish"}
+                        {notif.type === "kitchen" && "Kitchen Stations"}
+                        {notif.type === "inventory" && "Open Inventory"}
                         {notif.type === "review" && "Read"}
                         <ChevronRight className="w-2.5 h-2.5" />
                       </span>

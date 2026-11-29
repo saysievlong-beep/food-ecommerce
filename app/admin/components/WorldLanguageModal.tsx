@@ -60,10 +60,14 @@ export default function WorldLanguageModal({
     "Oceania",
   ];
 
-  // Filter countries by search query and region
+  // Filter countries by search query and region (excluding Khmer)
   const filteredCountries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return allCountries.filter((c: CountryLanguage) => {
+    const nonKhmerCountries = allCountries.filter(
+      (c: CountryLanguage) =>
+        !c.code.toLowerCase().startsWith("km") && c.language.toLowerCase() !== "khmer"
+    );
+    return nonKhmerCountries.filter((c: CountryLanguage) => {
       const matchesRegion =
         selectedRegion === "All" || c.region === selectedRegion;
       if (!matchesRegion) return false;
@@ -74,13 +78,33 @@ export default function WorldLanguageModal({
         c.country.toLowerCase().includes(q) ||
         c.language.toLowerCase().includes(q) ||
         c.nativeName.toLowerCase().includes(q) ||
-        (c.countryKh && c.countryKh.toLowerCase().includes(q)) ||
         c.code.toLowerCase().includes(q) ||
         c.currency.toLowerCase().includes(q) ||
         c.currencySymbol.toLowerCase().includes(q)
       );
     });
   }, [allCountries, searchQuery, selectedRegion]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const origBody = document.body.style.overflow;
+    const origHtml = document.documentElement.style.overflow;
+    const origPadding = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = origBody;
+      document.documentElement.style.overflow = origHtml;
+      document.body.style.paddingRight = origPadding;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -94,7 +118,7 @@ export default function WorldLanguageModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200 overscroll-contain overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -104,7 +128,8 @@ export default function WorldLanguageModal({
     >
       <div
         ref={modalRef}
-        className="w-full max-w-[480px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[480px] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200 overscroll-contain my-auto"
       >
         {/* Header matching screenshot */}
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
@@ -149,7 +174,7 @@ export default function WorldLanguageModal({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search country, language, currency (e.g. Khmer, USD, Japan)..."
+              placeholder="Search country, language, currency (e.g. English, USD, Japan)..."
               className="w-full pl-10 pr-9 py-2 text-xs bg-white border border-emerald-500 ring-2 ring-emerald-500/10 rounded-2xl outline-none text-slate-800 placeholder:text-slate-400 shadow-2xs font-medium transition-all"
             />
             {searchQuery && (
@@ -171,11 +196,10 @@ export default function WorldLanguageModal({
                 key={region}
                 type="button"
                 onClick={() => setSelectedRegion(region)}
-                className={`text-[11px] px-3 py-1 rounded-full whitespace-nowrap font-bold transition-all cursor-pointer ${
-                  selectedRegion === region
-                    ? "bg-emerald-600 text-white shadow-xs scale-100"
-                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:border-slate-300"
-                }`}
+                className={`text-[11px] px-3 py-1 rounded-full whitespace-nowrap font-bold transition-all cursor-pointer ${selectedRegion === region
+                  ? "bg-emerald-600 text-white shadow-xs scale-100"
+                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:border-slate-300"
+                  }`}
               >
                 {region}
               </button>
@@ -213,11 +237,10 @@ export default function WorldLanguageModal({
                   key={c.code}
                   type="button"
                   onClick={() => handleSelect(c)}
-                  className={`w-full flex items-center justify-between px-4 py-3 text-left transition-all cursor-pointer group ${
-                    isSelected
-                      ? "bg-emerald-50/90 text-emerald-950 font-bold"
-                      : "text-slate-700 hover:bg-slate-50/80"
-                  }`}
+                  className={`w-full flex items-center justify-between px-4 py-3 text-left transition-all cursor-pointer group ${isSelected
+                    ? "bg-emerald-50/90 text-emerald-950 font-bold"
+                    : "text-slate-700 hover:bg-slate-50/80"
+                    }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span className="text-2xl shrink-0 leading-none select-none drop-shadow-xs transition-transform group-hover:scale-110">
@@ -234,7 +257,6 @@ export default function WorldLanguageModal({
                       </div>
                       <div className="text-[11px] text-slate-500 truncate flex items-center gap-1.5 mt-0.5">
                         <span className="font-medium">{c.country}</span>
-                        {c.countryKh && <span>· {c.countryKh}</span>}
                         <span>·</span>
                         <span className="font-bold text-slate-700">
                           {c.currency} ({c.currencySymbol})

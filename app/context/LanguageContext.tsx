@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 
 export interface CountryLanguage {
   code: string;
@@ -15,22 +15,10 @@ export interface CountryLanguage {
 }
 
 export const COUNTRY_LANGUAGES: CountryLanguage[] = [
-  // Southeast Asia (ASEAN)
-  {
-    code: 'km-KH',
-    country: 'Cambodia',
-    countryKh: 'កម្ពុជា',
-    language: 'Khmer',
-    nativeName: 'ភាសាខ្មែរ',
-    flag: '🇰🇭',
-    currency: 'KHR',
-    currencySymbol: '៛',
-    region: 'Asia',
-  },
   {
     code: 'en-US',
     country: 'United States',
-    countryKh: 'សហរដ្ឋអាមេរិក',
+    countryKh: 'United States',
     language: 'English',
     nativeName: 'English (US)',
     flag: '🇺🇸',
@@ -922,6 +910,12 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'admin.analytics': 'ការវិភាគទិន្នន័យ',
     'admin.station': 'ស្ថានីយផ្ទះបាយ',
     'admin.role': 'តួនាទី & សិទ្ធិ',
+    'admin.role.owner': 'ម្ចាស់ហាង ឬប្រធានបច្ចេកវិទ្យា (CTO)',
+    'admin.role.manager': 'អ្នកគ្រប់គ្រងប្រតិបត្តិការ & មុខម្ហូប',
+    'admin.role.chef': 'ចុងភៅ និងបុគ្គលិកផ្ទះបាយ',
+    'admin.role.dispatcher': 'អ្នកចាត់ចែង Order & ដឹកជញ្ជូន',
+    'admin.role.warehouse': 'អ្នកគ្រប់គ្រងស្តុក & ឃ្លាំងកណ្តាល',
+    'admin.role.customer': 'អតិថិជនកុម្ម៉ង់ម្ហូបខាងក្រៅ (មិនមែន Admin)',
     'admin.report': 'របាយការណ៍',
     'admin.setting': 'ការកំណត់',
     'admin.menu': 'បញ្ជីមុខម្ហូប',
@@ -931,7 +925,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'admin.home': 'ទំព័រដើម',
     'admin.autosaved': 'បានរក្សាទុកស្វ័យប្រវត្តិ',
     'admin.saved': 'បានរក្សាទុក!',
-    'admin.history': 'ប្រវត្តិចូលមើល',
+    'admin.history': 'ប្រវត្តិ',
     'admin.clear_history': 'សម្អាត',
     'admin.inspecting_order': 'ពិនិត្យការបញ្ជាទិញ',
     'admin.sales_revenue': 'ការលក់ និងចំណូល',
@@ -1250,7 +1244,13 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'admin.customer': 'Customer',
     'admin.analytics': 'Analytics',
     'admin.station': 'Station',
-    'admin.role': 'Role',
+    'admin.role': 'Roles & Permissions',
+    'admin.role.owner': 'Owner / Super Admin (CTO)',
+    'admin.role.manager': 'Operations & Menu Manager',
+    'admin.role.chef': 'Kitchen Staff / Chef',
+    'admin.role.dispatcher': 'Delivery Dispatcher & Rider',
+    'admin.role.warehouse': 'Inventory & Warehouse Controller',
+    'admin.role.customer': 'Customer / Storefront Client (External)',
     'admin.report': 'Report',
     'admin.setting': 'Setting',
     'admin.menu': 'MENU',
@@ -1260,7 +1260,7 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'admin.home': 'Home',
     'admin.autosaved': 'Auto-saved',
     'admin.saved': 'Saved!',
-    'admin.history': 'Visited History',
+    'admin.history': 'History',
     'admin.clear_history': 'Clear',
     'admin.inspecting_order': 'Inspecting Order',
     'admin.sales_revenue': 'Sales & Revenue',
@@ -1302,18 +1302,60 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [selectedCountry, setSelectedCountry] = useState<CountryLanguage>(COUNTRY_LANGUAGES[0]);
+const DEFAULT_COUNTRY =
+  COUNTRY_LANGUAGES.find((c) => c.code === 'en-US') || COUNTRY_LANGUAGES[1];
 
+const LANG_STORAGE_KEY = 'tastybyte_country_lang';
+const LANG_CHANGE_EVENT = 'tastybyte-lang-change';
+
+function subscribeLang(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('storage', callback);
+  window.addEventListener(LANG_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener(LANG_CHANGE_EVENT, callback);
+  };
+}
+
+function getLangSnapshot(): string {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (!saved || saved.toLowerCase().startsWith('km')) {
+      return DEFAULT_COUNTRY.code;
+    }
+    return saved;
+  } catch {
+    return DEFAULT_COUNTRY.code;
+  }
+}
+
+function getLangServerSnapshot(): string {
+  return DEFAULT_COUNTRY.code;
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const activeCode = useSyncExternalStore(
+    subscribeLang,
+    getLangSnapshot,
+    getLangServerSnapshot
+  );
+
+  const selectedCountry =
+    COUNTRY_LANGUAGES.find((c) => c.code === activeCode) || DEFAULT_COUNTRY;
+
+  // Clear any stale Khmer language selection from localStorage
   useEffect(() => {
-    try {
-      const savedCode = localStorage.getItem('tastybyte_country_lang');
-      if (savedCode) {
-        const found = COUNTRY_LANGUAGES.find((c) => c.code === savedCode);
-        if (found) setSelectedCountry(found);
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved && saved.toLowerCase().startsWith('km')) {
+          localStorage.setItem(LANG_STORAGE_KEY, DEFAULT_COUNTRY.code);
+          window.dispatchEvent(new Event(LANG_CHANGE_EVENT));
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // Fallback gracefully
     }
   }, []);
 
@@ -1329,11 +1371,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const setCountryLanguage = (code: string) => {
     const found = COUNTRY_LANGUAGES.find((c) => c.code === code);
     if (found) {
-      setSelectedCountry(found);
       try {
-        localStorage.setItem('tastybyte_country_lang', code);
+        localStorage.setItem(LANG_STORAGE_KEY, code);
       } catch {
         // Fallback
+      }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(LANG_CHANGE_EVENT));
       }
     }
   };
@@ -1373,7 +1417,7 @@ export function useLanguage() {
   const context = useContext(LanguageContext);
   if (!context) {
     return {
-      selectedCountry: COUNTRY_LANGUAGES[0],
+      selectedCountry: DEFAULT_COUNTRY,
       setCountryLanguage: () => {},
       allCountries: COUNTRY_LANGUAGES,
       t: (key: string, defaultText?: string) => defaultText ?? key,

@@ -230,6 +230,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const isAdminRole =
         customRole &&
         [
+          'Owner / Super Admin',
+          'Super Admin / Owner',
+          'Operations & Menu Manager',
+          'Store / Branch Manager',
+          'Kitchen Staff / Chef',
+          'Delivery Dispatcher & Rider',
+          'Inventory & Warehouse Controller',
+          'Inventory & Procurement Controller',
           'Super Admin',
           'Restaurant Manager',
           'Store Manager',
@@ -240,8 +248,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           'Admin',
         ].includes(customRole);
 
-      const userRole = customRole || (isAdminEmail ? 'Super Admin' : (isNew ? 'Member' : (isDemo ? 'Gold Member' : 'Member')));
+      const userRole = customRole || (isAdminEmail ? 'Owner / Super Admin' : (isNew ? 'Customer / Storefront Client' : (isDemo ? 'Customer / Storefront Client' : 'Member')));
       const isPrivilegedAdmin = [
+        'Owner / Super Admin',
+        'Super Admin / Owner',
+        'Operations & Menu Manager',
+        'Store / Branch Manager',
+        'Kitchen Staff / Chef',
+        'Delivery Dispatcher & Rider',
+        'Inventory & Warehouse Controller',
+        'Inventory & Procurement Controller',
         'Super Admin',
         'Restaurant Manager',
         'Store Manager',
@@ -520,6 +536,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const wasAdmin =
       user?.role &&
       [
+        'Owner / Super Admin',
+        'Super Admin / Owner',
+        'Operations & Menu Manager',
+        'Store / Branch Manager',
+        'Kitchen Staff / Chef',
+        'Delivery Dispatcher & Rider',
+        'Inventory & Warehouse Controller',
+        'Inventory & Procurement Controller',
         'Super Admin',
         'Restaurant Manager',
         'Store Manager',
@@ -535,6 +559,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(false);
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
+      // Step 5: Call secure server logout to destroy session & invalidate HttpOnly cookies
+      fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     } catch (e) {
       console.error('Error removing auth from localStorage', e);
     }

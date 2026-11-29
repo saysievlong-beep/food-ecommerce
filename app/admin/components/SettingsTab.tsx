@@ -45,6 +45,7 @@ import {
   Building,
   Users,
   Truck,
+  Calendar,
 } from "lucide-react";
 import { useAdminTheme } from "../../context/AdminThemeContext";
 import { useLanguage } from "../../context/LanguageContext";
@@ -230,13 +231,15 @@ const SETTINGS_STORAGE_KEY = "tastybyte_restaurant_settings_v1";
 
 type SettingsSection =
   | "general"
+  | "hours"
   | "payments"
   | "delivery"
   | "taxes"
-  | "branches"
-  | "kitchen"
   | "notifications"
   | "appearance"
+  | "language"
+  | "branches"
+  | "kitchen"
   | "security";
 
 interface SettingsTabProps {
@@ -513,23 +516,48 @@ export default function SettingsTab({
   const [isReceiptPreviewOpen, setIsReceiptPreviewOpen] = useState(false);
   const { selectedCountry, setCountryLanguage, allCountries } = useLanguage();
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isResetModalOpen && !isReceiptPreviewOpen && !isLanguageModalOpen)
+      return;
+    const origBody = document.body.style.overflow;
+    const origHtml = document.documentElement.style.overflow;
+    const origPadding = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = origBody;
+      document.documentElement.style.overflow = origHtml;
+      document.body.style.paddingRight = origPadding;
+    };
+  }, [isResetModalOpen, isReceiptPreviewOpen, isLanguageModalOpen]);
   const [tabLangSearch, setTabLangSearch] = useState("");
   const [isTabLangSearchFocused, setIsTabLangSearchFocused] = useState(false);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const tabFilteredLanguages = useMemo(() => {
+    // Drop Khmer language in setting
+    const nonKhmerCountries = allCountries.filter(
+      (c) => !c.code.toLowerCase().startsWith("km") && c.language.toLowerCase() !== "khmer"
+    );
     const q = tabLangSearch.trim().toLowerCase();
     if (!q) {
-      const suggestions = ["km-KH", "en-US", "zh-CN", "ja-JP", "fr-FR", "th-TH", "ko-KR", "vi-VN"];
-      return allCountries.filter((c) => suggestions.includes(c.code));
+      const suggestions = ["en-US", "zh-CN", "ja-JP", "fr-FR", "th-TH", "ko-KR", "vi-VN", "es-ES"];
+      return nonKhmerCountries.filter((c) => suggestions.includes(c.code));
     }
-    return allCountries
+    return nonKhmerCountries
       .filter((c) => {
         return (
           c.country.toLowerCase().includes(q) ||
           c.language.toLowerCase().includes(q) ||
           c.nativeName.toLowerCase().includes(q) ||
-          (c.countryKh && c.countryKh.toLowerCase().includes(q)) ||
           c.code.toLowerCase().includes(q) ||
           c.currency.toLowerCase().includes(q) ||
           c.currencySymbol.toLowerCase().includes(q)
@@ -667,79 +695,145 @@ export default function SettingsTab({
   const navItems = [
     {
       id: "general" as SettingsSection,
-      label: "Restaurant Profile & Tax ID",
+      label: "Restaurant Profile",
       icon: Store,
+      badge: settings.currency,
+      badgeColor: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+    },
+    {
+      id: "hours" as SettingsSection,
+      label: "Opening Hours",
+      icon: Clock,
       badge: settings.isStoreOpen ? "Open" : "Closed",
       badgeColor: settings.isStoreOpen
-        ? "bg-emerald-100 text-emerald-800"
-        : "bg-rose-100 text-rose-800",
+        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+        : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
     },
     {
       id: "payments" as SettingsSection,
-      label: "Payment Gateways & POS",
+      label: "Payment Gateways",
       icon: CreditCard,
       badge: settings.sandboxMode ? "Sandbox" : "Live",
       badgeColor: settings.sandboxMode
-        ? "bg-amber-100 text-amber-800"
-        : "bg-emerald-100 text-emerald-800",
+        ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+        : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
     },
     {
       id: "delivery" as SettingsSection,
-      label: "Delivery Zones & Drivers",
+      label: "Delivery Zones & Fees",
       icon: Truck,
       badge: `${settings.currencySymbol}${settings.standardDeliveryFee.toFixed(2)}`,
-      badgeColor: "bg-purple-100 text-purple-800",
+      badgeColor: "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300",
     },
     {
       id: "taxes" as SettingsSection,
-      label: "Tax Rates, Service & Tips",
+      label: "Taxes & Service",
       icon: DollarSign,
       badge: `${settings.taxRatePercent}% VAT`,
-      badgeColor: "bg-blue-100 text-blue-800",
-    },
-    {
-      id: "branches" as SettingsSection,
-      label: "Branches & Staff Permissions",
-      icon: Building,
-      badge: `${settings.branches?.length || 3} Outlets`,
-      badgeColor: "bg-emerald-100 text-emerald-800",
-    },
-    {
-      id: "kitchen" as SettingsSection,
-      label: "Kitchen & Order Operations",
-      icon: ChefHat,
-      badge: settings.autoAcceptOrders ? "Auto" : "Manual",
-      badgeColor: "bg-amber-100 text-amber-800",
+      badgeColor: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
     },
     {
       id: "notifications" as SettingsSection,
-      label: "Real-time Order Alerts",
+      label: "Notifications & Alerts",
       icon: Bell,
-      badge: settings.browserPushNotifications ? "Alerts On" : "Silent",
-      badgeColor: settings.browserPushNotifications
-        ? "bg-emerald-100 text-emerald-800"
-        : "bg-gray-100 text-gray-800",
+      badge: settings.soundAlertsEnabled ? "Audio On" : "Muted",
+      badgeColor: settings.soundAlertsEnabled
+        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+        : "bg-gray-100 text-gray-800 dark:bg-slate-800 dark:text-slate-300",
     },
     {
       id: "appearance" as SettingsSection,
       label: "Theme & Master UI",
       icon: theme === "dark" ? Moon : Sun,
-      badge: theme === "dark" ? "Dark Mode" : "White Mode",
+      badge: theme === "dark" ? "Dark Mode" : "Light Mode",
       badgeColor:
         theme === "dark"
           ? "bg-slate-800 text-slate-200 border border-slate-700"
-          : "bg-emerald-100 text-emerald-800",
+          : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+    },
+    {
+      id: "language" as SettingsSection,
+      label: "Language & Region",
+      icon: Globe,
+      badge: selectedCountry?.language || "English",
+      badgeColor: "bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300",
+    },
+    {
+      id: "branches" as SettingsSection,
+      label: "Branches & Outlets",
+      icon: Building,
+      badge: `${settings.branches?.length || 3} Outlets`,
+      badgeColor: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+    },
+    {
+      id: "kitchen" as SettingsSection,
+      label: "Kitchen Line Operations",
+      icon: ChefHat,
+      badge: settings.autoAcceptOrders ? "Auto" : "Manual",
+      badgeColor: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
     },
     {
       id: "security" as SettingsSection,
-      label: "Security & Data Tools",
+      label: "Security & Access Tools",
       icon: ShieldCheck,
       badge: settings.maintenanceMode ? "Maintenance" : "Secure",
       badgeColor: settings.maintenanceMode
-        ? "bg-rose-100 text-rose-800"
-        : "bg-emerald-100 text-emerald-800",
+        ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+        : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
     },
   ];
+
+  const isOwner =
+    userRole.toLowerCase().includes("owner") ||
+    userRole.toLowerCase().includes("super admin");
+
+  if (!isOwner) {
+    return (
+      <div className="space-y-6 animate-fadeIn pb-20">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 sm:p-12 border border-rose-100 dark:border-rose-950/60 shadow-xl text-center max-w-2xl mx-auto space-y-6">
+          <div className="w-20 h-20 rounded-3xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 flex items-center justify-center mx-auto shadow-sm">
+            <ShieldAlert className="w-10 h-10" />
+          </div>
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 text-xs font-bold uppercase tracking-wider">
+              Owner Authorization Required
+            </div>
+            <h2 className="text-2xl font-black text-gray-900 dark:text-white">
+              Access Restricted to Restaurant Owner
+            </h2>
+            <p className="text-sm text-gray-600 dark:text-slate-300 leading-relaxed">
+              System Settings are strictly restricted to the Restaurant Owner (<strong>👑 Owner / Super Admin</strong>).
+              Your current account role is <span className="font-semibold text-rose-600 dark:text-rose-400">&quot;{userRole}&quot;</span> which does not have permission to modify restaurant profile, operating hours, payment gateways, delivery zones, taxes, notifications, theme, or language.
+            </p>
+          </div>
+          <div className="p-5 rounded-2xl bg-gray-50 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 text-xs text-gray-600 dark:text-slate-300 text-left space-y-2">
+            <div className="font-bold text-gray-800 dark:text-white flex items-center gap-2">
+              <Lock className="w-4 h-4 text-rose-500" />
+              <span>Owner Protected Scope (8 Core Areas):</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-500 dark:text-slate-400 text-[11px]">
+              <div>• Restaurant Profile &amp; Information</div>
+              <div>• Operating Hours &amp; Schedule</div>
+              <div>• Payment Gateways &amp; POS</div>
+              <div>• Delivery Zones &amp; Delivery Fees</div>
+              <div>• Taxes &amp; Service Charges</div>
+              <div>• Notifications &amp; Sound Alerts</div>
+              <div>• Theme (Light / Dark Mode)</div>
+              <div>• Language &amp; Regional Localization</div>
+            </div>
+          </div>
+          {onNavigateTab && (
+            <button
+              onClick={() => onNavigateTab("dashboard")}
+              className="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-md cursor-pointer"
+            >
+              Back to Dashboard
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 pb-20 relative">
@@ -766,9 +860,13 @@ export default function SettingsTab({
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold tracking-wide uppercase border border-emerald-500/30">
                 Operations Terminal
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 text-[11px] font-bold tracking-wide uppercase border border-purple-500/30 flex items-center gap-1">
+                <span>👑</span>
+                <span>Role: Owner</span>
               </span>
               <span className="text-slate-400 text-xs">
                 Admin: <strong className="text-white">{adminEmail}</strong> (
@@ -1169,7 +1267,6 @@ export default function SettingsTab({
                         </div>
                         <div className="text-[10px] text-slate-500 truncate flex items-center gap-1.5 mt-0.5">
                           <span className="font-semibold text-slate-700">{selectedCountry.country}</span>
-                          {selectedCountry.countryKh && <span>· {selectedCountry.countryKh}</span>}
                           <span>·</span>
                           <span className="font-bold text-emerald-700">
                             {settings.currency} ({settings.currencySymbol})
@@ -1184,7 +1281,7 @@ export default function SettingsTab({
                       className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition-all shadow-xs shrink-0 cursor-pointer flex items-center gap-1 active:scale-95"
                     >
                       <Globe className="w-3 h-3 text-emerald-400" />
-                      <span>75 All</span>
+                      <span>All Languages</span>
                     </button>
                   </div>
 
@@ -1196,7 +1293,7 @@ export default function SettingsTab({
                       value={tabLangSearch}
                       onChange={(e) => setTabLangSearch(e.target.value)}
                       onFocus={() => setIsTabLangSearchFocused(true)}
-                      placeholder="Search to change language (e.g. Khmer, USD, Japan)..."
+                      placeholder="Search to change language (e.g. English, EUR, Japan)..."
                       className="w-full pl-8 pr-7 py-2 text-xs bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl outline-none text-gray-800 placeholder:text-gray-400 transition-all font-medium"
                     />
                     {tabLangSearch && (
@@ -1360,144 +1457,228 @@ export default function SettingsTab({
                 </div>
               </div>
 
-              {/* Operating Hours & Days */}
-              <div className="pt-4 border-t border-gray-100 space-y-4">
-                <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-600" />
-                  <span>Daily Operating Schedule</span>
-                </h3>
+            </div>
+          )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-gray-600">
-                      Opening Time
-                    </label>
-                    <input
-                      type="time"
-                      value={settings.openingTime}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          openingTime: e.target.value,
-                        })
-                      }
-                      className="w-full px-3.5 py-2 bg-gray-50 text-xs font-mono text-gray-800 rounded-xl border border-gray-200 focus:bg-white focus:border-emerald-500 outline-none"
+          {/* ══════════ SECTION: OPENING HOURS ══════════ */}
+          {activeSection === "hours" && (
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-slate-800 shadow-xs space-y-6 animate-fadeIn">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-100 dark:border-slate-800">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-emerald-600" />
+                    <span>Opening Hours &amp; Operating Schedule</span>
+                  </h2>
+                  <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+                    Control live store ordering availability, daily opening and closing hours, weekly schedule, and customer emergency notices.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 ${
+                      settings.isStoreOpen
+                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                        : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        settings.isStoreOpen ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                      }`}
                     />
-                  </div>
+                    {settings.isStoreOpen ? "Open for Orders" : "Store Closed"}
+                  </span>
+                </div>
+              </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-gray-600">
-                      Closing Time
-                    </label>
-                    <input
-                      type="time"
-                      value={settings.closingTime}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          closingTime: e.target.value,
-                        })
-                      }
-                      className="w-full px-3.5 py-2 bg-gray-50 text-xs font-mono text-gray-800 rounded-xl border border-gray-200 focus:bg-white focus:border-emerald-500 outline-none"
-                    />
+              {/* Master Live Store Status Toggle Card */}
+              <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-50 to-emerald-50/30 dark:from-slate-800/40 dark:to-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                      settings.isStoreOpen
+                        ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                        : "bg-rose-600 text-white shadow-md shadow-rose-600/30"
+                    }`}
+                  >
+                    <Store className="w-6 h-6" />
                   </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-gray-600">
-                      Operating Timezone
-                    </label>
-                    <select
-                      value={settings.timezone}
-                      onChange={(e) =>
-                        setSettings({ ...settings, timezone: e.target.value })
-                      }
-                      className="w-full px-3.5 py-2 bg-gray-50 text-xs text-gray-800 rounded-xl border border-gray-200 focus:bg-white focus:border-emerald-500 outline-none"
-                    >
-                      <option value="Asia/Phnom_Penh (UTC+7)">
-                        Asia/Phnom_Penh (UTC+7)
-                      </option>
-                      <option value="Asia/Bangkok (UTC+7)">
-                        Asia/Bangkok (UTC+7)
-                      </option>
-                      <option value="Asia/Singapore (UTC+8)">
-                        Asia/Singapore (UTC+8)
-                      </option>
-                      <option value="UTC">UTC (Universal)</option>
-                      <option value="America/New_York (EST)">
-                        America/New_York (EST)
-                      </option>
-                    </select>
+                  <div>
+                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                      Live Storefront Ordering Status
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-slate-400">
+                      {settings.isStoreOpen
+                        ? "Store is currently accepting online orders and POS tickets."
+                        : "Ordering is currently paused. Customers see a 'Store Closed' notice."}
+                    </p>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextVal = !settings.isStoreOpen;
+                    setSettings({ ...settings, isStoreOpen: nextVal });
+                    triggerToast(
+                      nextVal ? "Store Opened for Orders" : "Store Paused / Closed",
+                      nextVal ? "success" : "info"
+                    );
+                  }}
+                  className={`px-5 py-2.5 rounded-xl font-bold text-xs cursor-pointer transition-all shadow-sm flex items-center gap-2 ${
+                    settings.isStoreOpen
+                      ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                      : "bg-rose-600 hover:bg-rose-700 text-white"
+                  }`}
+                >
+                  <Power className="w-4 h-4" />
+                  <span>{settings.isStoreOpen ? "Close Store Now" : "Open Store Now"}</span>
+                </button>
+              </div>
 
-                {/* Days Open Selector */}
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-gray-600 block">
-                    Operating Days (Click to toggle active service days)
+              {/* Standard Hours & Timezone */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Daily Opening Time</span>
                   </label>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {daysOfWeek.map((day) => {
-                      const isSelected = settings.openDays?.includes(day.id);
-                      return (
-                        <button
-                          key={day.id}
-                          type="button"
-                          onClick={() => toggleDay(day.id)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                            isSelected
-                              ? "bg-emerald-600 text-white shadow-xs"
-                              : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                          }`}
-                        >
-                          {day.label}
-                        </button>
-                      );
-                    })}
+                  <input
+                    type="time"
+                    value={settings.openingTime}
+                    onChange={(e) =>
+                      setSettings({ ...settings, openingTime: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800 text-xs font-mono text-gray-800 dark:text-white rounded-xl border border-gray-200 dark:border-slate-700 focus:bg-white focus:border-emerald-500 outline-none"
+                  />
+                  <p className="text-[10px] text-gray-400">Standard: 08:00 AM</p>
+                </div>
 
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-rose-500" />
+                    <span>Daily Closing Time</span>
+                  </label>
+                  <input
+                    type="time"
+                    value={settings.closingTime}
+                    onChange={(e) =>
+                      setSettings({ ...settings, closingTime: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800 text-xs font-mono text-gray-800 dark:text-white rounded-xl border border-gray-200 dark:border-slate-700 focus:bg-white focus:border-emerald-500 outline-none"
+                  />
+                  <p className="text-[10px] text-gray-400">Standard: 22:30 PM</p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-blue-500" />
+                    <span>Operating Timezone</span>
+                  </label>
+                  <select
+                    value={settings.timezone}
+                    onChange={(e) =>
+                      setSettings({ ...settings, timezone: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800 text-xs text-gray-800 dark:text-white rounded-xl border border-gray-200 dark:border-slate-700 focus:bg-white focus:border-emerald-500 outline-none"
+                  >
+                    <option value="Asia/Phnom_Penh (UTC+7)">Asia/Phnom_Penh (UTC+7)</option>
+                    <option value="Asia/Bangkok (UTC+7)">Asia/Bangkok (UTC+7)</option>
+                    <option value="Asia/Singapore (UTC+8)">Asia/Singapore (UTC+8)</option>
+                    <option value="Asia/Tokyo (UTC+9)">Asia/Tokyo (UTC+9)</option>
+                    <option value="UTC">UTC (Universal)</option>
+                    <option value="America/New_York (EST)">America/New_York (EST)</option>
+                  </select>
+                  <p className="text-[10px] text-gray-400">Aligned with Bakong settlement</p>
+                </div>
+              </div>
+
+              {/* Operating Days Multi-Select */}
+              <div className="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800/40 border border-gray-200 dark:border-slate-700 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-gray-800 dark:text-white flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-emerald-600" />
+                    <span>Weekly Operating Days</span>
+                  </label>
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() =>
                         setSettings({
                           ...settings,
-                          openDays: [
-                            "Mon",
-                            "Tue",
-                            "Wed",
-                            "Thu",
-                            "Fri",
-                            "Sat",
-                            "Sun",
-                          ],
+                          openDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
                         })
                       }
-                      className="px-2.5 py-1 text-[11px] font-semibold text-emerald-600 hover:underline cursor-pointer"
+                      className="px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 rounded-lg hover:bg-emerald-100 transition-colors cursor-pointer"
                     >
                       Select All 7 Days
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSettings({
+                          ...settings,
+                          openDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+                        })
+                      }
+                      className="px-2.5 py-1 text-[11px] font-semibold text-gray-600 dark:text-slate-300 bg-white dark:bg-slate-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                    >
+                      Weekdays Only
                     </button>
                   </div>
                 </div>
 
-                {/* Emergency Closure Message */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700 flex items-center justify-between">
-                    <span>Emergency Banner Notice (Optional)</span>
-                    <span className="text-[10px] text-gray-400 font-normal">
-                      Shows to customers when active
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.emergencyNotice}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        emergencyNotice: e.target.value,
-                      })
-                    }
-                    className="w-full px-3.5 py-2.5 bg-gray-50 text-xs text-gray-800 rounded-xl border border-gray-200 focus:bg-white focus:border-emerald-500 outline-none"
-                    placeholder="e.g. Woodfire oven maintenance in progress. Orders resume at 4:00 PM."
-                  />
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+                  {daysOfWeek.map((day) => {
+                    const isSelected = settings.openDays?.includes(day.id);
+                    return (
+                      <button
+                        key={day.id}
+                        type="button"
+                        onClick={() => toggleDay(day.id)}
+                        className={`p-3 rounded-xl text-center border transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-emerald-600 text-white border-emerald-600 shadow-xs font-bold"
+                            : "bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-400 border-gray-200 dark:border-slate-700 hover:border-emerald-300 font-medium"
+                        }`}
+                      >
+                        <div className="text-xs">{day.label}</div>
+                        <div className="text-[10px] opacity-80 mt-0.5">
+                          {isSelected ? "Open" : "Closed"}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
+
+              {/* Emergency Banner Notice */}
+              <div className="space-y-2 p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 text-amber-600" />
+                    <span>Emergency Store Notice Banner</span>
+                  </label>
+                  <span className="text-[10px] text-amber-700 dark:text-amber-400 font-medium">
+                    Displayed prominently on customer storefront
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={settings.emergencyNotice}
+                  onChange={(e) =>
+                    setSettings({ ...settings, emergencyNotice: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 text-xs text-gray-800 dark:text-white rounded-xl border border-amber-200 dark:border-amber-800 focus:border-amber-500 outline-none"
+                  placeholder="e.g. Woodfire oven maintenance in progress. Online orders resume at 4:00 PM."
+                />
+                {settings.emergencyNotice && (
+                  <div className="p-2.5 rounded-xl bg-amber-100/70 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2">
+                    <span className="font-bold text-[10px] uppercase px-1.5 py-0.5 rounded-md bg-amber-600 text-white">
+                      Live Preview
+                    </span>
+                    <span className="truncate">{settings.emergencyNotice}</span>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1508,7 +1689,7 @@ export default function SettingsTab({
               <div className="pb-5 border-b border-gray-100">
                 <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-emerald-600" />
-                  <span>Terminal Lighting &amp; Appearance</span>
+                  <span>Theme &amp; Terminal Lighting</span>
                 </h2>
                 <p className="text-xs text-gray-500 mt-1">
                   Configure visual lighting preferences across the restaurant admin terminal. Preferences persist in your browser.
@@ -1547,6 +1728,157 @@ export default function SettingsTab({
                     <li>Minimizes OLED battery consumption &amp; glare</li>
                     <li>Luminous emerald (#10b981) live status indicators</li>
                   </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ══════════ SECTION: LANGUAGE & REGIONAL ══════════ */}
+          {activeSection === "language" && (
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-slate-800 shadow-xs space-y-6 animate-fadeIn">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-100 dark:border-slate-800">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                    <Globe className="w-5 h-5 text-emerald-600" />
+                    <span>Language &amp; Regional Localization</span>
+                  </h2>
+                  <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+                    Select the primary operating language for your admin console, POS order receipts, and customer storefront.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsLanguageModalOpen(true)}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-xs shrink-0"
+                >
+                  <Globe className="w-4 h-4 text-emerald-600" />
+                  <span>Browse All 200+ World Languages</span>
+                </button>
+              </div>
+
+              {/* Active Language Status Banner */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-200 dark:border-emerald-900 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow-md">
+                    {selectedCountry.flag}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-gray-900 dark:text-white">
+                        {selectedCountry.language}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-[10px] font-bold uppercase">
+                        Current System Language
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-0.5">
+                      Country: {selectedCountry.country} ({selectedCountry.code.toUpperCase()}) · Currency: {settings.currency} ({settings.currencySymbol})
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right hidden sm:block">
+                  <div className="text-xs font-mono font-bold text-gray-700 dark:text-slate-300">
+                    1 USD = 0.92 EUR / 0.79 GBP
+                  </div>
+                  <div className="text-[10px] text-gray-400">Global FX Benchmark</div>
+                </div>
+              </div>
+
+              {/* 8 Primary Language Selector Cards */}
+              <div className="space-y-3">
+                <label className="text-xs font-bold text-gray-800 dark:text-white block">
+                  Featured Restaurant Languages
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    { code: "en-us", name: "English (US)", country: "United States", flag: "🇺🇸", native: "English", sub: "International Standard" },
+                    { code: "es-es", name: "Español (Spanish)", country: "Spain", flag: "🇪🇸", native: "Español", sub: "European & Latin American Dining" },
+                    { code: "zh-cn", name: "简体中文 (Chinese)", country: "China", flag: "🇨🇳", native: "中文", sub: "Mandarin Chinese" },
+                    { code: "fr-fr", name: "Français (French)", country: "France", flag: "🇫🇷", native: "Français", sub: "French Cuisine & Gastronomy" },
+                    { code: "th-th", name: "ภาษาไทย (Thai)", country: "Thailand", flag: "🇹🇭", native: "ไทย", sub: "Southeast Asia Regional" },
+                    { code: "ja-jp", name: "日本語 (Japanese)", country: "Japan", flag: "🇯🇵", native: "日本語", sub: "Sushi & Ramen Menus" },
+                    { code: "ko-kr", name: "한국어 (Korean)", country: "South Korea", flag: "🇰🇷", native: "한국어", sub: "Korean Dining & BBQ" },
+                    { code: "vi-vn", name: "Tiếng Việt (Vietnamese)", country: "Vietnam", flag: "🇻🇳", native: "Tiếng Việt", sub: "Regional Partner" },
+                  ].map((lang) => {
+                    const isSelected = selectedCountry?.code?.toLowerCase() === lang.code.toLowerCase();
+                    return (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        onClick={() => {
+                          const match = allCountries.find((c) => c.code.toLowerCase() === lang.code.toLowerCase());
+                          if (match) {
+                            setCountryLanguage(match.code);
+                            triggerToast(`Language changed to ${lang.name}`, "success");
+                          }
+                        }}
+                        className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between relative ${
+                          isSelected
+                            ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs"
+                            : "bg-white dark:bg-slate-800/60 border-gray-200 dark:border-slate-700 hover:border-emerald-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-2xl">{lang.flag}</span>
+                          {isSelected && (
+                            <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">
+                              ✓
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-2 space-y-0.5">
+                          <div className="font-bold text-xs text-gray-900 dark:text-white">
+                            {lang.name}
+                          </div>
+                          <div className="text-[11px] text-gray-500 dark:text-slate-400">
+                            {lang.sub}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Currency & Exchange Rate Section */}
+              <div className="pt-4 border-t border-gray-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Primary Menu Currency</span>
+                  </label>
+                  <select
+                    value={settings.currency}
+                    onChange={(e) => {
+                      const curr = e.target.value;
+                      const symb = curr === "EUR" ? "€" : curr === "GBP" ? "£" : curr === "SGD" ? "S$" : curr === "AUD" ? "A$" : "$";
+                      setSettings({ ...settings, currency: curr, currencySymbol: symb });
+                      triggerToast(`Currency set to ${curr} (${symb})`, "info");
+                    }}
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800 text-xs text-gray-800 dark:text-white rounded-xl border border-gray-200 dark:border-slate-700 focus:bg-white focus:border-emerald-500 outline-none font-bold"
+                  >
+                    <option value="USD">USD ($) - US Dollar</option>
+                    <option value="EUR">EUR (€) - Euro</option>
+                    <option value="GBP">GBP (£) - British Pound</option>
+                    <option value="SGD">SGD (S$) - Singapore Dollar</option>
+                    <option value="AUD">AUD (A$) - Australian Dollar</option>
+                  </select>
+                  <p className="text-[10px] text-gray-400">Used on POS receipts and customer bills</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-1">
+                  <div className="text-xs font-bold text-gray-900 dark:text-white flex items-center justify-between">
+                    <span>Multi-Currency &amp; FX Benchmark</span>
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-[10px] font-bold">
+                      Live Rates
+                    </span>
+                  </div>
+                  <div className="text-xl font-black text-emerald-600 font-mono pt-1">
+                    1 USD = 0.92 EUR / 0.79 GBP
+                  </div>
+                  <p className="text-[10px] text-gray-400">
+                    Dual currency POS receipts automatically compute real-time exchange rates for international guests.
+                  </p>
                 </div>
               </div>
             </div>
@@ -2796,8 +3128,16 @@ export default function SettingsTab({
 
       {/* Reset Confirmation Modal */}
       {isResetModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsResetModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn overscroll-contain overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop overscroll-contain my-auto"
+          >
             <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
@@ -2835,8 +3175,16 @@ export default function SettingsTab({
 
       {/* Thermal Slip Receipt Preview Modal */}
       {isReceiptPreviewOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-sm bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsReceiptPreviewOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn overscroll-contain overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop overscroll-contain my-auto"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <Printer className="w-4 h-4 text-emerald-600" />

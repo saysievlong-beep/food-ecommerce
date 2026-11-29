@@ -170,11 +170,14 @@ export default function AdminQuickPreferencesDropdown({
 
   // Live search filter for languages
   const filteredSearchLanguages = useMemo(() => {
+    const nonKhmerCountries = allCountries.filter(
+      (c) => !c.code.toLowerCase().startsWith("km") && c.language.toLowerCase() !== "khmer"
+    );
     const q = langSearch.trim().toLowerCase();
     if (!q) {
       const suggestions = [
-        "km-KH",
         "en-US",
+        "es-ES",
         "zh-CN",
         "ja-JP",
         "fr-FR",
@@ -182,15 +185,14 @@ export default function AdminQuickPreferencesDropdown({
         "ko-KR",
         "vi-VN",
       ];
-      return allCountries.filter((c) => suggestions.includes(c.code));
+      return nonKhmerCountries.filter((c) => suggestions.includes(c.code));
     }
-    return allCountries
+    return nonKhmerCountries
       .filter((c) => {
         return (
           c.country.toLowerCase().includes(q) ||
           c.language.toLowerCase().includes(q) ||
           c.nativeName.toLowerCase().includes(q) ||
-          (c.countryKh && c.countryKh.toLowerCase().includes(q)) ||
           c.code.toLowerCase().includes(q) ||
           c.currency.toLowerCase().includes(q) ||
           c.currencySymbol.toLowerCase().includes(q)
@@ -331,7 +333,7 @@ export default function AdminQuickPreferencesDropdown({
                   value={langSearch}
                   onChange={(e) => setLangSearch(e.target.value)}
                   onFocus={() => setIsLangSearchFocused(true)}
-                  placeholder="Search language to change (e.g. Khmer, USD, Japan)..."
+                  placeholder="Search language to change (e.g. English, EUR, Japan)..."
                   className="w-full pl-8 pr-7 py-2 text-xs bg-white border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl outline-none text-slate-800 placeholder:text-slate-400 transition-all font-medium"
                 />
                 {langSearch ? (

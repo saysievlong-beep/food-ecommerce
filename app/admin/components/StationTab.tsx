@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { useAuth } from "../../context/AuthContext";
 import {
   Flame,
   Pizza,
@@ -9,7 +10,6 @@ import {
   Search,
   CheckCircle2,
   Clock,
-  Radio,
   Plus,
   Send,
   ArrowRightLeft,
@@ -243,12 +243,36 @@ interface StationTabProps {
 }
 
 export default function StationTab({ onSelectOrder }: StationTabProps) {
+  const { user } = useAuth();
+  const isKitchenStaff = (user?.role ?? "").toLowerCase().includes("kitchen");
+
   const [selectedStation, setSelectedStation] = useState<StationId>("station-a");
   const [staffList, setStaffList] = useState<ActiveStaffMember[]>(INITIAL_ACTIVE_STAFF);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isCheckInModalOpen, setIsCheckInModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isCheckInModalOpen) return;
+    const origBody = document.body.style.overflow;
+    const origHtml = document.documentElement.style.overflow;
+    const origPadding = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = origBody;
+      document.documentElement.style.overflow = origHtml;
+      document.body.style.paddingRight = origPadding;
+    };
+  }, [isCheckInModalOpen]);
   const [newStaffName, setNewStaffName] = useState("");
   const [newStaffRole, setNewStaffRole] = useState("Line Cook");
   const [newStaffZone, setNewStaffZone] = useState("");
@@ -261,8 +285,8 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
   const stations = [
     {
       id: "station-a" as StationId,
-      name: "Station A (Grill & Burgers)",
-      shortName: "Station A",
+      name: "Kitchen Station A: Grill & Burgers",
+      shortName: "Grill & Burgers",
       activeLabel: "12 Active",
       statusLabel: "Operational",
       statusColor: "emerald",
@@ -280,8 +304,8 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
     },
     {
       id: "station-b" as StationId,
-      name: "Station B (Woodfire Pizza)",
-      shortName: "Station B",
+      name: "Kitchen Station B: Woodfire Pizza",
+      shortName: "Woodfire Pizza",
       activeLabel: "8 Active",
       statusLabel: "Operational",
       statusColor: "blue",
@@ -299,8 +323,8 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
     },
     {
       id: "station-c" as StationId,
-      name: "Station C (Wok & Asian)",
-      shortName: "Station C",
+      name: "Kitchen Station C: Wok & Asian",
+      shortName: "Wok & Asian",
       activeLabel: "14 Active",
       statusLabel: "Peak Volume",
       statusColor: "purple",
@@ -420,21 +444,22 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
           <div>
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <Radio className="w-4 h-4 animate-pulse" />
+                <ChefHat className="w-4 h-4" />
               </div>
               <h3 className="text-base font-bold text-gray-900">
-                Kitchen Multi-Station Dispatch
+                Kitchen Workstations &amp; Cook Shifts
               </h3>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Live Stations
+                Live Kitchen
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-1.5">
-              Touch any station card below to view active crew members, live line cooks on duty, and station orders in real time.
+              Live kitchen cooking stations, line cooks on duty, active shifts, and order ticket queues in real time.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
+            {!isKitchenStaff && (
             <button
               onClick={() => setIsCheckInModalOpen(true)}
               className="py-2.5 px-3.5 rounded-xl bg-[#05a363] hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer active:scale-95 touch-manipulation"
@@ -442,6 +467,7 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
               <Plus className="w-3.5 h-3.5" />
               <span>Check In Staff</span>
             </button>
+            )}
           </div>
         </div>
 
@@ -696,7 +722,7 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
                     </span>
                   </div>
 
-                  {/* Quick Action Buttons */}
+                    {/* Quick Action Buttons */}
                   <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-1.5">
                     {/* Ping Station Terminal */}
                     <button
@@ -708,7 +734,8 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
                       <span>Ping</span>
                     </button>
 
-                    {/* Toggle Break */}
+                    {/* Toggle Break — only Operations / Owner */}
+                    {!isKitchenStaff && (
                     <button
                       onClick={() => handleToggleBreak(person.id)}
                       className={`py-1.5 px-2.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 touch-manipulation ${
@@ -721,8 +748,10 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
                       <Coffee className="w-2.5 h-2.5" />
                       <span>{isOnBreak ? "Resume" : "Break"}</span>
                     </button>
+                    )}
 
-                    {/* Quick Reassign Station Dropdown Menu */}
+                    {/* Quick Reassign Station — only Operations / Owner */}
+                    {!isKitchenStaff && (
                     <div className="relative group">
                       <button
                         className="py-1.5 px-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer"
@@ -755,6 +784,7 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
                         ))}
                       </div>
                     </div>
+                    )}
                   </div>
                 </div>
               );
@@ -765,8 +795,16 @@ export default function StationTab({ onSelectOrder }: StationTabProps) {
 
       {/* ── CHECK IN STAFF MODAL ── */}
       {isCheckInModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCheckInModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overscroll-contain overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150 overscroll-contain my-auto"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <ChefHat className="w-5 h-5 text-emerald-600" />

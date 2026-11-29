@@ -195,7 +195,7 @@ const INITIAL_DISHES: DishItem[] = [
     calories: 340,
     imageUrl:
       "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80",
-    stock: 35,
+    stock: 30,
     isVegetarian: true,
   },
   {
@@ -210,11 +210,11 @@ const INITIAL_DISHES: DishItem[] = [
     calories: 410,
     imageUrl:
       "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80",
-    stock: 26,
+    stock: 30,
   },
   {
     id: "sp3",
-    name: "Slow-Simmered French Onion Soup",
+    name: "Slow Simmered French Onion Soup",
     category: "Soups",
     categoryId: "soups",
     price: 10.0,

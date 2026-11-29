@@ -8,12 +8,13 @@ import {
   Store,
   Users,
   BarChart3,
-  Radio,
+  ChefHat,
   FileText,
   ShieldCheck,
   Settings,
   TrendingUp,
   Package,
+  Boxes,
   X,
   ChevronRight,
   History,
@@ -77,12 +78,12 @@ const TAB_CONFIG: Record<
     subtitle: "Menu Taxonomy & Departments",
   },
   product: {
-    label: "Product Catalog",
-    icon: Package,
-    subtitle: "Inventory SKUs & Product Listings",
+    label: "Inventory",
+    icon: Boxes,
+    subtitle: "Stock Levels & Restock Alerts",
   },
   orders: {
-    label: "Order Queue",
+    label: "Orders",
     icon: ShoppingBag,
     subtitle: "Live Customer Deliveries",
   },
@@ -102,9 +103,9 @@ const TAB_CONFIG: Record<
     subtitle: "Revenue & Dish Trends",
   },
   station: {
-    label: "Station Dispatch",
-    icon: Radio,
-    subtitle: "Kitchen Multi-Line",
+    label: "Kitchen",
+    icon: ChefHat,
+    subtitle: "Cooks, Shifts & Prep Lines",
   },
   reports: {
     label: "Reports",
@@ -112,9 +113,9 @@ const TAB_CONFIG: Record<
     subtitle: "Audits & Intelligence",
   },
   history: {
-    label: "Audit History",
+    label: "History",
     icon: History,
-    subtitle: "Orders, Pot, Inventories & Services",
+    subtitle: "Orders & Transactions",
   },
   roles: {
     label: "Role & Security",
@@ -132,10 +133,10 @@ const REPORT_SUBTAB_CONFIG: Record<
   ReportType,
   { label: string; icon: any }
 > = {
-  sales: { label: "Sales Analysis", icon: TrendingUp },
-  orders: { label: "Orders Metrics", icon: ShoppingBag },
-  inventory: { label: "Inventory Audit", icon: Package },
-  customers: { label: "Customer Loyalty", icon: Users },
+  sales: { label: "Sales & Revenue", icon: TrendingUp },
+  orders: { label: "Order Management", icon: ShoppingBag },
+  inventory: { label: "Product & Inventory", icon: Package },
+  customers: { label: "Customer Insights", icon: Users },
 };
 
 const DEFAULT_PINNED_CRUMB: BreadcrumbCrumb = {
@@ -159,7 +160,7 @@ export default function AdminBreadcrumbs({
   searchQuery = "",
   onClearSearch,
 }: AdminBreadcrumbsProps) {
-  const { t } = useLanguage();
+  const { t, selectedCountry } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [crumbs, setCrumbs] = useState<BreadcrumbCrumb[]>([DEFAULT_PINNED_CRUMB]);
   const [justSaved, setJustSaved] = useState(false);

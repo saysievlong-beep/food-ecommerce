@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { useOrders } from "../../context/OrderContext";
 
-type TimeRange = "week" | "month" | "year";
+export type TimeRange = "today" | "week" | "month" | "quarter" | "year" | "custom";
 type MetricFocus = "all" | "revenue" | "orders" | "aov" | "peak";
 type TableTrendFilter = "all" | "up" | "down";
 
@@ -44,9 +44,28 @@ interface CategoryShare {
   color: string;
 }
 
+export function getViewLabel(r: TimeRange): string {
+  switch (r) {
+    case "today":
+      return "Today (Live)";
+    case "week":
+      return "Last 7 Days";
+    case "month":
+      return "This Month (Nov 2026)";
+    case "quarter":
+      return "This Quarter (Q4 2026)";
+    case "year":
+      return "Year to Date (2026)";
+    case "custom":
+      return "Custom Date Range";
+  }
+}
+
 export default function AnalyticsTab() {
   const { orders } = useOrders();
-  const [timeRange, setTimeRange] = useState<TimeRange>("year");
+  const [timeRange, setTimeRange] = useState<TimeRange>("month");
+  const [customStartDate, setCustomStartDate] = useState("2026-11-01");
+  const [customEndDate, setCustomEndDate] = useState("2026-11-12");
   const [hoveredBarIndex, setHoveredBarIndex] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState<MetricFocus>("all");
@@ -85,11 +104,61 @@ export default function AnalyticsTab() {
     };
   }, [orders]);
 
-  // Dynamic data sets tailored specifically for Week, Month, and Year
+  // Dynamic data sets synchronized with Report date options: today, week, month, quarter, year, custom
   const analyticsData = useMemo(() => {
     const liveRevenue = liveOrdersStats.totalLiveSales;
     const liveOrderCount = liveOrdersStats.totalLiveOrdersCount;
 
+    // 1. Today (Live) - Hourly Breakdown
+    if (timeRange === "today") {
+      const baseBars = [
+        { label: "08h", sublabel: "08:00 AM Breakfast Opening", sales: 420, orders: 28 },
+        { label: "10h", sublabel: "10:00 AM Coffee & Pastries", sales: 860, orders: 52 },
+        { label: "12h", sublabel: "12:00 PM Lunch Rush Peak", sales: 2480, orders: 134 },
+        { label: "14h", sublabel: "02:00 PM Afternoon Window", sales: 920, orders: 48 },
+        { label: "16h", sublabel: "04:00 PM High-Tea Shift", sales: 1180, orders: 64 },
+        { label: "18h", sublabel: "06:00 PM Dinner Rush Kickoff", sales: 2840, orders: 148 },
+        { label: "20h", sublabel: "08:00 PM Prime Dining Hour", sales: 3420, orders: 176 },
+        { label: "22h", sublabel: "10:00 PM Late Night Delivery", sales: 1240, orders: 68 },
+      ];
+
+      baseBars[6].sales += Math.round(liveRevenue);
+      baseBars[6].orders += liveOrderCount;
+
+      const maxSales = Math.max(...baseBars.map((b) => b.sales), 1);
+      const chartBars: ChartBarData[] = baseBars.map((b) => ({
+        ...b,
+        height: `${Math.round((b.sales / maxSales) * 100)}%`,
+      }));
+
+      const totalRevenue = baseBars.reduce((sum, b) => sum + b.sales, 0);
+      const totalOrders = baseBars.reduce((sum, b) => sum + b.orders, 0);
+
+      const categories: CategoryShare[] = [
+        { name: "Artisan Pizzas", share: 36, sales: `$${(totalRevenue * 0.36).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-emerald-500" },
+        { name: "Gourmet Burgers", share: 29, sales: `$${(totalRevenue * 0.29).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-teal-500" },
+        { name: "Asian Specialties", share: 20, sales: `$${(totalRevenue * 0.20).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-amber-500" },
+        { name: "Beverages & Boba", share: 10, sales: `$${(totalRevenue * 0.10).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-blue-500" },
+        { name: "Desserts & Sweets", share: 5, sales: `$${(totalRevenue * 0.05).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-purple-500" },
+      ];
+
+      return {
+        title: "Today (Live) Operational Breakdown & Hourly Curve",
+        subtitle: "Real-time kitchen line throughput and hourly diner traffic for today",
+        totalRevenue,
+        totalOrders,
+        growth: "+11.8%",
+        growthPositive: true,
+        comparisonPeriod: "vs yesterday",
+        peakMetric: "08:00 PM Prime ($3,420.00)",
+        aov: (totalRevenue / (totalOrders || 1)).toFixed(2),
+        chartBars,
+        categories,
+        insight: "Peak volume concentrated in Lunch (12:00–13:30) and Dinner (19:30–21:00). Pre-prep helped maintain sub-12m ticket times.",
+      };
+    }
+
+    // 2. Last 7 Days
     if (timeRange === "week") {
       const baseBars = [
         { label: "Mon", sublabel: "Monday", sales: 2450, orders: 110 },
@@ -101,7 +170,6 @@ export default function AnalyticsTab() {
         { label: "Sun", sublabel: "Sunday", sales: 4630, orders: 205 },
       ];
 
-      // Inject live orders into current weekday
       const currentDayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
       baseBars[currentDayIdx].sales += Math.round(liveRevenue);
       baseBars[currentDayIdx].orders += liveOrderCount;
@@ -124,13 +192,13 @@ export default function AnalyticsTab() {
       ];
 
       return {
-        title: "Weekly Culinary Revenue Performance",
+        title: "Last 7 Days Revenue Performance",
         subtitle: "Mon - Sun order activity and peak rush breakdown",
         totalRevenue,
         totalOrders,
         growth: "+18.4%",
         growthPositive: true,
-        comparisonPeriod: "vs previous week",
+        comparisonPeriod: "vs previous 7 days",
         peakMetric: "Saturday ($6,150.00)",
         aov: (totalRevenue / (totalOrders || 1)).toFixed(2),
         chartBars,
@@ -139,18 +207,18 @@ export default function AnalyticsTab() {
       };
     }
 
+    // 3. This Month (Nov 2026)
     if (timeRange === "month") {
       const baseBars = [
-        { label: "Wk 1", sublabel: "Oct 1 - 7", sales: 26800, orders: 1040 },
-        { label: "Wk 2", sublabel: "Oct 8 - 14", sales: 29400, orders: 1180 },
-        { label: "Wk 3", sublabel: "Oct 15 - 21", sales: 35600, orders: 1420 },
-        { label: "Wk 4", sublabel: "Oct 22 - 28", sales: 32900, orders: 1310 },
-        { label: "End", sublabel: "Oct 29 - 31", sales: 12450, orders: 490 },
+        { label: "Wk 1", sublabel: "Nov 1 - 7", sales: 26800, orders: 1040 },
+        { label: "Wk 2", sublabel: "Nov 8 - 14", sales: 29400, orders: 1180 },
+        { label: "Wk 3", sublabel: "Nov 15 - 21", sales: 35600, orders: 1420 },
+        { label: "Wk 4", sublabel: "Nov 22 - 28", sales: 32900, orders: 1310 },
+        { label: "End", sublabel: "Nov 29 - 30", sales: 12450, orders: 490 },
       ];
 
-      // Add live orders to latest week
-      baseBars[3].sales += Math.round(liveRevenue);
-      baseBars[3].orders += liveOrderCount;
+      baseBars[1].sales += Math.round(liveRevenue);
+      baseBars[1].orders += liveOrderCount;
 
       const maxSales = Math.max(...baseBars.map((b) => b.sales), 1);
       const chartBars: ChartBarData[] = baseBars.map((b) => ({
@@ -170,8 +238,8 @@ export default function AnalyticsTab() {
       ];
 
       return {
-        title: "Monthly Revenue & Category Aggregation",
-        subtitle: "30-day cumulative dining transactions and growth",
+        title: "This Month (Nov 2026) Revenue & Category Aggregation",
+        subtitle: "30-day cumulative dining transactions and growth trajectory",
         totalRevenue,
         totalOrders,
         growth: "+14.6%",
@@ -185,25 +253,130 @@ export default function AnalyticsTab() {
       };
     }
 
-    // "year" - 12 Monthly data points
-    const baseBars = [
-      { label: "Ja", sublabel: "January", sales: 94200, orders: 3820 },
-      { label: "Fb", sublabel: "February", sales: 112400, orders: 4450 },
-      { label: "Mr", sublabel: "March", sales: 105800, orders: 4190 },
-      { label: "Ap", sublabel: "April", sales: 128500, orders: 5120 },
-      { label: "My", sublabel: "May", sales: 118200, orders: 4680 },
-      { label: "Jn", sublabel: "June", sales: 139400, orders: 5540 },
-      { label: "Jl", sublabel: "July", sales: 114600, orders: 4560 },
-      { label: "Au", sublabel: "August", sales: 126900, orders: 5040 },
-      { label: "Sp", sublabel: "September", sales: 122400, orders: 4890 },
-      { label: "Oc", sublabel: "October", sales: 141800, orders: 5620 },
-      { label: "Nv", sublabel: "November", sales: 158200, orders: 6280 },
-      { label: "Dc", sublabel: "December", sales: 148900, orders: 5910 },
-    ];
+    // 4. This Quarter (Q4 2026)
+    if (timeRange === "quarter") {
+      const baseBars = [
+        { label: "Oct", sublabel: "October 2026", sales: 141800, orders: 5620 },
+        { label: "Nov", sublabel: "November 2026", sales: 158200, orders: 6280 },
+        { label: "Dec", sublabel: "December 2026 (Proj.)", sales: 148900, orders: 5910 },
+      ];
 
-    // Current month October gets dynamic live orders addition
-    baseBars[9].sales += Math.round(liveRevenue);
-    baseBars[9].orders += liveOrderCount;
+      baseBars[1].sales += Math.round(liveRevenue);
+      baseBars[1].orders += liveOrderCount;
+
+      const maxSales = Math.max(...baseBars.map((b) => b.sales), 1);
+      const chartBars: ChartBarData[] = baseBars.map((b) => ({
+        ...b,
+        height: `${Math.round((b.sales / maxSales) * 100)}%`,
+      }));
+
+      const totalRevenue = baseBars.reduce((sum, b) => sum + b.sales, 0);
+      const totalOrders = baseBars.reduce((sum, b) => sum + b.orders, 0);
+
+      const categories: CategoryShare[] = [
+        { name: "Artisan Pizzas", share: 38, sales: `$${(totalRevenue * 0.38).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-emerald-500" },
+        { name: "Gourmet Burgers", share: 27, sales: `$${(totalRevenue * 0.27).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-teal-500" },
+        { name: "Asian Specialties", share: 20, sales: `$${(totalRevenue * 0.20).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-amber-500" },
+        { name: "Beverages & Boba", share: 10, sales: `$${(totalRevenue * 0.10).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-blue-500" },
+        { name: "Desserts & Sweets", share: 5, sales: `$${(totalRevenue * 0.05).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-purple-500" },
+      ];
+
+      return {
+        title: "This Quarter (Q4 2026) Culinary Revenue",
+        subtitle: "Quarterly breakdown across October, November & December 2026",
+        totalRevenue,
+        totalOrders,
+        growth: "+16.5%",
+        growthPositive: true,
+        comparisonPeriod: "vs Q3 2026",
+        peakMetric: "November ($158,200.00)",
+        aov: (totalRevenue / (totalOrders || 1)).toFixed(2),
+        chartBars,
+        categories,
+        insight: "Q4 holiday dining and corporate year-end catering lifted November revenue +11.6% over October.",
+      };
+    }
+
+    // 5. Year to Date (2026) - 12 Monthly data points
+    if (timeRange === "year") {
+      const baseBars = [
+        { label: "Ja", sublabel: "January", sales: 94200, orders: 3820 },
+        { label: "Fb", sublabel: "February", sales: 112400, orders: 4450 },
+        { label: "Mr", sublabel: "March", sales: 105800, orders: 4190 },
+        { label: "Ap", sublabel: "April", sales: 128500, orders: 5120 },
+        { label: "My", sublabel: "May", sales: 118200, orders: 4680 },
+        { label: "Jn", sublabel: "June", sales: 139400, orders: 5540 },
+        { label: "Jl", sublabel: "July", sales: 114600, orders: 4560 },
+        { label: "Au", sublabel: "August", sales: 126900, orders: 5040 },
+        { label: "Sp", sublabel: "September", sales: 122400, orders: 4890 },
+        { label: "Oc", sublabel: "October", sales: 141800, orders: 5620 },
+        { label: "Nv", sublabel: "November", sales: 158200, orders: 6280 },
+        { label: "Dc", sublabel: "December", sales: 148900, orders: 5910 },
+      ];
+
+      baseBars[10].sales += Math.round(liveRevenue);
+      baseBars[10].orders += liveOrderCount;
+
+      const maxSales = Math.max(...baseBars.map((b) => b.sales), 1);
+      const chartBars: ChartBarData[] = baseBars.map((b) => ({
+        ...b,
+        height: `${Math.round((b.sales / maxSales) * 100)}%`,
+      }));
+
+      const totalRevenue = baseBars.reduce((sum, b) => sum + b.sales, 0);
+      const totalOrders = baseBars.reduce((sum, b) => sum + b.orders, 0);
+
+      const categories: CategoryShare[] = [
+        { name: "Artisan Pizzas", share: 38, sales: `$${(totalRevenue * 0.38).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-emerald-500" },
+        { name: "Gourmet Burgers", share: 26, sales: `$${(totalRevenue * 0.26).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-teal-500" },
+        { name: "Asian Specialties", share: 21, sales: `$${(totalRevenue * 0.21).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-amber-500" },
+        { name: "Beverages & Boba", share: 10, sales: `$${(totalRevenue * 0.10).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-blue-500" },
+        { name: "Desserts & Sweets", share: 5, sales: `$${(totalRevenue * 0.05).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-purple-500" },
+      ];
+
+      return {
+        title: "Year to Date (2026) Financial Review & Sales Trajectory",
+        subtitle: "12-month historical revenue aggregation and forecasting",
+        totalRevenue,
+        totalOrders,
+        growth: "+29.7%",
+        growthPositive: true,
+        comparisonPeriod: "vs previous year",
+        peakMetric: "November ($158,200.00)",
+        aov: (totalRevenue / (totalOrders || 1)).toFixed(2),
+        chartBars,
+        categories,
+        insight: "Q4 holiday sales generated record volume ($448.9k). Customer retention grew by +18% year-over-year.",
+      };
+    }
+
+    // 6. Custom Date Range
+    const start = new Date(customStartDate);
+    const end = new Date(customEndDate);
+    const diffDays = Math.max(
+      1,
+      Math.min(14, Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1)
+    );
+    const validDays = Number.isFinite(diffDays) ? diffDays : 7;
+    const baseDaily = [3240, 3890, 4120, 3560, 4980, 5640, 4420, 3680, 4150, 4720, 5210, 4890, 3940, 4380];
+    const baseBars = Array.from({ length: validDays }, (_, i) => {
+      const d = new Date(start.getTime() + i * 86400000);
+      const validDate = !isNaN(d.getTime());
+      const label = validDate
+        ? `${d.getMonth() + 1}/${d.getDate()}`
+        : `D${i + 1}`;
+      const sublabel = validDate
+        ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+        : `Day ${i + 1}`;
+      const sales = baseDaily[i % baseDaily.length];
+      const ordersCnt = Math.round(sales / 33.5);
+      return { label, sublabel, sales, orders: ordersCnt };
+    });
+
+    if (baseBars.length > 0) {
+      baseBars[baseBars.length - 1].sales += Math.round(liveRevenue);
+      baseBars[baseBars.length - 1].orders += liveOrderCount;
+    }
 
     const maxSales = Math.max(...baseBars.map((b) => b.sales), 1);
     const chartBars: ChartBarData[] = baseBars.map((b) => ({
@@ -213,30 +386,31 @@ export default function AnalyticsTab() {
 
     const totalRevenue = baseBars.reduce((sum, b) => sum + b.sales, 0);
     const totalOrders = baseBars.reduce((sum, b) => sum + b.orders, 0);
+    const topBar = baseBars.reduce((best, b) => (b.sales > best.sales ? b : best), baseBars[0]);
 
     const categories: CategoryShare[] = [
-      { name: "Artisan Pizzas", share: 38, sales: `$${(totalRevenue * 0.38).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-emerald-500" },
-      { name: "Gourmet Burgers", share: 26, sales: `$${(totalRevenue * 0.26).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-teal-500" },
-      { name: "Asian Specialties", share: 21, sales: `$${(totalRevenue * 0.21).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-amber-500" },
+      { name: "Artisan Pizzas", share: 37, sales: `$${(totalRevenue * 0.37).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-emerald-500" },
+      { name: "Gourmet Burgers", share: 28, sales: `$${(totalRevenue * 0.28).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-teal-500" },
+      { name: "Asian Specialties", share: 20, sales: `$${(totalRevenue * 0.20).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-amber-500" },
       { name: "Beverages & Boba", share: 10, sales: `$${(totalRevenue * 0.10).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-blue-500" },
       { name: "Desserts & Sweets", share: 5, sales: `$${(totalRevenue * 0.05).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, color: "bg-purple-500" },
     ];
 
     return {
-      title: "Annual Financial Review & Sales Trajectory",
-      subtitle: "12-month historical revenue aggregation and forecasting",
+      title: `Custom Range Analytics (${customStartDate} to ${customEndDate})`,
+      subtitle: `${validDays}-day selected window across all dining & delivery channels`,
       totalRevenue,
       totalOrders,
-      growth: "+29.7%",
+      growth: "+12.4%",
       growthPositive: true,
-      comparisonPeriod: "vs previous year",
-      peakMetric: "November ($158,200.00)",
+      comparisonPeriod: "vs prior window",
+      peakMetric: `${topBar.sublabel} ($${topBar.sales.toLocaleString("en-US")})`,
       aov: (totalRevenue / (totalOrders || 1)).toFixed(2),
       chartBars,
       categories,
-      insight: "Q4 holiday sales generated record volume ($448.9k). Customer retention grew by +18% year-over-year.",
+      insight: `Custom window spans ${validDays} day(s) with peak sales on ${topBar.sublabel}.`,
     };
-  }, [timeRange, liveOrdersStats]);
+  }, [timeRange, customStartDate, customEndDate, liveOrdersStats]);
 
   // ── GENERATE UP / DOWN BREAKDOWN ROWS FOR THE TABLE ──
   const breakdownRows = useMemo(() => {
@@ -285,7 +459,7 @@ export default function AnalyticsTab() {
 
   // Filter & sort table rows
   const filteredAndSortedRows = useMemo(() => {
-    let result = breakdownRows.filter((r) => {
+    const result = breakdownRows.filter((r) => {
       if (trendFilter === "up" && (!r.isUp || r.isBaseline)) return false;
       if (trendFilter === "down" && (r.isUp || r.isBaseline)) return false;
       if (searchTableQuery.trim()) {
@@ -416,26 +590,47 @@ export default function AnalyticsTab() {
             <span>{isExporting ? "Exporting..." : "Export CSV"}</span>
           </button>
 
-          {/* Time range toggle pill (This Week | This Month | This Year) */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shadow-inner">
-            {(["week", "month", "year"] as const).map((r) => (
-              <button
-                key={r}
-                onClick={() => {
-                  setTimeRange(r);
-                  setSelectedMetric("all");
-                  showToast(`Switched view to: ${r === "week" ? "This Week" : r === "month" ? "This Month" : "This Year"}`);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  timeRange === r
-                    ? "bg-white text-slate-900 shadow-2xs font-black"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                {r === "week" ? "This Week" : r === "month" ? "This Month" : "This Year"}
-              </button>
-            ))}
+          {/* Timeframe Dropdown (Matches Reports Tab) */}
+          <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl p-1 text-xs font-semibold text-gray-600">
+            <Calendar className="w-3.5 h-3.5 text-gray-400 ml-2 mr-1.5" />
+            <select
+              id="analytics-granularity-select"
+              value={timeRange}
+              onChange={(e) => {
+                const r = e.target.value as TimeRange;
+                setTimeRange(r);
+                setSelectedMetric("all");
+                showToast(`Switched view to: ${getViewLabel(r)}`);
+              }}
+              className="bg-transparent pr-2 py-1 outline-none text-xs font-semibold text-gray-700 cursor-pointer"
+            >
+              <option value="today">Today (Live)</option>
+              <option value="week">Last 7 Days</option>
+              <option value="month">This Month (Nov 2026)</option>
+              <option value="quarter">This Quarter (Q4 2026)</option>
+              <option value="year">Year to Date (2026)</option>
+              <option value="custom">Custom Date Range...</option>
+            </select>
           </div>
+
+          {/* Custom Date Range Picker */}
+          {timeRange === "custom" && (
+            <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2 py-1 text-xs">
+              <input
+                type="date"
+                value={customStartDate}
+                onChange={(e) => setCustomStartDate(e.target.value)}
+                className="bg-white border border-gray-200 rounded-lg px-2 py-0.5 text-xs text-gray-700 outline-none"
+              />
+              <span className="text-gray-400">to</span>
+              <input
+                type="date"
+                value={customEndDate}
+                onChange={(e) => setCustomEndDate(e.target.value)}
+                className="bg-white border border-gray-200 rounded-lg px-2 py-0.5 text-xs text-gray-700 outline-none"
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -1077,7 +1272,7 @@ export default function AnalyticsTab() {
           <div className="p-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl border border-emerald-100 text-[11px] text-emerald-950 space-y-1">
             <div className="font-bold flex items-center gap-1 text-emerald-800">
               <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Performance Insight ({timeRange === "week" ? "Weekly" : timeRange === "month" ? "Monthly" : "Annual"})</span>
+              <span>Performance Insight ({getViewLabel(timeRange)})</span>
             </div>
             <p className="text-emerald-900/80 leading-relaxed">
               {analyticsData.insight}

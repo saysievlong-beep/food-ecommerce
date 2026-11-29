@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useAdminTheme } from "../../context/AdminThemeContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface AdminProfileDropdownProps {
   userName?: string;
@@ -41,8 +42,8 @@ interface AdminProfileDropdownProps {
 }
 
 export default function AdminProfileDropdown({
-  userName = "Sarah Connor (Super Admin)",
-  userEmail = "admin@tastybyte.com",
+  userName = "Stev",
+  userEmail = "stevn@tastybyte.com",
   userRole = "Super Admin",
   onLogout,
   onNavigateTab,
@@ -50,8 +51,30 @@ export default function AdminProfileDropdown({
 }: AdminProfileDropdownProps) {
   const { user, login, updateUserProfile } = useAuth();
   const { theme, setTheme } = useAdminTheme();
+  const { selectedCountry, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isEditModalOpen) return;
+    const origBody = document.body.style.overflow;
+    const origHtml = document.documentElement.style.overflow;
+    const origPadding = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = origBody;
+      document.documentElement.style.overflow = origHtml;
+      document.body.style.paddingRight = origPadding;
+    };
+  }, [isEditModalOpen]);
 
   // Edit profile form state
   const [editName, setEditName] = useState(user?.name || userName);
@@ -98,14 +121,51 @@ export default function AdminProfileDropdown({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const roles = [
-    { name: "Super Admin", icon: Crown, color: "text-amber-500", desc: "Root Access & Full Control" },
-    { name: "Store Manager", icon: Store, color: "text-blue-500", desc: "Store Operations, Pricing & Reports" },
-    { name: "Kitchen / Chef Staff", icon: ChefHat, color: "text-orange-500", desc: "Order Tickets & Kitchen Ops" },
-    { name: "Dispatch & Riders", icon: Truck, color: "text-emerald-500", desc: "Courier Fleet & Delivery Dispatch" },
-    { name: "Inventory Controller", icon: Package, color: "text-rose-500", desc: "Stock Auditing & Warehouse" },
-    { name: "Storefront Client", icon: ShoppingBag, color: "text-purple-500", desc: "Customer Storefront & Ordering" },
+  const staffRoles = [
+    {
+      name: "Owner / Super Admin",
+      displayName: "Owner / Super Admin",
+      icon: Crown,
+      color: "text-amber-500",
+      desc: "Financial analytics, multi-store & global settings",
+    },
+    {
+      name: "Operations & Menu Manager",
+      displayName: "Operations & Menu Manager",
+      icon: Store,
+      color: "text-blue-500",
+      desc: "Daily ops, food menus, pricing, promos & refunds",
+    },
+    {
+      name: "Kitchen Staff / Chef",
+      displayName: "Kitchen Staff / Chef",
+      icon: ChefHat,
+      color: "text-orange-500",
+      desc: "Station / KDS live queue & cooking status",
+    },
+    {
+      name: "Delivery Dispatcher & Rider",
+      displayName: "Delivery Dispatcher & Rider",
+      icon: Truck,
+      color: "text-emerald-500",
+      desc: "POS dispatch board, fleet & 3rd-party handoff",
+    },
+    {
+      name: "Inventory & Warehouse Controller",
+      displayName: "Inventory & Warehouse Controller",
+      icon: Package,
+      color: "text-rose-500",
+      desc: "Central commissary, raw ingredients & supplier POs",
+    },
   ];
+
+  const customerRole = {
+    name: "Customer / Storefront Client",
+    displayName: "Customer / Storefront Client",
+    icon: ShoppingBag,
+    color: "text-purple-500",
+    desc: "Public consumer: browse dishes & earn points (No Admin)",
+  };
 
   const handleSelectRole = (newRole: string) => {
     if (onSwitchRole) {
@@ -139,11 +199,10 @@ export default function AdminProfileDropdown({
       {/* Interactive Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-2.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-2xl border transition-all cursor-pointer text-left ${
-          isOpen
+        className={`flex items-center gap-2.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-2xl border transition-all cursor-pointer text-left ${isOpen
             ? "bg-emerald-50/80 border-emerald-300 ring-2 ring-emerald-500/20 shadow-xs"
             : "hover:bg-gray-100/80 border-gray-100 hover:border-gray-200"
-        }`}
+          }`}
         title="Admin Profile & Account Settings"
         aria-label="User profile menu"
       >
@@ -175,9 +234,8 @@ export default function AdminProfileDropdown({
         </div>
 
         <ChevronDown
-          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 hidden sm:block ${
-            isOpen ? "rotate-180 text-emerald-600" : ""
-          }`}
+          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 hidden sm:block ${isOpen ? "rotate-180 text-emerald-600" : ""
+            }`}
         />
       </button>
 
@@ -249,33 +307,37 @@ export default function AdminProfileDropdown({
             {/* Quick Role Switcher */}
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2 mb-1.5 flex items-center justify-between">
-                <span>Active Operating Role</span>
-                <span className="text-[9px] text-emerald-600 font-semibold lowercase">click to switch</span>
+                <span>Internal Operating Roles</span>
+                <span className="text-[9px] text-emerald-600 font-semibold lowercase">
+                  click to switch
+                </span>
               </div>
               <div className="space-y-1">
-                {roles.map((r) => {
+                {staffRoles.map((r) => {
                   const Icon = r.icon;
-                  const isActive = activeRole === r.name;
+                  const isActive =
+                    activeRole === r.name ||
+                    (r.name === "Owner / Super Admin" && activeRole === "Super Admin / Owner") ||
+                    (r.name === "Operations & Menu Manager" && activeRole === "Store / Branch Manager") ||
+                    (r.name === "Inventory & Warehouse Controller" && activeRole === "Inventory & Procurement Controller");
                   return (
                     <button
                       key={r.name}
                       onClick={() => handleSelectRole(r.name)}
-                      className={`w-full flex items-center justify-between p-2 rounded-xl text-xs transition-all text-left cursor-pointer ${
-                        isActive
+                      className={`w-full flex items-center justify-between p-2 rounded-xl text-xs transition-all text-left cursor-pointer ${isActive
                           ? "bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold shadow-2xs"
                           : "hover:bg-gray-50 border border-transparent text-gray-700"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <div
-                          className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-                            isActive ? "bg-emerald-600 text-white" : "bg-gray-100 text-gray-500"
-                          }`}
+                          className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isActive ? "bg-emerald-600 text-white" : "bg-gray-100 text-gray-500"
+                            }`}
                         >
                           <Icon className="w-3.5 h-3.5" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs truncate">{r.name}</div>
+                          <div className="text-xs truncate font-bold">{r.displayName || r.name}</div>
                           <div className="text-[10px] text-gray-400 font-normal truncate">
                             {r.desc}
                           </div>
@@ -285,6 +347,45 @@ export default function AdminProfileDropdown({
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Segregated Storefront Customer Link */}
+              <div className="pt-2 mt-2 border-t border-gray-100">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2 mb-1 flex items-center justify-between">
+                  <span>Storefront Client Tier</span>
+                  <span className="text-[9px] text-purple-600 font-semibold lowercase">
+                    non-admin
+                  </span>
+                </div>
+                {(() => {
+                  const Icon = customerRole.icon;
+                  const isActive = activeRole === customerRole.name;
+                  return (
+                    <button
+                      onClick={() => handleSelectRole(customerRole.name)}
+                      className={`w-full flex items-center justify-between p-2 rounded-xl text-xs transition-all text-left cursor-pointer ${isActive
+                          ? "bg-purple-50 border border-purple-200 text-purple-900 font-bold shadow-2xs"
+                          : "hover:bg-gray-50 border border-transparent text-gray-700"
+                        }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div
+                          className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isActive ? "bg-purple-600 text-white" : "bg-purple-50 text-purple-600"
+                            }`}
+                        >
+                          <Icon className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs truncate font-bold">{customerRole.displayName || customerRole.name}</div>
+                          <div className="text-[10px] text-gray-400 font-normal truncate">
+                            {customerRole.desc}
+                          </div>
+                        </div>
+                      </div>
+                      {isActive && <Check className="w-4 h-4 text-purple-600 shrink-0" />}
+                    </button>
+                  );
+                })()}
               </div>
             </div>
 
@@ -302,22 +403,20 @@ export default function AdminProfileDropdown({
                 <button
                   type="button"
                   onClick={() => setTheme("light")}
-                  className={`px-2 py-0.5 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
-                    theme === "light"
+                  className={`px-2 py-0.5 text-[11px] font-bold rounded-md transition-all cursor-pointer ${theme === "light"
                       ? "bg-white text-gray-900 shadow-2xs"
                       : "text-gray-500 hover:text-gray-900"
-                  }`}
+                    }`}
                 >
                   White
                 </button>
                 <button
                   type="button"
                   onClick={() => setTheme("dark")}
-                  className={`px-2 py-0.5 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
-                    theme === "dark"
+                  className={`px-2 py-0.5 text-[11px] font-bold rounded-md transition-all cursor-pointer ${theme === "dark"
                       ? "bg-slate-900 text-white shadow-2xs"
                       : "text-gray-500 hover:text-gray-900"
-                  }`}
+                    }`}
                 >
                   Dark
                 </button>
@@ -413,8 +512,16 @@ export default function AdminProfileDropdown({
 
       {/* Edit Admin Profile Modal */}
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl animate-modalPop">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsEditModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn overscroll-contain overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl animate-modalPop overscroll-contain my-auto"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">

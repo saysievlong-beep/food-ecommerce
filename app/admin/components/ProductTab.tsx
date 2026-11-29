@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Package,
   Plus,
@@ -51,13 +51,47 @@ export interface ProductSKU {
 
 const INITIAL_PRODUCTS: ProductSKU[] = [
   {
+    id: "prod-sku-4352",
+    sku: "SKU-4352",
+    name: "pizza",
+    category: "Pizza",
+    price: 15.0,
+    cost: 4.5,
+    stock: 30,
+    lowStockThreshold: 10,
+    station: "Station A (Oven)",
+    salesCount: 0,
+    rating: 4.9,
+    imageUrl:
+      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+    status: "In Stock",
+    isDiscount: false,
+  },
+  {
+    id: "prod-sku-6172",
+    sku: "SKU-6172",
+    name: "burgers",
+    category: "Burgers",
+    price: 17.65,
+    cost: 4.41,
+    stock: 30,
+    lowStockThreshold: 10,
+    station: "Station A (Oven)",
+    salesCount: 0,
+    rating: 4.8,
+    imageUrl:
+      "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80",
+    status: "In Stock",
+    isDiscount: false,
+  },
+  {
     id: "prod-1",
     sku: "SKU-PIZ-001",
     name: "Truffle Burrata Margherita",
     category: "Pizza",
-    price: 18.5,
+    price: 21.75,
     originalPrice: 21.75,
-    cost: 5.8,
+    cost: 5.87,
     stock: 45,
     lowStockThreshold: 15,
     station: "Station A (Oven)",
@@ -66,16 +100,16 @@ const INITIAL_PRODUCTS: ProductSKU[] = [
     imageUrl:
       "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
     status: "In Stock",
-    isDiscount: true,
-    discountPercent: 15,
+    isDiscount: false,
   },
   {
     id: "prod-2",
     sku: "SKU-PIZ-002",
     name: "Pepperoni Diavola Crisp",
     category: "Pizza",
-    price: 17.0,
-    cost: 5.2,
+    price: 34.02,
+    originalPrice: 34.02,
+    cost: 5.1,
     stock: 28,
     lowStockThreshold: 15,
     station: "Station A (Oven)",
@@ -91,19 +125,18 @@ const INITIAL_PRODUCTS: ProductSKU[] = [
     sku: "SKU-BUR-001",
     name: "Truffle Wagyu Melt Burger",
     category: "Burgers",
-    price: 16.5,
+    price: 18.35,
     originalPrice: 18.35,
     cost: 5.5,
     stock: 32,
-    lowStockThreshold: 12,
+    lowStockThreshold: 10,
     station: "Station B (Grill)",
     salesCount: 295,
     rating: 4.9,
     imageUrl:
       "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80",
     status: "In Stock",
-    isDiscount: true,
-    discountPercent: 10,
+    isDiscount: false,
   },
   {
     id: "prod-4",
@@ -127,9 +160,9 @@ const INITIAL_PRODUCTS: ProductSKU[] = [
     sku: "SKU-SUS-001",
     name: "Dragon Truffle Roll",
     category: "Sushi",
-    price: 21.0,
+    price: 26.25,
     originalPrice: 26.25,
-    cost: 7.2,
+    cost: 7.08,
     stock: 22,
     lowStockThreshold: 10,
     station: "Station C (Cold Bar)",
@@ -138,8 +171,7 @@ const INITIAL_PRODUCTS: ProductSKU[] = [
     imageUrl:
       "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=600&q=80",
     status: "In Stock",
-    isDiscount: true,
-    discountPercent: 20,
+    isDiscount: false,
   },
   {
     id: "prod-6",
@@ -148,11 +180,11 @@ const INITIAL_PRODUCTS: ProductSKU[] = [
     category: "Sushi",
     price: 26.5,
     cost: 9.8,
-    stock: 4,
-    lowStockThreshold: 8,
+    stock: 6,
+    lowStockThreshold: 10,
     station: "Station C (Cold Bar)",
-    salesCount: 185,
-    rating: 5.0,
+    salesCount: 280,
+    rating: 4.9,
     imageUrl:
       "https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=600&q=80",
     status: "Low Stock",
@@ -161,51 +193,49 @@ const INITIAL_PRODUCTS: ProductSKU[] = [
   {
     id: "prod-7",
     sku: "SKU-SOU-001",
-    name: "Tonkotsu Chashu Ramen",
+    name: "Creamy Wild Mushroom Bisque",
     category: "Soups",
-    price: 14.5,
-    cost: 4.2,
-    stock: 19,
+    price: 9.5,
+    cost: 2.8,
+    stock: 35,
     lowStockThreshold: 10,
-    station: "Station D (Broth)",
-    salesCount: 240,
+    station: "Station A (Oven)",
+    salesCount: 195,
     rating: 4.8,
+    imageUrl:
+      "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80",
+    status: "In Stock",
+    isDiscount: false,
+  },
+  {
+    id: "prod-8",
+    sku: "SKU-SOU-002",
+    name: "Tom Yum Goong Tiger Prawn",
+    category: "Soups",
+    price: 12.5,
+    cost: 3.9,
+    stock: 26,
+    lowStockThreshold: 10,
+    station: "Station C (Cold Bar)",
+    salesCount: 240,
+    rating: 4.9,
     imageUrl:
       "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80",
     status: "In Stock",
     isDiscount: false,
   },
   {
-    id: "prod-8",
+    id: "prod-9",
     sku: "SKU-SAL-001",
-    name: "Wild Salmon Quinoa Bowl",
+    name: "Quinoa Avocado Salmon Bowl",
     category: "Salads",
-    price: 15.5,
-    originalPrice: 18.25,
-    cost: 4.9,
-    stock: 25,
+    price: 16.5,
+    cost: 5.2,
+    stock: 30,
     lowStockThreshold: 10,
     station: "Station C (Cold Bar)",
-    salesCount: 160,
-    rating: 4.7,
-    imageUrl:
-      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
-    status: "In Stock",
-    isDiscount: true,
-    discountPercent: 15,
-  },
-  {
-    id: "prod-9",
-    sku: "SKU-VEG-001",
-    name: "Crispy Oyster Mushroom Po'Boy",
-    category: "Vegan",
-    price: 14.0,
-    cost: 3.8,
-    stock: 18,
-    lowStockThreshold: 8,
-    station: "Station B (Grill)",
-    salesCount: 130,
-    rating: 4.8,
+    salesCount: 310,
+    rating: 4.9,
     imageUrl:
       "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80",
     status: "In Stock",
@@ -213,54 +243,52 @@ const INITIAL_PRODUCTS: ProductSKU[] = [
   },
   {
     id: "prod-10",
-    sku: "SKU-DRI-001",
-    name: "Sparkling Yuzu Matcha Soda",
-    category: "Drinks",
-    price: 6.5,
-    originalPrice: 8.65,
-    cost: 1.4,
-    stock: 55,
-    lowStockThreshold: 20,
-    station: "Station E (Beverages)",
-    salesCount: 520,
-    rating: 4.9,
+    sku: "SKU-VEG-001",
+    name: "Grilled Oyster Mushroom Steak",
+    category: "Vegan",
+    price: 14.14,
+    cost: 4.2,
+    stock: 25,
+    lowStockThreshold: 10,
+    station: "Station B (Grill)",
+    salesCount: 185,
+    rating: 4.8,
     imageUrl:
-      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
     status: "In Stock",
-    isDiscount: true,
-    discountPercent: 25,
+    isDiscount: false,
   },
   {
     id: "prod-11",
+    sku: "SKU-DRK-001",
+    name: "Artisan Cold Brew Matcha",
+    category: "Drinks",
+    price: 6.5,
+    cost: 1.8,
+    stock: 40,
+    lowStockThreshold: 10,
+    station: "Station C (Cold Bar)",
+    salesCount: 450,
+    rating: 4.9,
+    imageUrl:
+      "https://images.unsplash.com/photo-1517256064527-09c73fc73e38?auto=format&fit=crop&w=600&q=80",
+    status: "In Stock",
+    isDiscount: false,
+  },
+  {
+    id: "prod-12",
     sku: "SKU-DES-001",
     name: "Valrhona Molten Lava Cake",
     category: "Desserts",
     price: 9.5,
     cost: 2.6,
-    stock: 0,
+    stock: 34,
     lowStockThreshold: 10,
     station: "Station A (Oven)",
-    salesCount: 310,
+    salesCount: 320,
     rating: 4.9,
     imageUrl:
-      "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80",
-    status: "Out of Stock",
-    isDiscount: false,
-  },
-  {
-    id: "prod-12",
-    sku: "SKU-DES-002",
-    name: "Pistachio Tiramisu Cup",
-    category: "Desserts",
-    price: 8.5,
-    cost: 2.2,
-    stock: 30,
-    lowStockThreshold: 12,
-    station: "Station C (Cold Bar)",
-    salesCount: 220,
-    rating: 4.8,
-    imageUrl:
-      "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80",
     status: "In Stock",
     isDiscount: false,
   },
@@ -312,6 +340,27 @@ export default function ProductTab({
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductSKU | null>(null);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const origBody = document.body.style.overflow;
+    const origHtml = document.documentElement.style.overflow;
+    const origPadding = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = origBody;
+      document.documentElement.style.overflow = origHtml;
+      document.body.style.paddingRight = origPadding;
+    };
+  }, [isModalOpen]);
 
   // Form State
   const [formSku, setFormSku] = useState("");
@@ -413,7 +462,7 @@ export default function ProductTab({
     e.preventDefault();
     if (!formName.trim()) return;
 
-    let price = parseFloat(formPrice) || 0;
+    const price = parseFloat(formPrice) || 0;
     const cost = parseFloat(formCost) || 0;
     const stock = parseInt(formStock, 10) || 0;
     const isDiscount = Boolean(formIsDiscount);
@@ -450,7 +499,7 @@ export default function ProductTab({
           : p
       );
       persistProducts(updated);
-      showToast(`Updated product "${formName.trim()}"`);
+      showToast(`Updated stock item "${formName.trim()}"`);
     } else {
       const newProduct: ProductSKU = {
         id: `prod-${Date.now()}`,
@@ -473,7 +522,7 @@ export default function ProductTab({
         status,
       };
       persistProducts([newProduct, ...products]);
-      showToast(`Added product "${formName.trim()}"`);
+      showToast(`Added stock item "${formName.trim()}"`);
     }
 
     setIsModalOpen(false);
@@ -533,10 +582,10 @@ export default function ProductTab({
   };
 
   const handleDeleteProduct = (prodId: string, name: string) => {
-    if (confirm(`Are you sure you want to delete product "${name}"?`)) {
+    if (confirm(`Are you sure you want to delete stock item "${name}"?`)) {
       const updated = products.filter((p) => p.id !== prodId);
       persistProducts(updated);
-      showToast(`Deleted product "${name}"`);
+      showToast(`Deleted stock item "${name}"`);
     }
   };
 
@@ -550,22 +599,53 @@ export default function ProductTab({
         </div>
       )}
 
+      {/* Executive Inventory Header Box */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <Boxes className="w-5 h-5" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+              <span>Inventory &amp; Stock Management</span>
+              <Sparkles className="w-4 h-4 text-emerald-600" />
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              Live Stock Tracking
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Monitor SKU codes, track ingredient stock levels, resolve low-stock thresholds, and trigger batch restocks (+10/+25).
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={handleOpenAddModal}
+            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer active:scale-95"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Stock Item</span>
+          </button>
+        </div>
+      </div>
+
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Total SKUs */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <Package className="w-6 h-6" />
+            <Boxes className="w-6 h-6" />
           </div>
           <div>
             <div className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              Total Catalog SKUs
+              Total Inventory SKUs
             </div>
             <div className="text-2xl font-black text-slate-900 dark:text-white">
-              {totalProducts} Items
+              {totalProducts} SKUs
             </div>
             <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-              Across 8 Menu Categories
+              Tracked across stations
             </div>
           </div>
         </div>
@@ -744,13 +824,13 @@ export default function ProductTab({
             </button>
           </div>
 
-          {/* Add Product Button */}
+          {/* Add Stock Item Button */}
           <button
             onClick={handleOpenAddModal}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs shadow-md shadow-emerald-950/20 hover:scale-102 active:scale-98 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Product</span>
+            <span>Add Stock Item</span>
           </button>
         </div>
       </div>
@@ -930,7 +1010,7 @@ export default function ProductTab({
             <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
                 <tr>
-                  <th className="px-4 py-3.5">SKU / Product</th>
+                  <th className="px-4 py-3.5">SKU / Item</th>
                   <th className="px-4 py-3.5">Category</th>
                   <th className="px-4 py-3.5">Price & Discount</th>
                   <th className="px-4 py-3.5">Station</th>
@@ -1073,20 +1153,28 @@ export default function ProductTab({
 
       {/* Add / Edit Product Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-2xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overscroll-contain overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-2xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200 overscroll-contain my-auto"
+          >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center">
-                  <Package className="w-5 h-5" />
+                  <Boxes className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    {editingProduct ? "Edit Product SKU" : "Add New Product SKU"}
+                    {editingProduct ? "Edit Inventory Item" : "Add New Stock SKU"}
                   </h3>
                   <p className="text-xs text-slate-400">
-                    Product specifications, discount condition and inventory levels
+                    SKU specifications, stock levels, reorder thresholds & pricing
                   </p>
                 </div>
               </div>
@@ -1133,7 +1221,7 @@ export default function ProductTab({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Product Name *
+                  Item / Stock Name *
                 </label>
                 <input
                   type="text"
@@ -1262,7 +1350,7 @@ export default function ProductTab({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Product Image URL
+                    Item Image URL
                   </label>
                   <input
                     type="url"
@@ -1287,7 +1375,7 @@ export default function ProductTab({
                   type="submit"
                   className="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl shadow-md shadow-emerald-950/20 hover:scale-102 active:scale-98 transition-all cursor-pointer"
                 >
-                  {editingProduct ? "Update Product" : "Save Product"}
+                  {editingProduct ? "Update Stock Item" : "Save Stock Item"}
                 </button>
               </div>
             </form>

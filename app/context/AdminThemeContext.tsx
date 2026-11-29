@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+  ReactNode,
+} from "react";
 
 export type AdminTheme = "light" | "dark";
 
@@ -12,47 +18,67 @@ interface AdminThemeContextType {
 }
 
 const STORAGE_KEY = "tastybyte_admin_theme";
+const THEME_CHANGE_EVENT = "tastybyte-admin-theme-change";
 
-const AdminThemeContext = createContext<AdminThemeContextType | undefined>(undefined);
+const AdminThemeContext = createContext<AdminThemeContextType | undefined>(
+  undefined
+);
+
+function applyTheme(newTheme: AdminTheme) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.setAttribute("data-admin-theme", newTheme);
+
+  if (newTheme === "dark") {
+    root.classList.add("dark");
+  } else {
+    root.classList.remove("dark");
+  }
+}
+
+function subscribeTheme(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_CHANGE_EVENT, callback);
+  };
+}
+
+function getThemeSnapshot(): AdminTheme {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function getThemeServerSnapshot(): AdminTheme {
+  return "light";
+}
 
 export function AdminThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<AdminTheme>("light");
-  const [mounted, setMounted] = useState(false);
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY) as AdminTheme | null;
-      if (stored === "dark" || stored === "light") {
-        setThemeState(stored);
-        applyTheme(stored);
-      } else {
-        applyTheme("light");
-      }
-    } catch {
-      applyTheme("light");
-    }
-    setMounted(true);
-  }, []);
-
-  const applyTheme = (newTheme: AdminTheme) => {
-    if (typeof document === "undefined") return;
-    const root = document.documentElement;
-    root.setAttribute("data-admin-theme", newTheme);
-
-    if (newTheme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  };
+    applyTheme(theme);
+  }, [theme]);
 
   const setTheme = (newTheme: AdminTheme) => {
-    setThemeState(newTheme);
     applyTheme(newTheme);
     try {
       localStorage.setItem(STORAGE_KEY, newTheme);
     } catch {
       // ignore
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
     }
   };
 

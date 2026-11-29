@@ -31,6 +31,7 @@ import {
   Home,
   Globe,
   Coins,
+  ChevronDown,
 } from "lucide-react";
 import { useOrders } from "../../context/OrderContext";
 
@@ -82,17 +83,41 @@ function playChime(type: "add" | "done" | "paid" = "add") {
   }
 }
 
-export type POSCurrencyCode = "USD" | "KHR" | "EUR" | "CNY";
+export type POSCurrencyCode =
+  | "USD"
+  | "KHR"
+  | "EUR"
+  | "CNY"
+  | "GBP"
+  | "JPY"
+  | "THB"
+  | "SGD"
+  | "VND"
+  | "KRW"
+  | "AUD"
+  | "CAD"
+  | "CHF"
+  | "HKD"
+  | "MYR"
+  | "INR"
+  | "AED"
+  | "PHP"
+  | "IDR"
+  | "LAK";
 
 export interface POSCurrencyConfig {
   code: POSCurrencyCode;
   name: string;
   region: string;
+  category: "Major" | "Asia-Pacific" | "Americas & Europe" | "Middle East & South Asia";
   flag: string;
   symbol: string;
   rateFromUSD: number;
+  rateDisplay: string;
+  noDecimals?: boolean;
   cashTenderPresets: number[];
   qrName: string;
+  qrButtonLabel: string;
 }
 
 export const POS_CURRENCIES: Record<POSCurrencyCode, POSCurrencyConfig> = {
@@ -100,41 +125,267 @@ export const POS_CURRENCIES: Record<POSCurrencyCode, POSCurrencyConfig> = {
     code: "USD",
     name: "US Dollar",
     region: "USA",
+    category: "Major",
     flag: "🇺🇸",
     symbol: "$",
     rateFromUSD: 1.0,
+    rateDisplay: "$1.00 USD",
     cashTenderPresets: [20, 50, 100],
     qrName: "Digital Pay / Card",
+    qrButtonLabel: "Digital QR",
   },
   KHR: {
     code: "KHR",
     name: "Cambodian Riel",
     region: "Cambodia",
+    category: "Asia-Pacific",
     flag: "🇰🇭",
-    symbol: "៛",
+    symbol: "KHR",
     rateFromUSD: 4100,
+    rateDisplay: "4,100 KHR",
+    noDecimals: true,
     cashTenderPresets: [20000, 50000, 100000],
     qrName: "Bakong KHQR (Universal)",
+    qrButtonLabel: "KHQR",
   },
   EUR: {
     code: "EUR",
     name: "Euro",
-    region: "Europe",
+    region: "European Union",
+    category: "Major",
     flag: "🇪🇺",
     symbol: "€",
     rateFromUSD: 0.92,
+    rateDisplay: "€0.92 EUR",
     cashTenderPresets: [20, 50, 100],
     qrName: "SEPA / Contactless QR",
+    qrButtonLabel: "SEPA QR",
   },
   CNY: {
     code: "CNY",
     name: "Chinese Yuan",
     region: "China",
+    category: "Major",
     flag: "🇨🇳",
     symbol: "¥",
     rateFromUSD: 7.25,
+    rateDisplay: "¥7.25 CNY",
     cashTenderPresets: [50, 100, 200],
     qrName: "Alipay / WeChat Pay",
+    qrButtonLabel: "Alipay",
+  },
+  GBP: {
+    code: "GBP",
+    name: "British Pound",
+    region: "United Kingdom",
+    category: "Major",
+    flag: "🇬🇧",
+    symbol: "£",
+    rateFromUSD: 0.79,
+    rateDisplay: "£0.79 GBP",
+    cashTenderPresets: [20, 50, 100],
+    qrName: "UK Faster Payments / QR",
+    qrButtonLabel: "UK Pay",
+  },
+  JPY: {
+    code: "JPY",
+    name: "Japanese Yen",
+    region: "Japan",
+    category: "Major",
+    flag: "🇯🇵",
+    symbol: "¥",
+    rateFromUSD: 152,
+    rateDisplay: "¥152 JPY",
+    noDecimals: true,
+    cashTenderPresets: [2000, 5000, 10000],
+    qrName: "PayPay / Japan QR",
+    qrButtonLabel: "PayPay",
+  },
+  THB: {
+    code: "THB",
+    name: "Thai Baht",
+    region: "Thailand",
+    category: "Asia-Pacific",
+    flag: "🇹🇭",
+    symbol: "฿",
+    rateFromUSD: 34.5,
+    rateDisplay: "฿34.50 THB",
+    cashTenderPresets: [100, 500, 1000],
+    qrName: "PromptPay QR",
+    qrButtonLabel: "PromptPay",
+  },
+  SGD: {
+    code: "SGD",
+    name: "Singapore Dollar",
+    region: "Singapore",
+    category: "Asia-Pacific",
+    flag: "🇸🇬",
+    symbol: "S$",
+    rateFromUSD: 1.34,
+    rateDisplay: "S$1.34 SGD",
+    cashTenderPresets: [20, 50, 100],
+    qrName: "PayNow QR",
+    qrButtonLabel: "PayNow",
+  },
+  VND: {
+    code: "VND",
+    name: "Vietnamese Dong",
+    region: "Vietnam",
+    category: "Asia-Pacific",
+    flag: "🇻🇳",
+    symbol: "₫",
+    rateFromUSD: 25300,
+    rateDisplay: "25,300 ₫ VND",
+    noDecimals: true,
+    cashTenderPresets: [100000, 200000, 500000],
+    qrName: "VietQR / MoMo",
+    qrButtonLabel: "VietQR",
+  },
+  KRW: {
+    code: "KRW",
+    name: "South Korean Won",
+    region: "South Korea",
+    category: "Asia-Pacific",
+    flag: "🇰🇷",
+    symbol: "₩",
+    rateFromUSD: 1380,
+    rateDisplay: "₩1,380 KRW",
+    noDecimals: true,
+    cashTenderPresets: [20000, 50000, 100000],
+    qrName: "KakaoPay / Toss QR",
+    qrButtonLabel: "KakaoPay",
+  },
+  AUD: {
+    code: "AUD",
+    name: "Australian Dollar",
+    region: "Australia",
+    category: "Americas & Europe",
+    flag: "🇦🇺",
+    symbol: "A$",
+    rateFromUSD: 1.52,
+    rateDisplay: "A$1.52 AUD",
+    cashTenderPresets: [20, 50, 100],
+    qrName: "PayID / Beem",
+    qrButtonLabel: "PayID",
+  },
+  CAD: {
+    code: "CAD",
+    name: "Canadian Dollar",
+    region: "Canada",
+    category: "Americas & Europe",
+    flag: "🇨🇦",
+    symbol: "C$",
+    rateFromUSD: 1.38,
+    rateDisplay: "C$1.38 CAD",
+    cashTenderPresets: [20, 50, 100],
+    qrName: "Interac e-Transfer",
+    qrButtonLabel: "Interac",
+  },
+  CHF: {
+    code: "CHF",
+    name: "Swiss Franc",
+    region: "Switzerland",
+    category: "Americas & Europe",
+    flag: "🇨🇭",
+    symbol: "CHF",
+    rateFromUSD: 0.88,
+    rateDisplay: "0.88 CHF",
+    cashTenderPresets: [20, 50, 100],
+    qrName: "TWINT QR",
+    qrButtonLabel: "TWINT",
+  },
+  HKD: {
+    code: "HKD",
+    name: "Hong Kong Dollar",
+    region: "Hong Kong",
+    category: "Asia-Pacific",
+    flag: "🇭🇰",
+    symbol: "HK$",
+    rateFromUSD: 7.78,
+    rateDisplay: "HK$7.78 HKD",
+    cashTenderPresets: [100, 200, 500],
+    qrName: "FPS (Faster Payment System)",
+    qrButtonLabel: "FPS QR",
+  },
+  MYR: {
+    code: "MYR",
+    name: "Malaysian Ringgit",
+    region: "Malaysia",
+    category: "Asia-Pacific",
+    flag: "🇲🇾",
+    symbol: "RM",
+    rateFromUSD: 4.42,
+    rateDisplay: "RM 4.42 MYR",
+    cashTenderPresets: [50, 100, 200],
+    qrName: "DuitNow QR",
+    qrButtonLabel: "DuitNow",
+  },
+  INR: {
+    code: "INR",
+    name: "Indian Rupee",
+    region: "India",
+    category: "Middle East & South Asia",
+    flag: "🇮🇳",
+    symbol: "₹",
+    rateFromUSD: 84.1,
+    rateDisplay: "₹84.10 INR",
+    cashTenderPresets: [500, 1000, 2000],
+    qrName: "UPI QR (PhonePe / GPay)",
+    qrButtonLabel: "UPI QR",
+  },
+  AED: {
+    code: "AED",
+    name: "UAE Dirham",
+    region: "United Arab Emirates",
+    category: "Middle East & South Asia",
+    flag: "🇦🇪",
+    symbol: "AED",
+    rateFromUSD: 3.67,
+    rateDisplay: "3.67 AED",
+    cashTenderPresets: [50, 100, 200],
+    qrName: "Jaywan / UAE Central QR",
+    qrButtonLabel: "Jaywan",
+  },
+  PHP: {
+    code: "PHP",
+    name: "Philippine Peso",
+    region: "Philippines",
+    category: "Asia-Pacific",
+    flag: "🇵🇭",
+    symbol: "₱",
+    rateFromUSD: 58.2,
+    rateDisplay: "₱58.20 PHP",
+    cashTenderPresets: [500, 1000, 2000],
+    qrName: "GCash / Maya QR",
+    qrButtonLabel: "GCash",
+  },
+  IDR: {
+    code: "IDR",
+    name: "Indonesian Rupiah",
+    region: "Indonesia",
+    category: "Asia-Pacific",
+    flag: "🇮🇩",
+    symbol: "Rp",
+    rateFromUSD: 15800,
+    rateDisplay: "Rp 15,800 IDR",
+    noDecimals: true,
+    cashTenderPresets: [50000, 100000, 200000],
+    qrName: "QRIS Universal QR",
+    qrButtonLabel: "QRIS",
+  },
+  LAK: {
+    code: "LAK",
+    name: "Lao Kip",
+    region: "Laos",
+    category: "Asia-Pacific",
+    flag: "🇱🇦",
+    symbol: "₭",
+    rateFromUSD: 21900,
+    rateDisplay: "21,900 ₭ LAK",
+    noDecimals: true,
+    cashTenderPresets: [50000, 100000, 200000],
+    qrName: "LAO QR / BCEL One",
+    qrButtonLabel: "LAO QR",
   },
 };
 
@@ -417,6 +668,7 @@ const INITIAL_TICKETS: POSOrderTicket[] = [
     itemsCount: 12,
     status: "Ready",
     total: 135.0,
+    createdAt: "2026-11-13T14:22:00.000Z",
     items: [
       { name: "Teh Manis Banget", qty: 4, price: 45.0, size: "M", ice: "50" },
       { name: "Teh Mabok", qty: 4, price: 45.0, size: "M", ice: "30" },
@@ -433,6 +685,7 @@ const INITIAL_TICKETS: POSOrderTicket[] = [
     itemsCount: 2,
     status: "Ready",
     total: 90.0,
+    createdAt: "2026-11-13T14:20:00.000Z",
     items: [
       { name: "Teh Kacang Hijau", qty: 2, price: 45.0, size: "M", ice: "50" },
     ],
@@ -446,6 +699,7 @@ const INITIAL_TICKETS: POSOrderTicket[] = [
     itemsCount: 5,
     status: "Ready",
     total: 112.5,
+    createdAt: "2026-11-13T14:18:00.000Z",
     items: [
       { name: "Teh Merah", qty: 2, price: 42.0, size: "L", ice: "50" },
       { name: "Truffle Wagyu Melt Burger", qty: 2, price: 16.5 },
@@ -461,6 +715,7 @@ const INITIAL_TICKETS: POSOrderTicket[] = [
     itemsCount: 3,
     status: "Ready",
     total: 76.5,
+    createdAt: "2026-11-13T14:15:00.000Z",
     items: [
       { name: "Caramel Java Tea", qty: 1, price: 48.0, size: "M", ice: "50" },
       { name: "Pepperoni Diavola Crisp", qty: 1, price: 17.0 },
@@ -476,6 +731,7 @@ const INITIAL_TICKETS: POSOrderTicket[] = [
     itemsCount: 4,
     status: "Ready",
     total: 89.0,
+    createdAt: "2026-11-13T14:12:00.000Z",
     items: [
       { name: "Teh Jawa", qty: 2, price: 40.0, size: "M", ice: "30" },
       { name: "Wild Mushroom Truffle Soup", qty: 1, price: 9.5 },
@@ -617,6 +873,87 @@ export default function POSTab({
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  // Safe Date parsing helpers for POS receipts & tickets
+  const getTicketDate = (dateVal?: string): Date => {
+    if (!dateVal || dateVal === "Invalid Date" || dateVal === "null" || dateVal === "undefined") {
+      return new Date();
+    }
+    const direct = new Date(dateVal);
+    if (!isNaN(direct.getTime())) return direct;
+    const cleaned = dateVal.replace("•", " ").trim();
+    const cleanedDate = new Date(cleaned);
+    if (!isNaN(cleanedDate.getTime())) return cleanedDate;
+    return new Date();
+  };
+
+  const formatTicketDate = (dateVal?: string): string => {
+    try {
+      const d = getTicketDate(dateVal);
+      const res = d.toLocaleDateString("en-GB").replace(/\//g, "-");
+      return res === "Invalid Date"
+        ? new Date().toLocaleDateString("en-GB").replace(/\//g, "-")
+        : res;
+    } catch {
+      return new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+    }
+  };
+
+  const formatTicketTime = (dateVal?: string): string => {
+    try {
+      const d = getTicketDate(dateVal);
+      const res = d.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
+      return res === "Invalid Date"
+        ? new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })
+        : res;
+    } catch {
+      return new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
+    }
+  };
+
+  // Lock background scrolling whenever any POS modal is open
+  const isAnyModalOpen = Boolean(
+    receiptTicket ||
+    inspectingTicket ||
+    isRecentOrdersModalOpen ||
+    isManageTableModalOpen
+  );
+
+  useEffect(() => {
+    if (!isAnyModalOpen) return;
+
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const originalBodyPaddingRight = document.body.style.paddingRight;
+
+    // Calculate scrollbar width to prevent layout shift when scrollbar is hidden
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.paddingRight = originalBodyPaddingRight;
+    };
+  }, [isAnyModalOpen]);
+
 
   // Helper for per-card customization
   const getCardOptions = (dishId: string) => {
@@ -718,11 +1055,14 @@ export default function POSTab({
     usdAmount: number,
     targetCurrency: POSCurrencyCode = selectedCurrency
   ) => {
-    const curr = POS_CURRENCIES[targetCurrency];
+    const curr = POS_CURRENCIES[targetCurrency] || POS_CURRENCIES.USD;
     const val = usdAmount * curr.rateFromUSD;
     if (targetCurrency === "KHR") {
       const rounded = Math.round(val / 100) * 100;
-      return `៛${rounded.toLocaleString()}`;
+      return `${rounded.toLocaleString()} KHR`;
+    }
+    if (curr.noDecimals) {
+      return `${curr.symbol}${Math.round(val).toLocaleString()}`;
     }
     return `${curr.symbol}${val.toFixed(2)}`;
   };
@@ -731,9 +1071,12 @@ export default function POSTab({
     usdAmount: number,
     targetCurrency: POSCurrencyCode = selectedCurrency
   ) => {
-    const curr = POS_CURRENCIES[targetCurrency];
+    const curr = POS_CURRENCIES[targetCurrency] || POS_CURRENCIES.USD;
     if (targetCurrency === "KHR") {
       return Math.round((usdAmount * curr.rateFromUSD) / 100) * 100;
+    }
+    if (curr.noDecimals) {
+      return Math.round(usdAmount * curr.rateFromUSD);
     }
     return Number((usdAmount * curr.rateFromUSD).toFixed(2));
   };
@@ -763,16 +1106,7 @@ export default function POSTab({
         : 0;
 
     const now = new Date();
-    const formattedCreatedAt = `${now.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    })} • ${now.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true,
-    })}`;
+    const formattedCreatedAt = now.toISOString();
 
     const newTicket: POSOrderTicket = {
       id: `ticket-${Date.now()}`,
@@ -796,13 +1130,7 @@ export default function POSTab({
       tax: taxVal,
       paymentMethod:
         paymentMethod === "KHQR"
-          ? selectedCurrency === "KHR"
-            ? "Bakong KHQR Universal"
-            : selectedCurrency === "CNY"
-            ? "Alipay / WeChat Pay"
-            : selectedCurrency === "EUR"
-            ? "SEPA QR / Contactless"
-            : "Digital QR Pay"
+          ? currConf.qrName
           : paymentMethod === "Card"
           ? "Credit/Debit Card"
           : `Cash (${currConf.symbol})`,
@@ -1509,47 +1837,67 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
           </div>
         </div>
 
-        {/* Global Multi-Currency Exchange Selector */}
-        <div className="bg-gradient-to-r from-slate-50 via-emerald-50/30 to-slate-50 p-2.5 rounded-2xl border border-slate-200/90 space-y-1.5 shadow-2xs">
+        {/* Global Multi-Currency Selector */}
+        <div className="bg-slate-50/80 rounded-2xl p-2.5 border border-slate-200/70 space-y-1.5 shadow-2xs">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="font-bold text-slate-800 flex items-center gap-1.5">
+            <span className="font-bold text-slate-700 flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Currency Exchange</span>
+              <span>Currency</span>
             </span>
-            <span className="text-[10px] text-slate-600 font-mono font-bold bg-white px-2 py-0.5 rounded-md border border-slate-200/90 shadow-2xs">
-              {selectedCurrency === "USD" && "1 USD = $1.00 USD"}
-              {selectedCurrency === "KHR" && "1 USD = 4,100 ៛ KHR"}
-              {selectedCurrency === "EUR" && "1 USD = €0.92 EUR"}
-              {selectedCurrency === "CNY" && "1 USD = ¥7.25 CNY"}
+            <span className="text-[10px] text-slate-500 font-mono font-semibold bg-white px-2 py-0.5 rounded-lg border border-slate-200/80 shadow-2xs">
+              1 USD = {currentCurrency.rateDisplay}
             </span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1">
-            {(["USD", "KHR", "EUR", "CNY"] as const).map((currCode) => {
-              const conf = POS_CURRENCIES[currCode];
-              const isSelected = selectedCurrency === currCode;
-              return (
-                <button
-                  key={currCode}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCurrency(currCode);
-                    setCashTendered("");
-                  }}
-                  className={`py-1.5 px-1 rounded-xl text-center border transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs font-black"
-                      : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 text-xs font-semibold"
-                  }`}
-                  title={`${conf.name} · ${conf.region}`}
-                >
-                  <div className="text-sm leading-none">{conf.flag}</div>
-                  <div className="text-[10px] mt-0.5 font-bold tracking-tight">
-                    {conf.code}
-                  </div>
-                </button>
-              );
-            })}
+          {/* World Currency Select Dropdown */}
+          <div className="relative">
+            <select
+              id="pos-world-currency-select"
+              value={selectedCurrency}
+              onChange={(e) => {
+                setSelectedCurrency(e.target.value as POSCurrencyCode);
+                setCashTendered("");
+              }}
+              className="w-full pl-3 pr-8 py-2 bg-white hover:bg-slate-50/60 border border-slate-200 hover:border-slate-300 focus:border-emerald-500 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer appearance-none truncate"
+            >
+              <optgroup label="Major Global Currencies">
+                {Object.values(POS_CURRENCIES)
+                  .filter((c) => c.category === "Major")
+                  .map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.flag} {c.code} — {c.name} ({c.symbol})
+                    </option>
+                  ))}
+              </optgroup>
+              <optgroup label="Asia-Pacific & ASEAN">
+                {Object.values(POS_CURRENCIES)
+                  .filter((c) => c.category === "Asia-Pacific")
+                  .map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.flag} {c.code} — {c.name} ({c.symbol})
+                    </option>
+                  ))}
+              </optgroup>
+              <optgroup label="Americas, Europe & Oceania">
+                {Object.values(POS_CURRENCIES)
+                  .filter((c) => c.category === "Americas & Europe")
+                  .map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.flag} {c.code} — {c.name} ({c.symbol})
+                    </option>
+                  ))}
+              </optgroup>
+              <optgroup label="Middle East & South Asia">
+                {Object.values(POS_CURRENCIES)
+                  .filter((c) => c.category === "Middle East & South Asia")
+                  .map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.flag} {c.code} — {c.name} ({c.symbol})
+                    </option>
+                  ))}
+              </optgroup>
+            </select>
+            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
 
@@ -1620,13 +1968,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
             >
               <QrCode className="w-3.5 h-3.5" />
               <span className="truncate">
-                {selectedCurrency === "KHR"
-                  ? "KHQR"
-                  : selectedCurrency === "CNY"
-                  ? "Alipay"
-                  : selectedCurrency === "EUR"
-                  ? "SEPA QR"
-                  : "Digital QR"}
+                {currentCurrency.qrButtonLabel}
               </span>
             </button>
 
@@ -1653,9 +1995,11 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                 {currentCurrency.cashTenderPresets.map((amt) => {
                   const isSelected = cashTendered === amt;
                   const label =
-                    selectedCurrency === "KHR"
-                      ? `${(amt / 1000).toLocaleString()}k ៛`
-                      : `${currentCurrency.symbol}${amt}`;
+                    currentCurrency.code === "KHR"
+                      ? `${(amt / 1000).toLocaleString()}k KHR`
+                      : amt >= 10000
+                      ? `${(amt / 1000).toLocaleString()}k ${currentCurrency.symbol}`
+                      : `${currentCurrency.symbol}${amt.toLocaleString()}`;
                   return (
                     <button
                       key={amt}
@@ -1692,8 +2036,8 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                       Tendered ({currentCurrency.code}):
                     </span>
                     <span className="font-bold text-amber-400 font-mono">
-                      {selectedCurrency === "KHR"
-                        ? `៛${cashTendered.toLocaleString()}`
+                      {currentCurrency.noDecimals || currentCurrency.code === "KHR"
+                        ? `${currentCurrency.symbol}${cashTendered.toLocaleString()}`
                         : `${currentCurrency.symbol}${cashTendered.toFixed(2)}`}
                     </span>
                   </div>
@@ -1703,8 +2047,8 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                     </span>
                     <span className="font-black text-emerald-400 font-mono">
                       {cashTendered >= getConvertedVal(grandTotal)
-                        ? selectedCurrency === "KHR"
-                          ? `៛${(cashTendered - getConvertedVal(grandTotal)).toLocaleString()}`
+                        ? currentCurrency.noDecimals || currentCurrency.code === "KHR"
+                          ? `${currentCurrency.symbol}${(cashTendered - getConvertedVal(grandTotal)).toLocaleString()}`
                           : `${currentCurrency.symbol}${(cashTendered - getConvertedVal(grandTotal)).toFixed(2)}`
                         : "Insufficient"}
                     </span>
@@ -1738,8 +2082,16 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
           MODAL 1: ORDER INSPECTION MODAL (Items ↗)
       ══════════════════════════════════════════════════════════ */}
       {inspectingTicket && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setInspectingTicket(null);
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn overscroll-contain overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop overscroll-contain my-auto"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div>
                 <h3 className="text-sm font-black text-gray-900">
@@ -1811,8 +2163,16 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
           MODAL 2: TABLE MANAGEMENT MODAL (Manage Table)
       ══════════════════════════════════════════════════════════ */}
       {isManageTableModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-lg bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsManageTableModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn overscroll-contain overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop overscroll-contain my-auto"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <Rocket className="w-5 h-5 text-emerald-600" />
@@ -1882,7 +2242,12 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
           POINT OF SALE AFTER-ORDER TEMPLATE (THERMAL, INVOICE, KOT)
       ══════════════════════════════════════════════════════════ */}
       {receiptTicket && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 animate-fadeIn">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setReceiptTicket(null);
+          }}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 animate-fadeIn overscroll-contain overflow-y-auto"
+        >
           {/* Print CSS to isolate the receipt during physical printing */}
           <style jsx global>{`
             @media print {
@@ -1909,7 +2274,10 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
             }
           `}</style>
 
-          <div className="w-full max-w-lg bg-white rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop max-h-[92vh] overflow-y-auto">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-white rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop max-h-[92vh] overflow-y-auto overscroll-contain my-auto"
+          >
             {/* Top Success Header */}
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-gray-100">
               <div className="flex items-center gap-3">
@@ -2019,8 +2387,8 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
 
                     {/* Date / Time */}
                     <div className="flex justify-between items-center text-xs text-gray-800">
-                      <span>Date: {receiptTicket.createdAt ? new Date(receiptTicket.createdAt).toLocaleDateString("en-GB").replace(/\//g, "-") : new Date().toLocaleDateString("en-GB").replace(/\//g, "-")}</span>
-                      <span>{receiptTicket.createdAt ? new Date(receiptTicket.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })}</span>
+                      <span>Date: {formatTicketDate(receiptTicket.createdAt)}</span>
+                      <span>{formatTicketTime(receiptTicket.createdAt)}</span>
                     </div>
 
                     {/* Dotted Divider 2 */}
@@ -2081,30 +2449,26 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                         <div className="flex justify-between">
                           <span>Currency:</span>
                           <span className="font-semibold text-gray-800">
-                            {receiptTicket.currency || "USD"} ({POS_CURRENCIES[receiptTicket.currency || "USD"].name})
+                            {receiptTicket.currency || "USD"} ({POS_CURRENCIES[receiptTicket.currency || "USD"]?.name || "US Dollar"})
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span>Exchange Rate:</span>
                           <span className="font-mono text-[10px] text-gray-700">
-                            1 USD = {receiptTicket.currency === "KHR"
-                              ? "4,100 ៛"
-                              : receiptTicket.currency === "EUR"
-                              ? "€0.92"
-                              : receiptTicket.currency === "CNY"
-                              ? "¥7.25"
-                              : "$1.00"}
+                            1 USD = {POS_CURRENCIES[receiptTicket.currency || "USD"]?.rateDisplay || "$1.00 USD"}
                           </span>
                         </div>
                         {receiptTicket.currency && receiptTicket.currency !== "USD" && (
                           <div className="flex justify-between font-bold text-gray-900 pt-0.5">
                             <span>Amount in {receiptTicket.currency}:</span>
                             <span className="tabular-nums">
-                              {receiptTicket.currency === "KHR"
-                                ? `៛${(receiptTicket.convertedTotal || Math.round(receiptTicket.total * 4100)).toLocaleString()}`
-                                : receiptTicket.currency === "EUR"
-                                ? `€${(receiptTicket.convertedTotal || receiptTicket.total * 0.92).toFixed(2)}`
-                                : `¥${(receiptTicket.convertedTotal || receiptTicket.total * 7.25).toFixed(2)}`}
+                              {(() => {
+                                const curr = POS_CURRENCIES[receiptTicket.currency || "USD"] || POS_CURRENCIES.USD;
+                                const amt = receiptTicket.convertedTotal || (receiptTicket.total * curr.rateFromUSD);
+                                return curr.noDecimals || curr.code === "KHR"
+                                  ? `${curr.symbol}${Math.round(amt).toLocaleString()}`
+                                  : `${curr.symbol}${amt.toFixed(2)}`;
+                              })()}
                             </span>
                           </div>
                         )}
@@ -2113,9 +2477,13 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                         <div className="flex justify-between text-gray-600 text-[11px]">
                           <span>Paid ({receiptTicket.paymentMethod || "Cash"})</span>
                           <span className="tabular-nums font-semibold">
-                            {receiptTicket.currency === "KHR"
-                              ? `៛${receiptTicket.cashTenderedCurrency.toLocaleString()}`
-                              : `${receiptTicket.currencySymbol || "$"}${receiptTicket.cashTenderedCurrency.toFixed(2)}`}
+                            {(() => {
+                              const curr = POS_CURRENCIES[receiptTicket.currency || "USD"] || POS_CURRENCIES.USD;
+                              const amt = receiptTicket.cashTenderedCurrency;
+                              return curr.noDecimals || curr.code === "KHR"
+                                ? `${curr.symbol}${Math.round(amt).toLocaleString()}`
+                                : `${receiptTicket.currencySymbol || curr.symbol}${amt.toFixed(2)}`;
+                            })()}
                           </span>
                         </div>
                       ) : receiptTicket.cashTendered !== undefined ? (
@@ -2128,9 +2496,13 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                         <div className="flex justify-between text-emerald-700 text-[11px] font-bold">
                           <span>Change Due</span>
                           <span className="tabular-nums">
-                            {receiptTicket.currency === "KHR"
-                              ? `៛${receiptTicket.changeDueCurrency.toLocaleString()}`
-                              : `${receiptTicket.currencySymbol || "$"}${receiptTicket.changeDueCurrency.toFixed(2)}`}
+                            {(() => {
+                              const curr = POS_CURRENCIES[receiptTicket.currency || "USD"] || POS_CURRENCIES.USD;
+                              const amt = receiptTicket.changeDueCurrency;
+                              return curr.noDecimals || curr.code === "KHR"
+                                ? `${curr.symbol}${Math.round(amt).toLocaleString()}`
+                                : `${receiptTicket.currencySymbol || curr.symbol}${amt.toFixed(2)}`;
+                            })()}
                             {receiptTicket.currency !== "USD" && receiptTicket.changeDue !== undefined && (
                               <span className="text-[10px] text-gray-500 font-normal ml-1">
                                 (${receiptTicket.changeDue.toFixed(2)} USD)
@@ -2219,7 +2591,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                       INV-{receiptTicket.orderNumber.replace(/[^0-9]/g, "") || "9921"}
                     </div>
                     <div className="text-[10px] text-gray-400">
-                      Date: {receiptTicket.createdAt || new Date().toLocaleDateString()}
+                      Date: {formatTicketDate(receiptTicket.createdAt)}
                     </div>
                   </div>
                 </div>
@@ -2311,13 +2683,13 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                     <div className="flex justify-between font-black text-sm text-emerald-800 pt-1.5 border-t-2 border-emerald-600">
                       <span>Total ({receiptTicket.currency || "USD"}):</span>
                       <span className="tabular-nums">
-                        {receiptTicket.currency === "KHR"
-                          ? `៛${(receiptTicket.convertedTotal || Math.round(receiptTicket.total * 4100)).toLocaleString()}`
-                          : receiptTicket.currency === "EUR"
-                          ? `€${(receiptTicket.convertedTotal || receiptTicket.total * 0.92).toFixed(2)}`
-                          : receiptTicket.currency === "CNY"
-                          ? `¥${(receiptTicket.convertedTotal || receiptTicket.total * 7.25).toFixed(2)}`
-                          : `$${receiptTicket.total.toFixed(2)}`}
+                        {(() => {
+                          const curr = POS_CURRENCIES[receiptTicket.currency || "USD"] || POS_CURRENCIES.USD;
+                          const amt = receiptTicket.convertedTotal || (receiptTicket.total * curr.rateFromUSD);
+                          return curr.noDecimals || curr.code === "KHR"
+                            ? `${curr.symbol}${Math.round(amt).toLocaleString()}`
+                            : `${curr.symbol}${amt.toFixed(2)}`;
+                        })()}
                       </span>
                     </div>
                     {receiptTicket.currency && receiptTicket.currency !== "USD" && (
@@ -2331,13 +2703,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                     <div className="flex justify-between text-[10px] text-gray-400 font-mono">
                       <span>Exchange Rate:</span>
                       <span className="tabular-nums">
-                        1 USD = {receiptTicket.currency === "KHR"
-                          ? "4,100 ៛ KHR"
-                          : receiptTicket.currency === "EUR"
-                          ? "0.92 € EUR"
-                          : receiptTicket.currency === "CNY"
-                          ? "7.25 ¥ CNY"
-                          : "$1.00 USD"}
+                        1 USD = {POS_CURRENCIES[receiptTicket.currency || "USD"]?.rateDisplay || "$1.00 USD"}
                       </span>
                     </div>
                   </div>
@@ -2377,7 +2743,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                       {receiptTicket.orderNumber}
                     </div>
                     <div className="text-[10px] text-gray-600 font-medium">
-                      {receiptTicket.createdAt || new Date().toLocaleTimeString()}
+                      {formatTicketTime(receiptTicket.createdAt)}
                     </div>
                   </div>
                 </div>
@@ -2478,8 +2844,16 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
           MODAL 4: RECENT ORDERS MODAL
       ══════════════════════════════════════════════════════════ */}
       {isRecentOrdersModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsRecentOrdersModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn overscroll-contain overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-3xl p-6 border border-gray-100 shadow-2xl space-y-4 animate-modalPop max-h-[90vh] overflow-y-auto overscroll-contain my-auto"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-600" />

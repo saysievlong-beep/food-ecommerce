@@ -12,6 +12,7 @@ import {
 import NotificationDropdown from "./NotificationDropdown";
 import AdminProfileDropdown from "./AdminProfileDropdown";
 import AdminQuickPreferencesDropdown from "./AdminQuickPreferencesDropdown";
+import AdminLanguageDropdown from "./AdminLanguageDropdown";
 import { useLanguage } from "../../context/LanguageContext";
 
 import AdminGlobalSearch from "./AdminGlobalSearch";
@@ -102,6 +103,9 @@ export default function AdminHeader({
         >
           <Maximize2 className="w-4 h-4" />
         </button>
+
+        {/* Language Selector Dropdown (Flags & Native Name) */}
+        <AdminLanguageDropdown />
 
         {/* Quick Preferences / Environment Controls (Navbar Gear Icon includes Language & Localization) */}
         <AdminQuickPreferencesDropdown

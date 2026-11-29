@@ -8,21 +8,21 @@ import {
   ShoppingBag,
   Users,
   BarChart3,
-  Radio,
   FileText,
   Settings,
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
-  Sparkles,
   ChefHat,
   ShieldCheck,
   Store,
   History,
   Layers,
   Package,
+  Boxes,
 } from "lucide-react";
-import { useLanguage } from "../../context/LanguageContext";
+import { useAuth } from "../../context/AuthContext";
+import { getRoleConfig } from "../rolePermissionsData";
 
 export type AdminTab =
   | "dashboard"
@@ -52,6 +52,7 @@ interface AdminSidebarProps {
   categoriesCount?: number;
   productsCount?: number;
   ordersCount?: number;
+  customersCount?: number;
   activeReportSubTab?: ReportType;
   setActiveReportSubTab?: (subTab: ReportType) => void;
 }
@@ -67,73 +68,80 @@ export default function AdminSidebar({
   categoriesCount = 8,
   productsCount = 128,
   ordersCount = 2,
-  activeReportSubTab = "sales",
-  setActiveReportSubTab,
+  customersCount = 7,
 }: AdminSidebarProps) {
-  const { t } = useLanguage();
+  const { user } = useAuth();
+
+  const userRole = user?.role || "Owner / Super Admin";
+  const activeRoleConfig = getRoleConfig(userRole);
+
+  const isTabAllowed = (tabId: string) => {
+    return activeRoleConfig.permissions.allowedTabs.includes(tabId);
+  };
+
+  const handleTabClick = (tabId: AdminTab) => {
+    if (!isTabAllowed(tabId)) return;
+    setActiveTab(tabId);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      onClose();
+    }
+  };
 
   const menuItems = [
     {
-      id: "dashboard" as AdminTab,
-      label: t("admin.dashboard", "Dashboard"),
-      icon: LayoutDashboard,
-      badge: null,
-      hasChevron: true,
-    },
-    {
       id: "dishes" as AdminTab,
-      label: t("admin.dishes", "Dishes"),
+      label: "Dishes",
       icon: UtensilsCrossed,
       badge: dishesCount.toString(),
       hasChevron: false,
     },
     {
       id: "categories" as AdminTab,
-      label: t("admin.categories", "Categories"),
+      label: "Categories",
       icon: Layers,
       badge: categoriesCount.toString(),
       hasChevron: false,
     },
     {
-      id: "product" as AdminTab,
-      label: t("admin.product", "Product"),
-      icon: Package,
-      badge: productsCount.toString(),
-      hasChevron: false,
-    },
-    {
       id: "orders" as AdminTab,
-      label: t("admin.order", "Order"),
+      label: "Orders",
       icon: ShoppingBag,
       badge: ordersCount.toString(),
       hasChevron: false,
     },
     {
+      id: "station" as AdminTab,
+      label: "Kitchen",
+      icon: ChefHat,
+      badge: "3 live",
+      hasChevron: false,
+    },
+    {
+      id: "product" as AdminTab,
+      label: "Inventory",
+      icon: Boxes,
+      badge: productsCount.toString(),
+      hasChevron: false,
+    },
+    {
       id: "pos" as AdminTab,
-      label: t("admin.pos", "Point of Sale"),
+      label: "Point of Sale",
       icon: Store,
       badge: "LIVE",
       hasChevron: false,
     },
     {
       id: "customers" as AdminTab,
-      label: t("admin.customer", "Customer"),
+      label: "Customers",
       icon: Users,
-      badge: null,
+      badge: customersCount ? customersCount.toString() : null,
       hasChevron: false,
     },
     {
       id: "analytics" as AdminTab,
-      label: t("admin.analytics", "Analytics"),
+      label: "Analytics",
       icon: BarChart3,
-      badge: null,
-      hasChevron: false,
-    },
-    {
-      id: "station" as AdminTab,
-      label: t("admin.station", "Station"),
-      icon: Radio,
-      badge: null,
+      badge: "TOP 5",
       hasChevron: false,
     },
   ];
@@ -141,36 +149,37 @@ export default function AdminSidebar({
   const accountItems = [
     {
       id: "roles" as AdminTab,
-      label: t("admin.role", "Role"),
+      label: "Roles & Permissions",
       icon: ShieldCheck,
       badge: "8",
     },
     {
       id: "reports" as AdminTab,
-      label: t("admin.report", "Report"),
+      label: "Report",
       icon: FileText,
       badge: "4",
     },
     {
-      id: "settings" as AdminTab,
-      label: t("admin.setting", "Setting"),
-      icon: Settings,
-      badge: null,
-    },
-    {
       id: "history" as AdminTab,
-      label: t("admin.history", "History"),
+      label: "History",
       icon: History,
       badge: "LIVE",
     },
+    {
+      id: "settings" as AdminTab,
+      label: "Setting",
+      icon: Settings,
+      badge: null,
+    },
   ];
+
+  const visibleMenuItems = menuItems.filter((item) => isTabAllowed(item.id));
+  const visibleAccountItems = accountItems.filter((item) => isTabAllowed(item.id));
 
   const handleCollapseToggle = () => {
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
-      // Mobile drawer: close/hide
       onClose();
     } else {
-      // Desktop: toggle compact icon rail vs full expanded
       if (onToggleCollapse) onToggleCollapse();
     }
   };
@@ -187,324 +196,259 @@ export default function AdminSidebar({
 
       {/* Main Sidebar */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 bg-white text-gray-700 flex flex-col justify-between transition-all duration-300 ease-in-out border-r border-gray-100 ${
-          isCollapsed ? "lg:w-20" : "lg:w-64"
-        } w-64 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 bg-white dark:bg-slate-900 flex flex-col transition-all duration-300 ease-in-out border-r border-gray-100 dark:border-slate-800 ${
+          isCollapsed ? "lg:w-[68px]" : "lg:w-60"
+        } w-60 ${
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
+        {/* ── Scrollable body ── */}
         <div
-          className={`flex-1 overflow-y-auto no-scrollbar space-y-6 transition-all duration-300 ${
-            isCollapsed ? "px-2.5 py-4" : "px-4 py-5"
+          className={`flex-1 overflow-y-auto no-scrollbar flex flex-col gap-6 transition-all duration-300 ${
+            isCollapsed ? "px-2 py-5" : "px-3 py-5"
           }`}
         >
-          {/* Logo & Collapse Header */}
+          {/* Logo + Collapse */}
           {isCollapsed ? (
-            /* Collapsed / Mini Sidebar Header */
-            <div className="flex flex-col items-center gap-3 pb-2 border-b border-gray-100">
+            <div className="flex flex-col items-center gap-3">
               <Link
                 href="/admin"
                 onClick={() => setActiveTab("dashboard")}
-                className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-white shadow-md hover:scale-105 transition-transform"
-                title="TastyByte Dashboard"
+                className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm hover:scale-105 transition-transform"
+                title="TastyByte"
               >
-                <ChefHat className="w-5 h-5 text-white" />
+                <ChefHat className="w-4.5 h-4.5 text-white" />
               </Link>
-
-              {/* Symbol at this place: Touching it expands / displays the full sidebar */}
               <button
                 onClick={handleCollapseToggle}
-                className="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200/80 flex items-center justify-center transition-all cursor-pointer shadow-xs hover:scale-105 active:scale-95"
-                title="Display Full Sidebar"
+                className="w-8 h-8 rounded-lg bg-gray-50 dark:bg-slate-800 hover:bg-emerald-50 text-gray-400 hover:text-emerald-600 border border-gray-200 dark:border-slate-700 flex items-center justify-center transition-all cursor-pointer"
+                title="Expand sidebar"
               >
-                <PanelLeftOpen className="w-4 h-4" />
+                <PanelLeftOpen className="w-3.5 h-3.5" />
               </button>
             </div>
           ) : (
-            /* Expanded Full Sidebar Header */
-            <div className="flex items-center justify-between px-2">
+            <div className="flex items-center justify-between pl-1 pr-0.5">
               <Link
                 href="/admin"
                 onClick={() => setActiveTab("dashboard")}
-                className="flex items-center gap-2 group"
+                className="flex items-center gap-2.5 group"
               >
-                {/* TastyByte Brand Mascot Logo */}
-                <div className="flex items-center gap-1.5">
-                  <div className="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
-                    <ChefHat className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xl font-black text-emerald-600 leading-none tracking-tight">
-                      TastyByte
-                    </span>
-                  </div>
+                <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform shrink-0">
+                  <ChefHat className="w-4 h-4 text-white" />
                 </div>
+                <span className="text-[17px] font-black text-emerald-600 dark:text-emerald-400 leading-none tracking-tight">
+                  TastyByte
+                </span>
               </Link>
-
-              {/* Symbol at this place: Touching it hides / collapses the sidebar */}
               <button
                 onClick={handleCollapseToggle}
-                className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
-                title="Hide / Collapse Sidebar"
+                className="p-1.5 rounded-lg text-gray-300 hover:text-gray-600 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                title="Collapse sidebar"
               >
-                <PanelLeftClose className="w-4 h-4" />
+                <PanelLeftClose className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
 
-          {/* Section: MENU */}
-          <div className="space-y-1">
-            {!isCollapsed ? (
-              <div className="flex items-center justify-between px-3 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                <span>{t("admin.menu", "MENU")}</span>
-                <span className="text-[10px] text-gray-300 font-medium">{menuItems.length} {t("admin.items", "items")}</span>
-              </div>
-            ) : (
-              <div className="w-6 h-px bg-gray-200 mx-auto my-2" />
-            )}
-
-            {menuItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-
-              if (isCollapsed) {
-                // Collapsed Mini Icon with Tooltip
-                return (
-                  <div key={item.id} className="relative group flex justify-center py-0.5">
-                    <button
-                      onClick={() => {
-                        setActiveTab(item.id);
-                        if (typeof window !== "undefined" && window.innerWidth < 1024) onClose();
-                      }}
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer relative ${
-                        isActive
-                          ? "bg-[#05a363] text-white shadow-md font-bold scale-102"
-                          : "text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-                      }`}
-                      title={item.label}
-                    >
-                      <Icon className={`w-5 h-5 ${isActive ? "text-white" : "text-gray-500"}`} />
-
-                      {item.badge && (
-                        <span
-                          className={`absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center text-[9px] font-black border-2 border-white shadow-xs ${
-                            isActive
-                              ? "bg-white text-[#05a363]"
-                              : item.badge === "LIVE"
-                              ? "bg-emerald-500 text-white"
-                              : "bg-emerald-600 text-white"
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </button>
-
-                    {/* Popover Tooltip */}
-                    <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150 z-50 flex items-center gap-2">
-                      <span>{item.label}</span>
-                      {item.badge && (
-                        <span className="px-1.5 py-0.2 rounded-md bg-emerald-500 text-white text-[10px] font-bold">
-                          {item.badge}
-                        </span>
-                      )}
-                      <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
-                    </div>
-                  </div>
-                );
-              }
-
-              // Expanded Full Item
-              return (
+          {/* ── Dashboard standalone ── */}
+          {isTabAllowed("dashboard") && (
+            isCollapsed ? (
+              <div className="relative group flex justify-center">
                 <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    if (typeof window !== "undefined" && window.innerWidth < 1024) onClose();
-                  }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer select-none touch-manipulation active:scale-[0.98] ${
-                    isActive
-                      ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm font-bold shadow-emerald-950/20"
-                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                  onClick={() => handleTabClick("dashboard")}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer ${
+                    activeTab === "dashboard"
+                      ? "bg-emerald-600 text-white shadow-sm"
+                      : "text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white"
                   }`}
+                  title="Dashboard"
                 >
-                  <div className="flex items-center gap-3">
-                    <Icon
-                      className={`w-4 h-4 transition-transform group-hover:scale-105 ${
-                        isActive ? "text-white" : "text-slate-400"
-                      }`}
-                    />
-                    <span>{item.label}</span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    {item.badge && (
-                      <span
-                        className={`min-w-[18px] h-[18px] px-1.5 rounded-full flex items-center justify-center text-[10px] font-black ${
-                          isActive
-                            ? "bg-white text-emerald-700 shadow-2xs"
-                            : item.badge === "LIVE"
-                            ? "bg-emerald-500 text-white shadow-2xs"
-                            : "bg-emerald-100 text-emerald-800"
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-
-                    {item.hasChevron && (
-                      <ChevronRight
-                        className={`w-4 h-4 transition-transform ${
-                          isActive ? "text-white/80" : "text-slate-400"
-                        }`}
-                      />
-                    )}
-                  </div>
+                  <LayoutDashboard className="w-4.5 h-4.5" />
                 </button>
-              );
-            })}
-          </div>
-
-          {/* Section: ACCOUNT */}
-          <div className="space-y-1">
-            {!isCollapsed ? (
-              <div className="px-3 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                {t("admin.account", "ACCOUNT")}
+                <div className="absolute left-full ml-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+                  Dashboard
+                  <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
+                </div>
               </div>
             ) : (
-              <div className="w-6 h-px bg-gray-200 mx-auto my-2" />
-            )}
+              <button
+                onClick={() => handleTabClick("dashboard")}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-150 cursor-pointer select-none touch-manipulation active:scale-[0.98] ${
+                  activeTab === "dashboard"
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <LayoutDashboard className="w-4 h-4 shrink-0" />
+                  <span>Dashboard</span>
+                </div>
+                <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${activeTab === "dashboard" ? "text-white/70" : "text-gray-300"}`} />
+              </button>
+            )
+          )}
 
-            {accountItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              const isReports = item.id === "reports";
+          {/* ── OPERATIONS section ── */}
+          {visibleMenuItems.length > 0 && (
+            <div className="flex flex-col gap-0.5">
+              {!isCollapsed && (
+                <div className="flex items-center gap-2 px-2 mb-1">
+                  <div className="h-px flex-1 bg-gray-100 dark:bg-slate-800" />
+                  <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">
+                    Operations
+                  </span>
+                  <div className="h-px flex-1 bg-gray-100 dark:bg-slate-800" />
+                </div>
+              )}
+              {isCollapsed && <div className="w-5 h-px bg-gray-200 dark:bg-slate-700 mx-auto mb-1" />}
 
-              if (isCollapsed) {
-                // Collapsed Mini Icon with Tooltip
-                return (
-                  <div key={item.id} className="relative group flex justify-center py-0.5">
-                    <button
-                      onClick={() => {
-                        setActiveTab(item.id);
-                        if (typeof window !== "undefined" && window.innerWidth < 1024) onClose();
-                      }}
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer relative ${
-                        isActive
-                          ? "bg-[#05a363] text-white shadow-md font-bold scale-102"
-                          : "text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-                      }`}
-                      title={item.label}
-                    >
-                      <Icon className={`w-5 h-5 ${isActive ? "text-white" : "text-gray-500"}`} />
+              {visibleMenuItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                const badgeIsLive = item.badge === "LIVE" || item.badge === "3 live";
+                const badgeIsBlue = item.badge === "TOP 5";
 
-                      {item.badge && (
-                        <span
-                          className={`absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center text-[9px] font-black border-2 border-white shadow-xs ${
-                            isActive
-                              ? "bg-white text-[#05a363]"
-                              : "bg-emerald-600 text-white"
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </button>
-
-                    {/* Popover Tooltip */}
-                    <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150 z-50 flex items-center gap-2">
-                      <span>{item.label}</span>
-                      {item.badge && (
-                        <span className="px-1.5 py-0.2 rounded-md bg-emerald-500 text-white text-[10px] font-bold">
-                          {item.badge}
-                        </span>
-                      )}
-                      <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
+                if (isCollapsed) {
+                  return (
+                    <div key={item.id} className="relative group flex justify-center">
+                      <button
+                        onClick={() => handleTabClick(item.id)}
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer relative ${
+                          isActive
+                            ? "bg-emerald-600 text-white shadow-sm"
+                            : "text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white"
+                        }`}
+                        title={item.label}
+                      >
+                        <Icon className="w-4 h-4" />
+                        {item.badge && (
+                          <span className={`absolute -top-1 -right-1 min-w-[16px] h-4 px-0.5 rounded-full flex items-center justify-center text-[8px] font-black border border-white dark:border-slate-900 ${
+                            isActive ? "bg-white text-emerald-600" : badgeIsLive ? "bg-emerald-500 text-white" : badgeIsBlue ? "bg-blue-500 text-white" : "bg-emerald-600 text-white"
+                          }`}>
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                      <div className="absolute left-full ml-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+                        {item.label}
+                        <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
+                      </div>
                     </div>
-                  </div>
-                );
-              }
+                  );
+                }
 
-              // Expanded Full Item
-              return (
-                <div key={item.id} className="space-y-1">
+                return (
                   <button
-                    onClick={() => {
-                      setActiveTab(item.id);
-                      if (item.id !== "reports" && typeof window !== "undefined" && window.innerWidth < 1024) {
-                        onClose();
-                      }
-                    }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer select-none touch-manipulation active:scale-[0.98] ${
+                    key={item.id}
+                    onClick={() => handleTabClick(item.id)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150 cursor-pointer select-none touch-manipulation active:scale-[0.98] ${
                       isActive
-                        ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm font-bold shadow-emerald-950/20"
-                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                        ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold"
+                        : "text-slate-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Icon
-                        className={`w-4 h-4 transition-transform group-hover:scale-105 ${
-                          isActive ? "text-white" : "text-slate-400"
-                        }`}
-                      />
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-emerald-600 dark:text-emerald-400" : ""}`} />
                       <span>{item.label}</span>
                     </div>
-
                     {item.badge && (
-                      <span
-                        className={`min-w-[18px] h-[18px] px-1.5 rounded-full flex items-center justify-center text-[10px] font-black ${
-                          isActive
-                            ? "bg-white text-emerald-700 shadow-2xs"
-                            : item.badge === "LIVE"
-                            ? "bg-emerald-500 text-white shadow-2xs"
-                            : "bg-emerald-100 text-emerald-800"
-                        }`}
-                      >
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                        isActive
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300"
+                          : badgeIsLive
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                          : badgeIsBlue
+                          ? "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
+                          : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400"
+                      }`}>
                         {item.badge}
                       </span>
                     )}
                   </button>
+                );
+              })}
+            </div>
+          )}
 
-                  {/* Sub-menu when reports tab is active */}
-                  {isReports && isActive && (
-                    <div className="pl-4 pr-1 py-1 space-y-0.5 border-l-2 border-emerald-200 ml-4 my-1">
-                      {[
-                        { id: "sales" as ReportType, label: t("admin.sales_revenue", "Sales & Revenue") },
-                        { id: "orders" as ReportType, label: t("admin.order_management", "Order Management") },
-                        { id: "inventory" as ReportType, label: t("admin.product_inventory", "Product & Inventory") },
-                        { id: "customers" as ReportType, label: t("admin.customer_insights", "Customer Insights") },
-                      ].map((sub) => {
-                        const isSubActive = activeReportSubTab === sub.id;
-                        return (
-                          <button
-                            key={sub.id}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveTab("reports");
-                              if (setActiveReportSubTab) setActiveReportSubTab(sub.id);
-                              if (typeof window !== "undefined" && window.innerWidth < 1024) onClose();
-                            }}
-                            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
-                              isSubActive
-                                ? "bg-emerald-50 text-[#05a363] font-bold"
-                                : "text-gray-500 hover:text-gray-800 hover:bg-gray-50"
-                            }`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                isSubActive ? "bg-[#05a363]" : "bg-gray-300"
-                              }`}
-                            />
-                            <span className="truncate">{sub.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+          {/* ── MANAGEMENT section ── */}
+          {visibleAccountItems.length > 0 && (
+            <div className="flex flex-col gap-0.5">
+              {!isCollapsed && (
+                <div className="flex items-center gap-2 px-2 mb-1">
+                  <div className="h-px flex-1 bg-gray-100 dark:bg-slate-800" />
+                  <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">
+                    Management
+                  </span>
+                  <div className="h-px flex-1 bg-gray-100 dark:bg-slate-800" />
                 </div>
-              );
-            })}
-          </div>
+              )}
+              {isCollapsed && <div className="w-5 h-px bg-gray-200 dark:bg-slate-700 mx-auto mb-1" />}
+
+              {visibleAccountItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                const badgeIsLive = item.badge === "LIVE";
+
+                if (isCollapsed) {
+                  return (
+                    <div key={item.id} className="relative group flex justify-center">
+                      <button
+                        onClick={() => handleTabClick(item.id)}
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer relative ${
+                          isActive
+                            ? "bg-emerald-600 text-white shadow-sm"
+                            : "text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white"
+                        }`}
+                        title={item.label}
+                      >
+                        <Icon className="w-4 h-4" />
+                        {item.badge && (
+                          <span className={`absolute -top-1 -right-1 min-w-[16px] h-4 px-0.5 rounded-full flex items-center justify-center text-[8px] font-black border border-white dark:border-slate-900 ${
+                            isActive ? "bg-white text-emerald-600" : badgeIsLive ? "bg-emerald-500 text-white" : "bg-emerald-600 text-white"
+                          }`}>
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                      <div className="absolute left-full ml-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+                        {item.label}
+                        <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleTabClick(item.id)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150 cursor-pointer select-none touch-manipulation active:scale-[0.98] ${
+                      isActive
+                        ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold"
+                        : "text-slate-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-emerald-600 dark:text-emerald-400" : ""}`} />
+                      <span>{item.label}</span>
+                    </div>
+                    {item.badge && (
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                        isActive
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300"
+                          : badgeIsLive
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400"
+                          : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400"
+                      }`}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </aside>
     </>
