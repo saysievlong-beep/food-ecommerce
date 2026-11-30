@@ -1291,7 +1291,7 @@ function OrdersPageContent() {
                     </button>
                   </div>
                   <p className="text-[10.5px] text-gray-400 pl-1">
-                    In the print dialog, choose "Save as PDF" to download.
+                    In the print dialog, choose &quot;Save as PDF&quot; to download.
                   </p>
                 </div>
 

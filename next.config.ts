@@ -8,6 +8,20 @@ const nextConfig: NextConfig = {
       { source: "/contact", destination: "/Contact" },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: "/admin-dashboard",
+        destination: "/admin",
+        permanent: false,
+      },
+      {
+        source: "/admin-dashboard/:path*",
+        destination: "/admin/:path*",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

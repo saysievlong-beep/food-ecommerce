@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Eye, EyeOff, CheckCircle2, AlertCircle, RefreshCw, KeyRound, Gift } from 'lucide-react';
+import { X, Eye, EyeOff, CheckCircle2, AlertCircle, RefreshCw, KeyRound, Gift, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface LoginModalProps {
@@ -106,7 +106,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       const displayName = mode === 'signup' && name.trim() ? name.trim() : email.split('@')[0];
       const userPhone = phone.trim() || '+855 12 345 678';
       const isNewAccount = mode === 'signup';
-      login(email, displayName, userPhone, undefined, isNewAccount);
+      const isAdminEmail = email.toLowerCase().includes('admin');
+      const role = isAdminEmail ? 'Super Admin' : (isNewAccount ? 'Member' : 'Gold Member');
+      login(email, displayName, userPhone, isAdminEmail ? 'HQ Operations Center' : undefined, isNewAccount, role);
       onClose();
     }, 600);
   };
@@ -116,7 +118,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setErrorMessage('');
     setTimeout(() => {
       setIsLoading(false);
-      login('google.user@example.com', 'Google User', '+855 98 765 432', undefined, false);
+      login('google.user@example.com', 'Google User', '+855 98 765 432', undefined, false, 'Member');
       onClose();
     }, 500);
   };
@@ -126,7 +128,17 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setErrorMessage('');
     setTimeout(() => {
       setIsLoading(false);
-      login('alex.vance@example.com', 'Alex Vance', '+855 12 888 999', undefined, false);
+      login('alex.vance@example.com', 'Alex Vance', '+855 12 888 999', 'Phnom Penh, Cambodia', false, 'Gold Member');
+      onClose();
+    }, 400);
+  };
+
+  const handleAdminDemoLogin = () => {
+    setIsLoading(true);
+    setErrorMessage('');
+    setTimeout(() => {
+      setIsLoading(false);
+      login('admin@tastybyte.com', 'Sarah Connor (Super Admin)', '+855 12 888 999', 'HQ Operations Center', false, 'Super Admin');
       onClose();
     }, 400);
   };
@@ -361,17 +373,33 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             </button>
           )}
 
-          {/* Quick 1-Click Demo Login shortcut */}
+          {/* Quick 1-Click Access for Customer vs Admin */}
           {mode === 'login' && (
-            <div className="pt-1 flex justify-center">
-              <button
-                type="button"
-                onClick={handleQuickDemoLogin}
-                className="text-[11px] text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <KeyRound size={12} className="text-emerald-600" />
-                <span>Quick 1-Click Demo (Alex Vance)</span>
-              </button>
+            <div className="pt-2 space-y-1.5">
+              <div className="text-[10px] font-bold text-gray-400 text-center uppercase tracking-wider">
+                Instant 1-Click Access
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleQuickDemoLogin}
+                  className="w-full text-[11px] text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100/90 border border-emerald-200/90 py-2 px-2.5 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-95"
+                  title="Sign in as customer Alex Vance"
+                >
+                  <KeyRound size={12} className="text-emerald-600 shrink-0" />
+                  <span>Customer (Alex)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleAdminDemoLogin}
+                  className="w-full text-[11px] text-slate-800 hover:text-slate-950 bg-slate-100 hover:bg-slate-200/90 border border-slate-300 py-2 px-2.5 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-95"
+                  title="Sign in as Super Admin Sarah Connor"
+                >
+                  <ShieldCheck size={12} className="text-emerald-600 shrink-0" />
+                  <span>Admin (Sarah)</span>
+                </button>
+              </div>
             </div>
           )}
         </form>
@@ -380,7 +408,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         <div className="mt-6 text-center text-xs sm:text-[13px] text-gray-500">
           {mode === 'login' && (
             <p>
-              Don't have an account?{' '}
+              Don&apos;t have an account?{' '}
               <button
                 type="button"
                 onClick={() => {

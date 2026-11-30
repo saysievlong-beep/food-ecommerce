@@ -46,14 +46,6 @@ export default function FloatingOrderButton() {
   }, [totalCartCount]);
 
   const isOrdersPage = pathname?.toLowerCase() === "/orders";
-  const isAuthPage =
-    pathname?.toLowerCase().startsWith("/login") ||
-    pathname?.toLowerCase().startsWith("/signin");
-
-  // Do not show floating button when on /Orders page or login/signin forms
-  if (isOrdersPage || isAuthPage) {
-    return null;
-  }
 
   const freeDeliveryThreshold = 35;
   const isFreeDelivery = totalCartSubtotal >= freeDeliveryThreshold;
@@ -62,6 +54,11 @@ export default function FloatingOrderButton() {
     (totalCartSubtotal / freeDeliveryThreshold) * 100
   );
   const neededForFree = Math.max(0, freeDeliveryThreshold - totalCartSubtotal);
+
+  // Do not show floating button when already on /Orders page
+  if (isOrdersPage) {
+    return null;
+  }
 
   return (
     <>

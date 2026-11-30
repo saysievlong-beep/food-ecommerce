@@ -137,7 +137,7 @@ export default function FoodDetailModal({
         </button>
 
         {/* Left Side: Media & Dish Highlights */}
-        <div className="relative md:w-5/12 h-64 md:h-auto min-h-[260px] bg-gray-900 overflow-hidden shrink-0 flex items-center justify-center">
+        <div className="relative md:w-5/12 h-48 sm:h-56 md:h-auto min-h-[190px] md:min-h-[260px] bg-gray-900 overflow-hidden shrink-0 flex items-center justify-center">
           <img
             src={imgSrc || item.imageUrl}
             alt={item.name}
@@ -151,7 +151,7 @@ export default function FoodDetailModal({
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
           {/* Top Badges */}
-          <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5 pointer-events-none">
+          <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5 pointer-events-none pr-12">
             {item.tag && (
               <span className="inline-flex items-center rounded-full bg-emerald-600/90 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
                 {item.tag}
@@ -193,7 +193,7 @@ export default function FoodDetailModal({
         </div>
 
         {/* Right Side: Full Dish Details & Add To Cart Flow */}
-        <div className="flex-1 flex flex-col justify-between overflow-y-auto max-h-[calc(92vh-16rem)] md:max-h-[92vh] p-5 sm:p-6">
+        <div className="flex-1 flex flex-col justify-between overflow-y-auto max-h-[calc(92vh-12rem)] md:max-h-[92vh] p-4 sm:p-6">
           <div className="space-y-4">
             {/* Header info: Rating, Category, Calories */}
             <div className="flex items-center justify-between gap-2 flex-wrap text-xs">

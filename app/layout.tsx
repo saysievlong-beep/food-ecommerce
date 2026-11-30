@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "./context/AuthContext";
 import { OrderProvider } from "./context/OrderContext";
+import { LanguageProvider } from "./context/LanguageContext";
+import { DeviceFontProvider } from "./context/DeviceFontContext";
+import { AdminThemeProvider } from "./context/AdminThemeContext";
 import FloatingOrderButton from "./components/FloatingOrderButton";
 
 export const metadata: Metadata = {
@@ -15,14 +18,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
-        <AuthProvider>
-          <OrderProvider>
-            {children}
-            <FloatingOrderButton />
-          </OrderProvider>
-        </AuthProvider>
+        <AdminThemeProvider>
+          <DeviceFontProvider>
+            <LanguageProvider>
+              <AuthProvider>
+                <OrderProvider>
+                  {children}
+                  <FloatingOrderButton />
+                </OrderProvider>
+              </AuthProvider>
+            </LanguageProvider>
+          </DeviceFontProvider>
+        </AdminThemeProvider>
       </body>
     </html>
   );
