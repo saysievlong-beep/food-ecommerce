@@ -1,32 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-admin-theme="dark"], [data-admin-theme="dark"] *));
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --font-receipt: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-khmer: 'Kantumruy Pro', 'Noto Sans Khmer', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-primary: 'Plus Jakarta Sans', 'Inter', 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, -apple-system, sans-serif;
+  --admin-font-scale: 1;
+}
+
+.font-receipt {
+  font-family: var(--font-receipt);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-primary);
+  --font-mono: var(--font-receipt);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html[data-admin-theme="dark"],
+html.dark {
+  --background: #020617;
+  --foreground: #f8fafc;
 }
 
 html {
   scroll-behavior: smooth;
+  font-size: calc(16px * var(--admin-font-scale, 1));
+}
+
+html[data-admin-theme="light"] {
+  --background: #f0f2f5;
+  --foreground: #171717;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="kh"] body,
+html[lang="kh"] button,
+html[lang="kh"] input,
+html[lang="kh"] select,
+html[lang="kh"] textarea,
+html[data-country-code="km-KH"] body {
+  font-family: var(--font-khmer);
+  line-height: 1.65;
+  letter-spacing: 0.005em;
+}
+
+/* Uniform Dark Mode support across all Admin & POS panels (including legacy components without dark: prefixes) */
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-white, .bg-white\/90, .bg-white\/95, .bg-white\/80):not([class*="dark:bg-"]) {
+  background-color: #0f172a;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-\[\#f3f6fa\], .bg-\[\#f0f2f5\], .bg-gray-50, .bg-gray-50\/80, .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/90):not([class*="dark:bg-"]) {
+  background-color: #020617;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-gray-100, .bg-slate-100, .bg-gray-100\/80, .bg-slate-100\/80):not([class*="dark:bg-"]) {
+  background-color: #1e293b;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-gray-200, .bg-slate-200):not([class*="dark:bg-"]) {
+  background-color: #334155;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-emerald-50, .bg-emerald-50\/40, .bg-emerald-50\/60, .bg-emerald-50\/80, .bg-emerald-50\/90):not([class*="dark:bg-"]) {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-emerald-100, .bg-emerald-100\/80):not([class*="dark:bg-"]) {
+  background-color: rgba(16, 185, 129, 0.24);
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-amber-50, .bg-amber-50\/70):not([class*="dark:bg-"]) {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-blue-50, .bg-purple-50, .bg-rose-50):not([class*="dark:bg-"]) {
+  background-color: rgba(59, 130, 246, 0.14);
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.border-gray-100, .border-gray-200, .border-gray-200\/80, .border-gray-200\/90, .border-gray-200\/60, .border-slate-100, .border-slate-200, .border-slate-200\/70, .border-slate-200\/80, .border-slate-200\/90):not([class*="dark:border-"]) {
+  border-color: #1e293b;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.border-emerald-100, .border-emerald-100\/60, .border-emerald-200, .border-emerald-200\/60, .border-emerald-200\/80, .border-emerald-200\/90):not([class*="dark:border-"]) {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.text-gray-900, .text-slate-900, .text-gray-800, .text-slate-800):not([class*="dark:text-"]) {
+  color: #f1f5f9;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.text-gray-700, .text-slate-700, .text-gray-600, .text-slate-600):not([class*="dark:text-"]) {
+  color: #cbd5e1;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.text-gray-500, .text-slate-500):not([class*="dark:text-"]) {
+  color: #94a3b8;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.text-emerald-950, .text-emerald-900, .text-emerald-800, .text-emerald-700):not([class*="dark:text-"]) {
+  color: #34d399;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope select option {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slideInRight {
+  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeIn {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../context/LanguageContext";
 
 export interface PartnerCompany {
     id: string;
@@ -55,8 +56,21 @@ const PARTNER_LOGOS: PartnerCompany[] = [
 ];
 
 export default function Partnership() {
+    const { t } = useLanguage();
     const [isVisible, setIsVisible] = useState(false);
     const sectionRef = useRef<HTMLElement>(null);
+
+    const getPartnerDescription = (id: string, defaultDesc: string) => {
+        switch (id) {
+            case "1": return t('partnership.grab', defaultDesc);
+            case "2": return t('partnership.doordash', defaultDesc);
+            case "3": return t('partnership.ubereats', defaultDesc);
+            case "4": return t('partnership.deliveroo', defaultDesc);
+            case "5": return t('partnership.foodpanda', defaultDesc);
+            case "6": return t('partnership.dhl', defaultDesc);
+            default: return defaultDesc;
+        }
+    };
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -98,10 +112,10 @@ export default function Partnership() {
                     }`}
                 >
                     <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">
-                        Our Delivery Partners
+                        {t('partnership.subtitle', 'Our Delivery Partners')}
                     </p>
                     <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
-                        In Partnership With
+                        {t('partnership.title', 'In Partnership With')}
                     </h2>
                 </div>
 
@@ -131,7 +145,7 @@ export default function Partnership() {
 
                             {/* Text Describe */}
                             <p className="mt-3 text-xs text-gray-500 leading-relaxed">
-                                {partner.description}
+                                {getPartnerDescription(partner.id, partner.description)}
                             </p>
                         </div>
                     ))}

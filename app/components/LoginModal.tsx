@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Eye, EyeOff, CheckCircle2, AlertCircle, RefreshCw, KeyRound, Gift } from 'lucide-react';
+import { X, Eye, EyeOff, CheckCircle2, AlertCircle, RefreshCw, KeyRound, Gift, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import PhoneInputField from '../account/PhoneInputField';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -14,6 +16,7 @@ type ModalMode = 'login' | 'signup' | 'forgot';
 
 export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const { login } = useAuth();
+  const { t, isKhmer } = useLanguage();
 
   const [mode, setMode] = useState<ModalMode>('login');
   const [email, setEmail] = useState('');
@@ -73,29 +76,29 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     if (mode === 'forgot') {
       if (!email || !email.includes('@')) {
-        setErrorMessage('Please enter a valid email address.');
+        setErrorMessage(isKhmer ? 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលត្រឹមត្រូវ។' : 'Please enter a valid email address.');
         return;
       }
       setIsLoading(true);
       setTimeout(() => {
         setIsLoading(false);
-        setResetSuccessMessage(`Password reset link sent to ${email}`);
+        setResetSuccessMessage(isKhmer ? `តំណភ្ជាប់កំណត់ពាក្យសម្ងាត់ឡើងវិញត្រូវបានផ្ញើទៅ ${email}` : `Password reset link sent to ${email}`);
       }, 700);
       return;
     }
 
     if (!email || !email.includes('@')) {
-      setErrorMessage('Please enter a valid email address.');
+      setErrorMessage(isKhmer ? 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលត្រឹមត្រូវ។' : 'Please enter a valid email address.');
       return;
     }
 
     if (!password || password.length < 4) {
-      setErrorMessage('Password must be at least 4 characters long.');
+      setErrorMessage(isKhmer ? 'ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៤ តួអក្សរ។' : 'Password must be at least 4 characters long.');
       return;
     }
 
     if (mode === 'signup' && !name.trim()) {
-      setErrorMessage('Please enter your full name.');
+      setErrorMessage(isKhmer ? 'សូមបញ្ចូលឈ្មោះពេញរបស់អ្នក។' : 'Please enter your full name.');
       return;
     }
 
@@ -104,9 +107,11 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setTimeout(() => {
       setIsLoading(false);
       const displayName = mode === 'signup' && name.trim() ? name.trim() : email.split('@')[0];
-      const userPhone = phone.trim() || '+855 12 345 678';
+      const userPhone = phone.trim();
       const isNewAccount = mode === 'signup';
-      login(email, displayName, userPhone, undefined, isNewAccount);
+      const isAdminEmail = email.toLowerCase().includes('admin');
+      const role = isAdminEmail ? 'Super Admin' : 'Normal Member';
+      login(email, displayName, userPhone, isAdminEmail ? 'HQ Operations Center' : undefined, isNewAccount, role);
       onClose();
     }, 600);
   };
@@ -116,7 +121,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setErrorMessage('');
     setTimeout(() => {
       setIsLoading(false);
-      login('google.user@example.com', 'Google User', '+855 98 765 432', undefined, false);
+      login('google.user@example.com', 'Google User', '+855 98 765 432', undefined, false, 'Normal Member');
       onClose();
     }, 500);
   };
@@ -126,7 +131,17 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setErrorMessage('');
     setTimeout(() => {
       setIsLoading(false);
-      login('alex.vance@example.com', 'Alex Vance', '+855 12 888 999', undefined, false);
+      login('alex.vance@example.com', 'Alex Vance', '+855 12 888 999', 'Phnom Penh, Cambodia', false, 'Gold Member');
+      onClose();
+    }, 400);
+  };
+
+  const handleAdminDemoLogin = () => {
+    setIsLoading(true);
+    setErrorMessage('');
+    setTimeout(() => {
+      setIsLoading(false);
+      login('admin@tastybyte.com', 'Sarah Connor (Super Admin)', '+855 12 888 999', 'HQ Operations Center', false, 'Super Admin');
       onClose();
     }, 400);
   };
@@ -149,7 +164,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           type="button"
           onClick={onClose}
           className="absolute top-5 right-5 p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-          aria-label="Close modal"
+          aria-label={isKhmer ? "បិទ" : "Close modal"}
         >
           <X size={18} />
         </button>
@@ -157,14 +172,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         {/* Top Header */}
         <div className="mb-5">
           <p className="text-xs sm:text-sm text-gray-400 font-medium tracking-tight">
-            {mode === 'login' && 'Please enter your details'}
-            {mode === 'signup' && 'Create your account'}
-            {mode === 'forgot' && 'Reset your password'}
+            {mode === 'login' && (isKhmer ? 'សូមបញ្ចូលព័ត៌មានរបស់អ្នក' : 'Please enter your details')}
+            {mode === 'signup' && (isKhmer ? 'បង្កើតគណនីរបស់អ្នក' : 'Create your account')}
+            {mode === 'forgot' && (isKhmer ? 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ' : 'Reset your password')}
           </p>
           <h2 id="modal-title" className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1 tracking-tight text-center">
             {mode === 'login' && 'Tasty Byte'}
-            {mode === 'signup' && 'Get started'}
-            {mode === 'forgot' && 'Forgot password'}
+            {mode === 'signup' && (isKhmer ? 'ចាប់ផ្តើម' : 'Get started')}
+            {mode === 'forgot' && (isKhmer ? 'ភ្លេចពាក្យសម្ងាត់' : 'Forgot password')}
           </h2>
         </div>
 
@@ -175,8 +190,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               <Gift size={16} />
             </div>
             <div className="text-left">
-              <p className="text-xs font-bold text-emerald-950">Free 10% OFF Welcome Coupon</p>
-              <p className="text-[11px] text-emerald-700">Code: WELCOME10 • Valid for 3 days after sign up</p>
+              <p className="text-xs font-bold text-emerald-950">
+                {isKhmer ? 'គូប៉ុងស្វាគមន៍ឥតគិតថ្លៃបញ្ចុះ ១០%' : 'Free 10% OFF Welcome Coupon'}
+              </p>
+              <p className="text-[11px] text-emerald-700">
+                {isKhmer ? 'កូដ: WELCOME10 • មានសុពលភាព ៣ ថ្ងៃបន្ទាប់ពីចុះឈ្មោះ' : 'Code: WELCOME10 • Valid for 3 days after sign up'}
+              </p>
             </div>
           </div>
         )}
@@ -186,7 +205,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           {/* Full Name in Sign up mode */}
           {mode === 'signup' && (
             <div>
-              <label htmlFor="full-name" className="text-xs font-medium text-gray-700 mb-2">Full Name</label>
+              <label htmlFor="full-name" className="text-xs font-medium text-gray-700 mb-2 block">
+                {t('authModal.fullName', 'Full Name')}
+              </label>
               <input
                 id="full-name"
                 type="text"
@@ -196,44 +217,47 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   setName(e.target.value);
                   setErrorMessage('');
                 }}
-                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
+                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all font-medium"
               />
             </div>
           )}
 
           {/* Email input */}
           <div>
-            <label htmlFor="email" className="text-xs font-medium text-gray-700 mb-2">Email Address</label>
+            <label htmlFor="email" className="text-xs font-medium text-gray-700 mb-2 block">
+              {t('authModal.email', 'Email Address')}
+            </label>
             <input
               ref={emailInputRef}
               id="email"
               type="email"
               required
-              placeholder="Email address"
+              placeholder={isKhmer ? "ឧ. example@email.com" : "Email address"}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
                 setErrorMessage('');
               }}
-              className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
+              className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all font-medium"
             />
           </div>
 
           {/* Phone Number input */}
           {mode !== 'forgot' && (
             <div>
-              <label htmlFor="telephone" className="text-xs font-medium text-gray-700 mb-2">Telephone Number</label>
-              <input
+              <label htmlFor="telephone" className="text-xs font-medium text-gray-700 mb-1.5 block">
+                {t('authModal.phoneNumber', 'Telephone Number')}
+              </label>
+              <PhoneInputField
                 id="telephone"
-                type="tel"
-                required
-                placeholder="E.g., 096 123 456"
                 value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value);
+                onChange={(val) => {
+                  setPhone(val);
                   setErrorMessage('');
                 }}
-                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
+                sizeVariant="lg"
+                theme="emerald"
+                required
               />
             </div>
           )}
@@ -241,18 +265,20 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           {/* Password input */}
           {mode !== 'forgot' && (
             <div className="relative">
-              <label htmlFor="password" className="text-xs font-medium text-gray-700 mb-2">Password</label>
+              <label htmlFor="password" className="text-xs font-medium text-gray-700 mb-2 block">
+                {t('authModal.password', 'Password')}
+              </label>
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 required
-                placeholder="Enter password"
+                placeholder={isKhmer ? "បញ្ចូលពាក្យសម្ងាត់" : "Enter password"}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   setErrorMessage('');
                 }}
-                className="w-full px-4 pr-11 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all"
+                className="w-full px-4 pr-11 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-all font-medium"
               />
               <button
                 type="button"
@@ -275,7 +301,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 accent-emerald-600 cursor-pointer"
                 />
-                <span>Remember me</span>
+                <span>{t('authModal.rememberMe', 'Remember me')}</span>
               </label>
 
               <button
@@ -287,7 +313,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 }}
                 className="text-emerald-600 hover:text-emerald-700 font-medium hover:underline cursor-pointer"
               >
-                Forgot password
+                {t('authModal.forgotPassword', 'Forgot password')}
               </button>
             </div>
           )}
@@ -305,7 +331,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-2 text-xs text-emerald-800 font-medium">
               <CheckCircle2 size={16} className="shrink-0 text-emerald-600 mt-0.5" />
               <div>
-                <p className="font-bold text-emerald-900">Success</p>
+                <p className="font-bold text-emerald-900">{isKhmer ? "ជោគជ័យ" : "Success"}</p>
                 <p className="text-[11px] text-emerald-700 mt-0.5">{resetSuccessMessage}</p>
               </div>
             </div>
@@ -320,13 +346,13 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             {isLoading ? (
               <>
                 <RefreshCw size={16} className="animate-spin" />
-                <span>Please wait...</span>
+                <span>{isKhmer ? "សូមរង់ចាំបន្តិច..." : "Please wait..."}</span>
               </>
             ) : (
               <span>
-                {mode === 'login' && 'Sign in'}
-                {mode === 'signup' && 'Sign up & Get 10% OFF'}
-                {mode === 'forgot' && 'Send reset link'}
+                {mode === 'login' && t('authModal.signInBtn', 'Sign in')}
+                {mode === 'signup' && (isKhmer ? 'ចុះឈ្មោះ & ទទួល ១០% OFF' : 'Sign up & Get 10% OFF')}
+                {mode === 'forgot' && t('authModal.sendResetBtn', 'Send reset link')}
               </span>
             )}
           </button>
@@ -357,11 +383,11 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>Sign in with Google</span>
+              <span>{t('authModal.signInWithGoogle', 'Sign in with Google')}</span>
             </button>
           )}
 
-          {/* Quick 1-Click Demo Login shortcut */}
+          {/* Quick 1-Click Access for Customer vs Admin */}
           {mode === 'login' && (
             <div className="pt-1 flex justify-center">
               <button
@@ -389,14 +415,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 }}
                 className="text-emerald-600 hover:text-emerald-700 font-semibold hover:underline cursor-pointer ml-1"
               >
-                Sign up
+                {t('authModal.signUpNow', 'Sign up')}
               </button>
             </p>
           )}
 
           {mode === 'signup' && (
             <p>
-              Already have an account?{' '}
+              {t('authModal.alreadyHaveAccount', 'Already have an account?')}{' '}
               <button
                 type="button"
                 onClick={() => {
@@ -405,7 +431,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 }}
                 className="text-emerald-600 hover:text-emerald-700 font-semibold hover:underline cursor-pointer ml-1"
               >
-                Log in
+                {t('authModal.signInNow', 'Log in')}
               </button>
             </p>
           )}
@@ -420,7 +446,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               }}
               className="text-emerald-600 hover:text-emerald-700 font-semibold hover:underline cursor-pointer"
             >
-              Back to log in
+              {t('authModal.backToSignIn', 'Back to log in')}
             </button>
           )}
         </div>

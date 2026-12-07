@@ -15,8 +15,11 @@ import {
   Sparkles,
   HelpCircle,
 } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function ContactPage() {
+  const { t, isKhmer } = useLanguage();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -58,13 +61,15 @@ export default function ContactPage() {
           <div className="max-w-7xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-semibold text-emerald-200 border border-white/15 mb-3">
               <Sparkles size={14} className="text-amber-300" />
-              <span>We Are Here For You</span>
+              <span>{isKhmer ? "យើងនៅទីនេះដើម្បីអ្នក" : "We Are Here For You"}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              Get in Touch with TastyByte
+              {isKhmer ? "ទំនាក់ទំនងមកកាន់ TastyByte" : "Get in Touch with TastyByte"}
             </h1>
             <p className="mt-2 text-sm text-emerald-100/90 max-w-xl mx-auto">
-              Have a question about your order, table reservations, or catering services? Send us a message!
+              {isKhmer
+                ? "មានសំណួរអំពីការកុម្ម៉ង់ ការកក់តុ ឬសេវាកម្មរៀបចំកម្មវិធីមែនទេ? ផ្ញើសារមកយើងឥឡូវនេះ!"
+                : "Have a question about your order, table reservations, or catering services? Send us a message!"}
             </p>
           </div>
         </div>
@@ -76,9 +81,13 @@ export default function ContactPage() {
             {/* LEFT COLUMN: Contact Information Cards (5 cols) */}
             <div className="lg:col-span-5 space-y-4">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Contact Information</h2>
+                <h2 className="text-xl font-bold text-gray-900">
+                  {isKhmer ? "ព័ត៌មានទំនាក់ទំនង" : "Contact Information"}
+                </h2>
                 <p className="mt-1 text-xs text-gray-500">
-                  Reach out to us directly or visit our flagship restaurant.
+                  {isKhmer
+                    ? "ទាក់ទងមកយើងដោយផ្ទាល់ ឬមកកាន់ភោជនីយដ្ឋានចម្បងរបស់យើង។"
+                    : "Reach out to us directly or visit our flagship restaurant."}
                 </p>
               </div>
 
@@ -91,10 +100,12 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wide">
-                      Our Location
+                      {isKhmer ? "ទីតាំងរបស់យើង" : "Our Location"}
                     </h4>
                     <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">
-                      #128 Preah Norodom Blvd, BKK1, Phnom Penh, Cambodia
+                      {isKhmer
+                        ? "#១២៨ មហាវិថីព្រះនរោត្តម, បឹងកេងកង១, រាជធានីភ្នំពេញ, កម្ពុជា"
+                        : "#128 Preah Norodom Blvd, BKK1, Phnom Penh, Cambodia"}
                     </p>
                   </div>
                 </div>
@@ -106,13 +117,15 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wide">
-                      Phone &amp; Hotline
+                      {isKhmer ? "លេខទូរស័ព្ទ & ខ្សែទូរស័ព្ទទាន់ហេតុការណ៍" : "Phone & Hotline"}
                     </h4>
-                    <p className="text-xs text-gray-600 mt-0.5">
+                    <p className="text-xs text-gray-600 mt-0.5 font-mono">
                       +855 23 999 888 / +855 12 345 678
                     </p>
                     <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">
-                      Toll-free 24/7 delivery support
+                      {isKhmer
+                        ? "សេវាគាំទ្រការដឹកជញ្ជូន ២៤/៧ ឥតគិតថ្លៃ"
+                        : "Toll-free 24/7 delivery support"}
                     </span>
                   </div>
                 </div>
@@ -124,7 +137,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wide">
-                      Email Address
+                      {isKhmer ? "អាសយដ្ឋានអ៊ីមែល" : "Email Address"}
                     </h4>
                     <p className="text-xs text-gray-600 mt-0.5">
                       support@tastybyte.com
@@ -140,18 +153,22 @@ export default function ContactPage() {
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                     <Clock size={20} />
                   </div>
-                  <div>
+                  <div className="flex-1">
                     <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wide">
-                      Opening Hours
+                      {isKhmer ? "ម៉ោងបើកបម្រើការ" : "Opening Hours"}
                     </h4>
                     <div className="text-xs text-gray-600 mt-0.5 space-y-0.5">
                       <div className="flex justify-between gap-4">
-                        <span>Monday – Friday:</span>
-                        <span className="font-semibold text-gray-800">8:00 AM – 10:30 PM</span>
+                        <span>{isKhmer ? "ច័ន្ទ – សុក្រ៖" : "Monday – Friday:"}</span>
+                        <span className="font-semibold text-gray-800">
+                          {isKhmer ? "៨:០០ ព្រឹក – ១០:៣០ យប់" : "8:00 AM – 10:30 PM"}
+                        </span>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <span>Saturday – Sunday:</span>
-                        <span className="font-semibold text-gray-800">7:30 AM – 11:00 PM</span>
+                        <span>{isKhmer ? "សៅរ៍ – អាទិត្យ៖" : "Saturday – Sunday:"}</span>
+                        <span className="font-semibold text-gray-800">
+                          {isKhmer ? "៧:៣០ ព្រឹក – ១១:០០ យប់" : "7:30 AM – 11:00 PM"}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -162,7 +179,10 @@ export default function ContactPage() {
               <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-900 flex items-start gap-2.5">
                 <HelpCircle size={16} className="text-emerald-700 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  <strong>Need instant order tracking?</strong> You can also track your food live using our Order Sidebar on the Food page.
+                  <strong>{isKhmer ? "ត្រូវការតាមដានការកុម្ម៉ង់ភ្លាមៗមែនទេ?" : "Need instant order tracking?"}</strong>{" "}
+                  {isKhmer
+                    ? "អ្នកក៏អាចតាមដានម្ហូបរបស់អ្នកផ្ទាល់នៅលើទំព័រមុខម្ហូបផងដែរ។"
+                    : "You can also track your food live using our Order Sidebar on the Food page."}
                 </p>
               </div>
             </div>
@@ -172,10 +192,12 @@ export default function ContactPage() {
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                   <MessageSquare size={20} className="text-emerald-600" />
-                  <span>Send Us a Message</span>
+                  <span>{isKhmer ? "ផ្ញើសារមកកាន់យើង" : "Send Us a Message"}</span>
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">
-                  Fill out the simple form below and our team will get back to you within 2 hours.
+                  {isKhmer
+                    ? "សូមបំពេញទម្រង់សាមញ្ញខាងក្រោម ហើយក្រុមការងារយើងនឹងឆ្លើយតបមកអ្នកក្នុងរយៈពេល ២ ម៉ោង។"
+                    : "Fill out the simple form below and our team will get back to you within 2 hours."}
                 </p>
               </div>
 
@@ -183,9 +205,13 @@ export default function ContactPage() {
                 <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3 animate-fadeIn">
                   <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
                   <div className="text-xs">
-                    <p className="font-bold">Thank you for reaching out!</p>
+                    <p className="font-bold">
+                      {isKhmer ? "សូមអរគុណសម្រាប់ការទាក់ទងមកយើង!" : "Thank you for reaching out!"}
+                    </p>
                     <p className="text-emerald-700 mt-0.5">
-                      Your message has been received. We will contact you shortly.
+                      {isKhmer
+                        ? "សាររបស់អ្នកត្រូវបានទទួល។ យើងនឹងទាក់ទងមកអ្នកក្នុងពេលឆាប់ៗនេះ។"
+                        : "Your message has been received. We will contact you shortly."}
                     </p>
                   </div>
                 </div>
@@ -196,12 +222,13 @@ export default function ContactPage() {
                   {/* Name */}
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      Your Full Name <span className="text-rose-500">*</span>
+                      {isKhmer ? "ឈ្មោះពេញរបស់អ្នក" : "Your Full Name"}{" "}
+                      <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. John Doe"
+                      placeholder={isKhmer ? "ឧ. សុខ ចិន្តា" : "e.g. John Doe"}
                       value={formData.name}
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
@@ -213,12 +240,13 @@ export default function ContactPage() {
                   {/* Email */}
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      Email Address <span className="text-rose-500">*</span>
+                      {isKhmer ? "អាសយដ្ឋានអ៊ីមែល" : "Email Address"}{" "}
+                      <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="email"
                       required
-                      placeholder="e.g. john@example.com"
+                      placeholder={isKhmer ? "ឧ. sok@example.com" : "e.g. john@example.com"}
                       value={formData.email}
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
@@ -232,11 +260,11 @@ export default function ContactPage() {
                   {/* Phone */}
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      Phone Number (Optional)
+                      {isKhmer ? "លេខទូរស័ព្ទ (មិនបង្ខំ)" : "Phone Number (Optional)"}
                     </label>
                     <input
                       type="tel"
-                      placeholder="e.g. +855 12 345 678"
+                      placeholder={isKhmer ? "ឧ. +855 12 345 678" : "e.g. +855 12 345 678"}
                       value={formData.phone}
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
@@ -248,7 +276,7 @@ export default function ContactPage() {
                   {/* Subject */}
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      Inquiry Topic
+                      {isKhmer ? "ប្រធានបទសាកសួរ" : "Inquiry Topic"}
                     </label>
                     <select
                       value={formData.subject}
@@ -257,11 +285,21 @@ export default function ContactPage() {
                       }
                       className="w-full px-3.5 py-2.5 text-xs bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-gray-800 cursor-pointer"
                     >
-                      <option value="General Inquiry">General Inquiry</option>
-                      <option value="Food Order & Delivery">Food Order &amp; Delivery</option>
-                      <option value="Table Reservation">Table Reservation</option>
-                      <option value="Catering & Events">Catering &amp; Events</option>
-                      <option value="Feedback & Suggestions">Feedback &amp; Suggestions</option>
+                      <option value="General Inquiry">
+                        {isKhmer ? "ការសាកសួរទូទៅ" : "General Inquiry"}
+                      </option>
+                      <option value="Food Order & Delivery">
+                        {isKhmer ? "ការកុម្ម៉ង់ & ការដឹកជញ្ជូន" : "Food Order & Delivery"}
+                      </option>
+                      <option value="Table Reservation">
+                        {isKhmer ? "ការកក់តុ" : "Table Reservation"}
+                      </option>
+                      <option value="Catering & Events">
+                        {isKhmer ? "សេវាកម្មកម្មវិធី & ពិធីជប់លៀង" : "Catering & Events"}
+                      </option>
+                      <option value="Feedback & Suggestions">
+                        {isKhmer ? "មតិកែលម្អ & ការផ្តល់យោបល់" : "Feedback & Suggestions"}
+                      </option>
                     </select>
                   </div>
                 </div>
@@ -269,12 +307,17 @@ export default function ContactPage() {
                 {/* Message */}
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Your Message <span className="text-rose-500">*</span>
+                    {isKhmer ? "សាររបស់អ្នក" : "Your Message"}{" "}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <textarea
                     rows={4}
                     required
-                    placeholder="How can we help you today? Write your question or request here..."
+                    placeholder={
+                      isKhmer
+                        ? "តើយើងអាចជួយអ្នកយ៉ាងដូចម្តេច? សូមសរសេរសំណួរ ឬសំណើរបស់អ្នកនៅទីនេះ..."
+                        : "How can we help you today? Write your question or request here..."
+                    }
                     value={formData.message}
                     onChange={(e) =>
                       setFormData({ ...formData, message: e.target.value })
@@ -287,17 +330,17 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 active:scale-[0.99]"
+                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
                 >
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Sending Message...</span>
+                      <span>{isKhmer ? "កំពុងផ្ញើសារ..." : "Sending Message..."}</span>
                     </div>
                   ) : (
                     <>
                       <Send size={15} />
-                      <span>Send Message</span>
+                      <span>{isKhmer ? "ផ្ញើសារ" : "Send Message"}</span>
                     </>
                   )}
                 </button>

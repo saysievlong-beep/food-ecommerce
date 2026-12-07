@@ -9,6 +9,7 @@ import Footer from "../components/Footer";
 import PictureCard, { FoodMenuItem } from "../Food/PictureCard";
 import { useAuth } from "../context/AuthContext";
 import { useOrders } from "../context/OrderContext";
+import { useLanguage } from "../context/LanguageContext";
 import {
   Search,
   Sparkles,
@@ -30,6 +31,8 @@ import {
   MapPin,
   Award,
   ShieldCheck,
+  Zap,
+  Leaf,
 } from "lucide-react";
 
 const LATEST_FOOD_ITEMS: FoodMenuItem[] = [
@@ -324,7 +327,7 @@ const LATEST_FOOD_ITEMS: FoodMenuItem[] = [
     description:
       "Beer-battered catch of the day, fresh mango pico de gallo, shredded red cabbage, and chipotle crema.",
     imageUrl:
-      "https://images.unsplash.com/photo-1512838243191-e81e88cc8c80?auto=format&fit=crop&w=800&q=80",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW6mkPZZtf0rUYf6XJ4jdCA5r_yU3nLtY7TItJ0fS5Bw&s=10",
     tag: "New Arrival",
     prepTime: "12 min",
     calories: 470,
@@ -478,6 +481,48 @@ const LATEST_CATEGORY_META: Record<
   },
 };
 
+const LATEST_CATEGORY_META_KH: Record<
+  string,
+  { label: string; description: string }
+> = {
+  all: {
+    label: "មុខម្ហូបថ្មីៗទាំងអស់",
+    description: "ស្វែងយល់ពីគំនិតច្នៃប្រឌិតធ្វើម្ហូបថ្មីៗ បង្កើតឡើងដោយចុងភៅជំនាញ និងគ្រឿងផ្សំស្រស់ៗបំផុត។",
+  },
+  brunch: {
+    label: "អាហារពេលព្រឹក & អាហារថ្ងៃត្រង់",
+    description: "ចានអាហារពេលព្រឹកសំបូរជីវជាតិ ប៊្រីអូឆេ បេណេឌិក និងអាហារប៉ូវកម្លាំងច្រើនប្រភេទ។",
+  },
+  pizza: {
+    label: "ភីហ្សាពិសេស",
+    description: "ភីហ្សាចង្ក្រានអុស ម្សៅផ្អាប់បែបប្រពៃណី អមដោយគ្រឿងបន្ថែមប្រចាំរដូវកាលដ៏ឈ្ងុយឆ្ងាញ់។",
+  },
+  burgers: {
+    label: "ប៊ឺហ្គឺពិសេស",
+    description: "សាច់គោអាំងស្រួយ ស្រទាប់ឈីសរលាយ និងសាច់មាន់បំពងជាមួយទឹកជ្រលក់ពិសេស។",
+  },
+  seafood: {
+    label: "គ្រឿងសមុទ្រស្រស់ៗ",
+    description: "ត្រីសមុទ្រអាត្លង់ទិកស្រស់ៗ ចម្អិនជាមួយរុក្ខជាតិឱសថ និងរសជាតិក្រូចឆ្មារដ៏ទាក់ទាញ។",
+  },
+  sushi: {
+    label: "ស៊ូស៊ី & អាហារអាស៊ី",
+    description: "ស៊ូស៊ីអាំងភ្លើងពិសេស រ៉ាមេនទឹកស៊ុបខាប់ និងចានផូកេស្រស់ៗបែបជប៉ុន។",
+  },
+  tacos: {
+    label: "តាកូហ្គ័រមេ",
+    description: "សាច់រម្ងាស់ផុយទន់ បន្ទះនំប៉័ងពោតធ្វើដោយដៃ និងទឹកជ្រលក់សាល់សាស្រស់ៗ។",
+  },
+  desserts: {
+    label: "បង្អែមពិសេស",
+    description: "នំផាសស្ត្រាច្នៃដោយមេចុងភៅ នំម៉ាត់ឆា និងនំខេកសូកូឡាក្តៅហៀរ។",
+  },
+  drinks: {
+    label: "ភេសជ្ជៈពិសេស",
+    description: "តែបៃតងម៉ាត់ឆាជប៉ុនឆុងស្រស់ ភេសជ្ជៈផ្លែឈើស្រស់ និងកាហ្វេប្រណិត។",
+  },
+};
+
 function LatestFoodCatalogContent() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
@@ -501,8 +546,11 @@ function LatestFoodCatalogContent() {
 
   const [lastAddedItem, setLastAddedItem] = useState<string | null>(null);
 
-  const currentMeta =
-    LATEST_CATEGORY_META[selectedCategory] || LATEST_CATEGORY_META.all;
+  const { t, isKhmer } = useLanguage();
+  const currentMetaEn = LATEST_CATEGORY_META[selectedCategory] || LATEST_CATEGORY_META.all;
+  const currentMetaKh = LATEST_CATEGORY_META_KH[selectedCategory] || LATEST_CATEGORY_META_KH.all;
+  const currentMetaLabel = isKhmer ? currentMetaKh.label : currentMetaEn.label;
+  const currentMetaDesc = isKhmer ? currentMetaKh.description : currentMetaEn.description;
 
   const { requireAuth } = useAuth();
   const { orders, activeOrders, totalCartCount, totalCartSubtotal } = useOrders();
@@ -558,16 +606,16 @@ function LatestFoodCatalogContent() {
             <div>
               <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-1.5">
                 <Sparkles size={16} className="text-amber-400 animate-pulse" />
-                <span>Fresh From The Kitchen</span>
+                <span>{isKhmer ? "ស្រស់ៗពីផ្ទះបាយ" : "Fresh From The Kitchen"}</span>
                 <span className="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400/30">
-                  NEW RELEASES
+                  {isKhmer ? "មុខម្ហូបថ្មី" : "NEW RELEASES"}
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                {currentMeta.label}
+                {currentMetaLabel}
               </h1>
               <p className="mt-1 text-xs sm:text-sm text-emerald-100/90 max-w-xl leading-relaxed">
-                {currentMeta.description}
+                {currentMetaDesc}
               </p>
             </div>
 
@@ -576,16 +624,16 @@ function LatestFoodCatalogContent() {
               <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20">
                 <div className="text-left">
                   <div className="text-[10px] text-emerald-200 uppercase font-medium">
-                    Total Latest
+                    {isKhmer ? "មុខម្ហូបថ្មីសរុប" : "Total Latest"}
                   </div>
                   <div className="text-base font-bold text-white">
-                    {LATEST_FOOD_ITEMS.length} Dishes
+                    {LATEST_FOOD_ITEMS.length} {isKhmer ? "មុខ" : "Dishes"}
                   </div>
                 </div>
                 <div className="h-7 w-px bg-white/20" />
                 <div className="text-left">
                   <div className="text-[10px] text-emerald-200 uppercase font-medium">
-                    Showing
+                    {isKhmer ? "កំពុងបង្ហាញ" : "Showing"}
                   </div>
                   <div className="text-base font-bold text-amber-300">
                     {filteredItems.length}
@@ -597,75 +645,115 @@ function LatestFoodCatalogContent() {
         </div>
 
         {/* Main Content Layout */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+          {/* Mobile / Tablet Sticky Category Bar: Pins on top bar when scrolling down */}
+          <div className="block md:hidden sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200/80 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 mb-6 shadow-xs">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-0.5">
+              {Object.entries(LATEST_CATEGORY_META).map(([key, meta]) => {
+                const IconComponent = meta.icon || UtensilsCrossed;
+                const isActive = selectedCategory === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setSelectedCategory(key)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                      isActive
+                        ? "bg-emerald-600 text-white shadow-xs"
+                        : "bg-gray-100/90 text-gray-700 hover:bg-gray-200 hover:text-emerald-700"
+                    }`}
+                  >
+                    <IconComponent
+                      size={14}
+                      className={isActive ? "text-white" : "text-emerald-600"}
+                    />
+                    <span>{isKhmer ? (LATEST_CATEGORY_META_KH[key]?.label || meta.label) : meta.label}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-white text-gray-500 border border-gray-200"
+                      }`}
+                    >
+                      {meta.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="flex flex-col md:flex-row items-start gap-8">
             
-            {/* Left Category Sidebar */}
-            <div className="w-full md:w-64 shrink-0 sticky top-20">
-              <div className="flex flex-col overflow-hidden rounded-3xl border border-gray-200/90 bg-white shadow-xs">
-                <div className="px-5 pt-5 pb-3 border-b border-gray-100">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                      <Sparkles size={16} />
-                    </span>
-                    <span className="text-base font-bold text-gray-900">
-                      Latest Categories
-                    </span>
+            {/* Desktop Left Category Sidebar (Sticky on top >= md) */}
+            <aside className="hidden md:block w-64 shrink-0 sticky top-20 z-20 self-start">
+              <div className="max-h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar">
+                <div className="flex flex-col overflow-hidden rounded-3xl border border-gray-200/90 bg-white shadow-xs">
+                  <div className="px-5 pt-5 pb-3 border-b border-gray-100">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <Sparkles size={16} />
+                      </span>
+                      <span className="text-base font-bold text-gray-900">
+                        {isKhmer ? "ប្រភេទមុខម្ហូបថ្មីៗ" : "Latest Categories"}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11.5px] text-gray-500">
+                      {isKhmer ? "ត្រងបញ្ជីមុខម្ហូបថ្មីៗតាមផ្នែក" : "Filter our newest menu additions by section"}
+                    </p>
                   </div>
-                  <p className="mt-1 text-[11.5px] text-gray-500">
-                    Filter our newest menu additions by section
-                  </p>
-                </div>
 
-                {/* Category navigation items */}
-                <nav className="p-2 space-y-1">
-                  {Object.entries(LATEST_CATEGORY_META).map(([key, meta]) => {
-                    const IconComponent = meta.icon || UtensilsCrossed;
-                    const isActive = selectedCategory === key;
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => setSelectedCategory(key)}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
-                          isActive
-                            ? "bg-emerald-600 text-white shadow-xs"
-                            : "text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <IconComponent
-                            size={15}
-                            className={isActive ? "text-white" : "text-emerald-600"}
-                          />
-                          <span>{meta.label}</span>
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  {/* Category navigation items */}
+                  <nav className="p-2 space-y-1">
+                    {Object.entries(LATEST_CATEGORY_META).map(([key, meta]) => {
+                      const IconComponent = meta.icon || UtensilsCrossed;
+                      const isActive = selectedCategory === key;
+                      return (
+                        <button
+                          key={key}
+                          onClick={() => setSelectedCategory(key)}
+                          className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
                             isActive
-                              ? "bg-white/20 text-white"
-                              : "bg-gray-100 text-gray-600"
+                              ? "bg-emerald-600 text-white shadow-xs"
+                              : "text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
                           }`}
                         >
-                          {meta.count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-
-              {/* Special Fast Delivery Banner */}
-              <div className="mt-6 p-4.5 rounded-3xl bg-gradient-to-br from-emerald-700 to-teal-800 text-white shadow-xs hidden md:block border border-emerald-600/30">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-200 uppercase mb-1">
-                  <Clock size={14} className="text-amber-300" />
-                  <span>⚡ Instant Ordering</span>
+                          <span className="flex items-center gap-2.5">
+                            <IconComponent
+                              size={15}
+                              className={isActive ? "text-white" : "text-emerald-600"}
+                            />
+                            <span>{isKhmer ? (LATEST_CATEGORY_META_KH[key]?.label || meta.label) : meta.label}</span>
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              isActive
+                                ? "bg-white/20 text-white"
+                                : "bg-gray-100 text-gray-600"
+                            }`}
+                          >
+                            {meta.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </nav>
                 </div>
-                <h4 className="text-sm font-bold">Free Delivery Over $35</h4>
-                <p className="text-[11.5px] text-emerald-100 mt-1 leading-relaxed">
-                  Click <b>Add</b> on any fresh dish to order directly with live bill updates and free delivery discounts!
-                </p>
+
+                {/* Special Fast Delivery Banner */}
+                <div className="mt-6 p-4.5 rounded-3xl bg-gradient-to-br from-emerald-700 to-teal-800 text-white shadow-xs border border-emerald-600/30">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-200 uppercase mb-1">
+                    <Zap size={14} className="text-amber-300 fill-amber-300" />
+                    <span>{isKhmer ? "កុម្ម៉ង់ភ្លាមៗ" : "Instant Ordering"}</span>
+                  </div>
+                  <h4 className="text-sm font-bold">{isKhmer ? "ដឹកជញ្ជូនឥតគិតថ្លៃលើសពី $35" : "Free Delivery Over $35"}</h4>
+                  <p className="text-[11.5px] text-emerald-100 mt-1 leading-relaxed">
+                    {isKhmer ? "ចុច បញ្ចូល លើមុខម្ហូបស្រស់ៗដើម្បីកុម្ម៉ង់ផ្ទាល់ជាមួយការបញ្ចុះតម្លៃ!" : "Click Add on any fresh dish to order directly with live bill updates and free delivery discounts!"}
+                  </p>
+                </div>
               </div>
-            </div>
+            </aside>
 
             {/* Food Picture Cards Grid Area */}
             <div className="flex-1 w-full min-w-0">
@@ -680,7 +768,7 @@ function LatestFoodCatalogContent() {
                   />
                   <input
                     type="text"
-                    placeholder="Search latest dishes, ingredients, tags..."
+                    placeholder={isKhmer ? "ស្វែងរកមុខម្ហូបថ្មីៗ គ្រឿងផ្សំ..." : "Search latest dishes, ingredients, tags..."}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all text-gray-800 placeholder-gray-400"
@@ -707,7 +795,8 @@ function LatestFoodCatalogContent() {
                         : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
                     }`}
                   >
-                    <span>🌱 Veg Only</span>
+                    <Leaf size={13} className={vegetarianOnly ? "text-white" : "text-emerald-600"} />
+                    <span>{isKhmer ? "បួសប៉ុណ្ណោះ" : "Veg Only"}</span>
                   </button>
 
                   {/* New Arrivals Filter Pill */}
@@ -720,7 +809,8 @@ function LatestFoodCatalogContent() {
                         : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
                     }`}
                   >
-                    <span>✨ New Only</span>
+                    <Sparkles size={13} className={newOnly ? "text-white" : "text-amber-500"} />
+                    <span>{isKhmer ? "ថ្មីៗប៉ុណ្ណោះ" : "New Only"}</span>
                   </button>
 
                   {/* Sort Dropdown */}
@@ -735,10 +825,10 @@ function LatestFoodCatalogContent() {
                       aria-label="Sort dishes"
                       className="pl-8 pr-7 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
                     >
-                      <option value="featured">Sort: Featured</option>
-                      <option value="rating">Highest Rated</option>
-                      <option value="price-asc">Price: Low to High</option>
-                      <option value="price-desc">Price: High to Low</option>
+                      <option value="featured">{isKhmer ? "តម្រៀប៖ ពិសេស" : "Sort: Featured"}</option>
+                      <option value="rating">{isKhmer ? "ការវាយតម្លៃខ្ពស់បំផុត" : "Highest Rated"}</option>
+                      <option value="price-asc">{isKhmer ? "តម្លៃ៖ ទាបទៅខ្ពស់" : "Price: Low to High"}</option>
+                      <option value="price-desc">{isKhmer ? "តម្លៃ៖ ខ្ពស់ទៅទាប" : "Price: High to Low"}</option>
                     </select>
                   </div>
                 </div>
@@ -750,7 +840,7 @@ function LatestFoodCatalogContent() {
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
                     <span>
-                      Added <strong>{lastAddedItem}</strong> to order!
+                      {isKhmer ? "បានបញ្ចូលមុខម្ហូបទៅក្នុងការកុម្ម៉ង់!" : <>Added <strong>{lastAddedItem}</strong> to order!</>}
                     </span>
                   </div>
                 </div>
@@ -775,10 +865,10 @@ function LatestFoodCatalogContent() {
                     <Search size={28} />
                   </div>
                   <h3 className="text-lg font-bold text-gray-900">
-                    No dishes found
+                    {isKhmer ? "រកមិនឃើញមុខម្ហូបទេ" : "No dishes found"}
                   </h3>
                   <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
-                    We couldn&apos;t find any latest dishes matching &quot;{searchQuery}&quot; in this category.
+                    {isKhmer ? "យើងរកមិនឃើញមុខម្ហូបថ្មីណាដែលត្រូវនឹងការស្វែងរករបស់អ្នកក្នុងប្រភេទនេះទេ។" : <>We couldn&apos;t find any latest dishes matching &quot;{searchQuery}&quot; in this category.</>}
                   </p>
                   <button
                     onClick={() => {
@@ -789,7 +879,7 @@ function LatestFoodCatalogContent() {
                     }}
                     className="mt-4 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition-colors"
                   >
-                    Reset all filters
+                    {isKhmer ? "កំណត់តម្រងឡើងវិញ" : "Reset all filters"}
                   </button>
                 </div>
               )}

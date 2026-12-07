@@ -1,8 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { CheckCircle2, Gift } from 'lucide-react';
-import LoginModal from '../components/LoginModal';
+import { useRouter } from 'next/navigation';
+import { CheckCircle2, Gift, Crown } from 'lucide-react';
+import VipUpgradeModal from '../components/VipUpgradeModal';
 
 export type UserCoupon = {
   id: string;
@@ -12,7 +13,9 @@ export type UserCoupon = {
   createdAt: string;
   expiresAt: string;
   isUsed: boolean;
+
   pointsCost?: number;
+  
 };
 
 export type PointHistoryItem = {
@@ -28,9 +31,15 @@ export type UserProfile = {
   name: string;
   email: string;
   phone?: string;
-  role?: string;
+  role?: 'Normal Member' | 'VIP Member' | 'admin' | string;
+  membershipTier?: 'normal' | 'vip';
+  vipExpiresAt?: string;
+  vipSubscribedAt?: string;
   avatar?: string;
   address?: string;
+  birthday?: string;
+  gender?: string;
+  nationality?: string;
   joinedDate?: string;
   rewardPoints?: number;
   pointHistory?: PointHistoryItem[];
@@ -98,11 +107,26 @@ export const REWARD_COUPON_TIERS: CouponTier[] = [
 interface AuthContextType {
   isLoggedIn: boolean;
   user: UserProfile | null;
+  isVip: boolean;
   isLoginModalOpen: boolean;
   loginPromptMessage: string;
   openLoginModal: (message?: string, onSuccessCallback?: () => void) => void;
   closeLoginModal: () => void;
-  login: (email?: string, name?: string, phone?: string, address?: string, isNewAccount?: boolean) => void;
+  isVipModalOpen: boolean;
+  openVipModal: () => void;
+  closeVipModal: () => void;
+  upgradeToVip: (
+    plan?: 'monthly' | 'yearly',
+    paymentMethod?: string
+  ) => { success: boolean; message: string };
+  login: (
+    email?: string,
+    name?: string,
+    phone?: string,
+    address?: string,
+    isNewAccount?: boolean,
+    customRole?: string
+  ) => void;
   logout: () => void;
   updateUserProfile: (updates: Partial<UserProfile>) => void;
   markCouponUsed: (code: string) => void;
@@ -126,6 +150,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const AUTH_STORAGE_KEY = 'tastybyte_auth_user_v1';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
@@ -136,6 +161,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     title: 'Signed in successfully!',
     subtitle: '',
   });
+
+  // VIP Membership Upgrade Modal state
+  const [isVipModalOpen, setIsVipModalOpen] = useState<boolean>(false);
+  const openVipModal = useCallback(() => setIsVipModalOpen(true), []);
+  const closeVipModal = useCallback(() => setIsVipModalOpen(false), []);
+
+  // Compute live VIP membership status (supports 'VIP Member' role, 'vip' tier, or 'admin')
+  const isVip = Boolean(
+    user?.membershipTier === 'vip' ||
+    user?.role === 'VIP Member' ||
+    user?.role === 'admin'
+  );
 
   // Initialize auth state from localStorage
   useEffect(() => {
@@ -148,24 +185,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (parsed.rewardPoints === undefined || parsed.rewardPoints === 250 || parsed.rewardPoints === 15) {
             parsed.rewardPoints = 0;
           }
-          if (!parsed.pointHistory || parsed.pointHistory.length === 0 || parsed.pointHistory[0]?.points === 100) {
-            parsed.pointHistory = [
-              {
-                id: 'ph-welcome',
-                title: 'New Member Welcome Bonus',
-                points: 5,
-                type: 'bonus',
-                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-              },
-              {
-                id: 'ph-init-1',
-                title: 'Earned from Order #TB-92841 ($43.25 spend)',
-                points: 8,
-                type: 'earned',
-                date: new Date(Date.now() - 1000 * 60 * 60 * 24).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                orderNumber: 'TB-92841',
-              },
-            ];
+          if (!parsed.pointHistory) {
+            parsed.pointHistory = [];
+          }
+
+          // Normalize member role strictly to 'Normal Member' or 'VIP Member' (or 'admin')
+          if (parsed.role === 'admin') {
+            parsed.membershipTier = 'vip';
+          } else if (parsed.membershipTier === 'vip' || parsed.role === 'VIP Member') {
+            parsed.role = 'VIP Member';
+            parsed.membershipTier = 'vip';
+          } else {
+            parsed.role = 'Normal Member';
+            parsed.membershipTier = 'normal';
+          }
+
+          // If avatar was set to the example mock avatar, clear it so account initial letter is used
+          if (parsed.avatar === '/image/emily-avatar.jpg' || parsed.avatar?.includes('1535713875002-d1d0cf377fde')) {
+            delete parsed.avatar;
+            try {
+              localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(parsed));
+            } catch {}
           }
 
           // Check if coupon exists, if not generate default 3-day welcome coupon
@@ -200,7 +240,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       customName?: string,
       customPhone?: string,
       customAddress?: string,
-      isNewAccount: boolean = false
+      isNewAccount: boolean = false,
+      customRole?: string
     ) => {
       const now = new Date();
       // 3 days expiry from creation:
@@ -218,15 +259,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const isNew = Boolean(isNewAccount);
       const isDemo = !isNew && customEmail === 'alex.vance@example.com' && !customName;
+      const isAdminEmail = customEmail?.toLowerCase().includes('admin');
+      const isAdminRole =
+        customRole &&
+        [
+          'Owner / Super Admin',
+          'Super Admin / Owner',
+          'Operations & Menu Manager',
+          'Store / Branch Manager',
+          'Kitchen Staff / Chef',
+          'Delivery Dispatcher & Rider',
+          'Inventory & Warehouse Controller',
+          'Inventory & Procurement Controller',
+          'Super Admin',
+          'Restaurant Manager',
+          'Store Manager',
+          'Kitchen Dispatcher',
+          'Kitchen / Chef Staff',
+          'Dispatch & Riders',
+          'Inventory Controller',
+          'Admin',
+        ].includes(customRole);
+
+      const userRole = customRole || (isAdminEmail ? 'Owner / Super Admin' : (isNew ? 'Customer / Storefront Client' : (isDemo ? 'Customer / Storefront Client' : 'Member')));
+      const isPrivilegedAdmin = [
+        'Owner / Super Admin',
+        'Super Admin / Owner',
+        'Operations & Menu Manager',
+        'Store / Branch Manager',
+        'Kitchen Staff / Chef',
+        'Delivery Dispatcher & Rider',
+        'Inventory & Warehouse Controller',
+        'Inventory & Procurement Controller',
+        'Super Admin',
+        'Restaurant Manager',
+        'Store Manager',
+        'Kitchen Dispatcher',
+        'Kitchen / Chef Staff',
+        'Dispatch & Riders',
+        'Inventory Controller',
+        'Admin',
+      ].includes(userRole);
+
+      // Every registered or logged in user defaults to 'Normal Member'
+      const normalizedRole = isPrivilegedAdmin
+        ? userRole
+        : customRole === 'VIP Member'
+          ? 'VIP Member'
+          : 'Normal Member';
+      const membershipTier: 'normal' | 'vip' =
+        isPrivilegedAdmin || normalizedRole === 'VIP Member' ? 'vip' : 'normal';
 
       const authUser: UserProfile = {
         name: customName || (customEmail ? customEmail.split('@')[0] : 'Alex Vance'),
         email: customEmail || 'alex.vance@example.com',
         phone: customPhone || '+855 12 345 678',
-        role: isNew ? 'Member' : (isDemo ? 'Gold Member' : 'Member'),
+        role: normalizedRole,
+        membershipTier,
         address: customAddress || 'Phnom Penh, Cambodia',
         joinedDate: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-        rewardPoints: isNew ? 0 : 0, // Fresh/first user starts with 0 pts
+        rewardPoints: 0, // Fresh/first user starts with 0 pts
         pointHistory: [],
         coupons: [welcomeCoupon],
       };
@@ -239,7 +331,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error('Error saving auth to localStorage', e);
       }
 
-      if (isNewAccount) {
+      if (isPrivilegedAdmin) {
+        setToastMessage({
+          title: `🛡️ Admin Access Granted (${userRole})`,
+          subtitle: `Welcome back, ${authUser.name} · Full POS & Kitchen panel unlocked`,
+        });
+      } else if (isNewAccount) {
         setToastMessage({
           title: 'Account created! 🎁 10% OFF Coupon added',
           subtitle: 'Code: WELCOME10 (Expires in 3 days) • 0 Points to start',
@@ -247,7 +344,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setToastMessage({
           title: 'Signed in successfully!',
-          subtitle: `Welcome back, ${authUser.name}`,
+          subtitle: `Welcome back, ${authUser.name} (${userRole})`,
         });
       }
 
@@ -322,6 +419,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, message: 'Please sign in to redeem coupons.' };
     }
 
+    // Check VIP Only tier requirement
+    if (tier.badge === 'VIP Only' && !isVip) {
+      setIsVipModalOpen(true);
+      return {
+        success: false,
+        message: 'This 50% reward is exclusive to VIP Members! Please upgrade to VIP membership to unlock it.',
+      };
+    }
+
     const currentPoints = user.rewardPoints || 0;
     if (currentPoints < tier.pointsCost) {
       return {
@@ -381,7 +487,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       message: `Successfully exchanged ${tier.pointsCost} points for ${tier.title}!`,
       coupon: newCoupon,
     };
-  }, [user]);
+  }, [user, isVip]);
+
+  const upgradeToVip = useCallback(
+    (plan: 'monthly' | 'yearly' = 'monthly', paymentMethod: string = 'ABA PAY (KHQR)') => {
+      if (!user) {
+        return { success: false, message: 'Please sign in first to upgrade to VIP membership.' };
+      }
+
+      const now = new Date();
+      const expiry = new Date(now.getTime() + (plan === 'yearly' ? 365 : 30) * 24 * 60 * 60 * 1000);
+      const bonusPoints = plan === 'yearly' ? 300 : 100;
+      const feeAmount = plan === 'yearly' ? 89.99 : 9.99;
+
+      const vipCoupon: UserCoupon = {
+        id: `coupon-vip-50-${Date.now()}`,
+        code: 'VIP50SPECIAL',
+        title: 'VIP 50% OFF Welcome Feast',
+        discountPercent: 50,
+        createdAt: now.toISOString(),
+        expiresAt: expiry.toISOString(),
+        isUsed: false,
+      };
+
+      const newHistoryItem: PointHistoryItem = {
+        id: `ph-vip-${Date.now()}`,
+        title: `👑 VIP Membership Welcome Bonus (${plan === 'yearly' ? 'Annual' : 'Monthly'})`,
+        points: bonusPoints,
+        type: 'bonus',
+        date: now.toISOString().split('T')[0],
+      };
+
+      const updatedUser: UserProfile = {
+        ...user,
+        role: 'VIP Member',
+        membershipTier: 'vip',
+        vipSubscribedAt: now.toISOString(),
+        vipExpiresAt: expiry.toISOString(),
+        rewardPoints: (user.rewardPoints || 0) + bonusPoints,
+        pointHistory: [newHistoryItem, ...(user.pointHistory || [])],
+        coupons: [vipCoupon, ...(user.coupons || [])],
+      };
+
+      setUser(updatedUser);
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(updatedUser));
+      } catch (e) {
+        console.error('Failed to save VIP upgrade', e);
+      }
+
+      setToastMessage({
+        title: '👑 Welcome to VIP Membership!',
+        subtitle: `Paid $${feeAmount.toFixed(2)} via ${paymentMethod} • +${bonusPoints} PTS & 50% OFF Voucher Unlocked!`,
+      });
+      setShowSuccessToast(true);
+      setTimeout(() => setShowSuccessToast(false), 4500);
+
+      return {
+        success: true,
+        message: `Congratulations! You are now a VIP Member with free delivery, 2x points, and +${bonusPoints} bonus points!`,
+      };
+    },
+    [user]
+  );
 
   const resetPoints = useCallback(() => {
     setUser((prev) => {
@@ -479,14 +647,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const logout = useCallback(() => {
+    const wasAdmin =
+      user?.role &&
+      [
+        'Owner / Super Admin',
+        'Super Admin / Owner',
+        'Operations & Menu Manager',
+        'Store / Branch Manager',
+        'Kitchen Staff / Chef',
+        'Delivery Dispatcher & Rider',
+        'Inventory & Warehouse Controller',
+        'Inventory & Procurement Controller',
+        'Super Admin',
+        'Restaurant Manager',
+        'Store Manager',
+        'Kitchen Dispatcher',
+        'Kitchen / Chef Staff',
+        'Dispatch & Riders',
+        'Inventory Controller',
+        'Admin',
+      ].includes(user.role);
+    const userName = user?.name || 'User';
+
     setUser(null);
     setIsLoggedIn(false);
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
+      // Step 5: Call secure server logout to destroy session & invalidate HttpOnly cookies
+      fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     } catch (e) {
       console.error('Error removing auth from localStorage', e);
     }
-  }, []);
+
+    setToastMessage({
+      title: wasAdmin ? '🛡️ Admin Logged Out' : '👋 Signed Out Successfully',
+      subtitle: wasAdmin
+        ? `${userName} signed out · Returned to public storefront`
+        : `Goodbye, ${userName}! Have a wonderful day.`,
+    });
+    setShowSuccessToast(true);
+    setTimeout(() => setShowSuccessToast(false), 3500);
+  }, [user]);
 
   const openLoginModal = useCallback((message?: string, onSuccessCallback?: () => void) => {
     setLoginPromptMessage(message || 'Please log in to your account.');
@@ -495,8 +696,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       setPendingCallback(null);
     }
-    setIsLoginModalOpen(true);
-  }, []);
+    // Navigate directly to the login page instead of opening a modal
+    if (typeof window !== 'undefined') {
+      const currentPath = window.location.pathname + window.location.search;
+      const targetUrl =
+        currentPath && currentPath !== '/login' && currentPath !== '/signin'
+          ? `/login?redirect=${encodeURIComponent(currentPath)}`
+          : '/login';
+      router.push(targetUrl);
+    }
+  }, [router]);
 
   const closeLoginModal = useCallback(() => {
     setIsLoginModalOpen(false);
@@ -509,14 +718,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         action();
         return true;
       } else {
-        openLoginModal(
-          message || 'Please log in first to order menu items and proceed to checkout.',
-          action
-        );
+        if (action) {
+          setPendingCallback(() => action);
+        }
+        if (typeof window !== 'undefined') {
+          const currentPath = window.location.pathname + window.location.search;
+          const targetUrl =
+            currentPath && currentPath !== '/login' && currentPath !== '/signin'
+              ? `/login?redirect=${encodeURIComponent(currentPath)}`
+              : '/login';
+          router.push(targetUrl);
+        }
         return false;
       }
     },
-    [isLoggedIn, openLoginModal]
+    [isLoggedIn, router]
   );
 
   return (
@@ -524,10 +740,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         isLoggedIn,
         user,
+        isVip,
         isLoginModalOpen,
         loginPromptMessage,
         openLoginModal,
         closeLoginModal,
+        isVipModalOpen,
+        openVipModal,
+        closeVipModal,
+        upgradeToVip,
         login,
         logout,
         updateUserProfile,
@@ -540,6 +761,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+
+      {/* Global VIP Membership Upgrade Modal */}
+      <VipUpgradeModal isOpen={isVipModalOpen} onClose={closeVipModal} />
 
       {/* Global Success Notification Toast */}
       {showSuccessToast && (
@@ -554,12 +778,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* High-End Login & Registration Modal */}
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={closeLoginModal}
-        promptMessage={loginPromptMessage}
-      />
+      {/* Dedicated Google-style login page is used via /login navigation */}
     </AuthContext.Provider>
   );
 }

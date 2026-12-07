@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Star, ShoppingBag, Heart, Plus, Check, Eye } from "lucide-react";
+import { Star, ShoppingBag, Heart, Plus, Minus, Check, Eye, Clock, Flame, Leaf } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useOrders, calculateItemRewardPoints, isDoublePointItem } from "../context/OrderContext";
+import { useLanguage } from "../context/LanguageContext";
 import FoodDetailModal from "./FoodDetailModal";
 import Link from "next/link";
-import router from "next/router";
+import { useRouter } from "next/navigation";
 
 export type FoodMenuItem = {
   id: string;
@@ -40,6 +41,13 @@ export default function PictureCard({
   onViewDetailsAction,
   index = 0,
 }: PictureCardProps) {
+  const router = useRouter();
+  const { t, getFoodTranslation, isKhmer } = useLanguage();
+  const translated = getFoodTranslation(item.name, item.description, item.category, item.tag);
+  const displayName = translated.name;
+  const displayDesc = translated.description;
+  const displayCategory = translated.category;
+  const displayTag = translated.tag;
   const { requireAuth } = useAuth();
   const { addToCart } = useOrders();
   const [isLiked, setIsLiked] = useState(false);
@@ -58,8 +66,7 @@ export default function PictureCard({
   // const relatedFoods = FOOD_ITEMS.filter((foodMenuItem) => foodMenuItem.categoryId === item.categoryId && foodMenuItem.id !== item.id);
 
   const handleAdd = () => {
-    setIsAdded(true);
-    addToCart({
+    const success = addToCart({
       id: item.id,
       name: item.name,
       category: item.category,
@@ -69,8 +76,11 @@ export default function PictureCard({
       quantity: 1,
       rewardPoints: pointsEarned,
     });
-    onAddToCartAction?.(item);
-    setTimeout(() => setIsAdded(false), 1500);
+    if (success !== false) {
+      setIsAdded(true);
+      onAddToCartAction?.(item);
+      setTimeout(() => setIsAdded(false), 1200);
+    }
   };
 
   return (
@@ -86,7 +96,7 @@ export default function PictureCard({
         <div className="relative h-52 w-full overflow-hidden bg-gray-200">
           <img
             src={imgSrc || item.imageUrl}
-            alt={item.name}
+            alt={displayName}
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => {
@@ -104,64 +114,66 @@ export default function PictureCard({
           <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 text-gray-900 text-xs font-extrabold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-200 border border-gray-100">
               <Eye size={13} className="text-emerald-600 stroke-[2.5]" />
-              <span>View Dish</span>
+              <span>{t('foodDetail.quickOrder', 'View Dish')}</span>
             </span>
           </div>
 
           {/* Top Badges: Tag & Category */}
-          <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+          <div className="absolute top-3 left-3 right-12 flex items-center justify-between pointer-events-none">
             <div className="flex items-center gap-1.5 flex-wrap">
               {pointsEarned >= 4 && (
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 backdrop-blur-md px-2 py-0.5 text-[10px] font-black text-white uppercase tracking-wider shadow-sm border border-amber-200/40">
-                  ★ +{pointsEarned} pts
+                  ★ +{pointsEarned} {isKhmer ? 'ពិន្ទុ' : pointsEarned === 1 ? 'pt' : 'pts'}
                 </span>
               )}
               {item.isNew && (
                 <span className="inline-flex items-center rounded-full bg-amber-500/90 backdrop-blur-md px-2 py-0.5 text-[10px] font-extrabold text-white uppercase tracking-wider shadow-xs border border-amber-300/30">
-                  NEW
+                  {isKhmer ? 'ថ្មី' : 'NEW'}
                 </span>
               )}
               {item.tag && (
                 <span className="inline-flex items-center rounded-full bg-emerald-600/90 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
-                  {item.tag}
+                  {displayTag}
                 </span>
               )}
               <span className="inline-flex items-center rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-gray-100 border border-white/10">
-                {item.category}
+                {displayCategory}
               </span>
             </div>
-
-            {/* Favorite button */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsLiked(!isLiked);
-              }}
-              className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-90 ${
-                isLiked
-                  ? "bg-rose-50 text-rose-500 shadow-sm"
-                  : "bg-white/80 text-gray-700 hover:bg-white hover:text-rose-500"
-              }`}
-              aria-label="Save to favorites"
-            >
-              <Heart
-                size={15}
-                className={isLiked ? "fill-rose-500 text-rose-500" : ""}
-              />
-            </button>
           </div>
+
+          {/* Favorite button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsLiked(!isLiked);
+            }}
+            className={`pointer-events-auto absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-90 ${
+              isLiked
+                ? "bg-rose-50 text-rose-500 shadow-sm"
+                : "bg-white/80 text-gray-700 hover:bg-white hover:text-rose-500"
+            }`}
+            aria-label="Save to favorites"
+          >
+            <Heart
+              size={15}
+              className={isLiked ? "fill-rose-500 text-rose-500" : ""}
+            />
+          </button>
 
           {/* Bottom Picture Info: Prep time & Calories */}
           <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] text-white/90 font-medium pointer-events-none">
             {item.prepTime && (
-              <span className="backdrop-blur-sm bg-black/40 px-2 py-0.5 rounded-md">
-                ⏱ {item.prepTime}
+              <span className="backdrop-blur-sm bg-black/40 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                <Clock size={11} className="text-white/80" />
+                <span>{item.prepTime}</span>
               </span>
             )}
             {item.calories && (
-              <span className="backdrop-blur-sm bg-black/40 px-2 py-0.5 rounded-md">
-                🔥 {item.calories} kcal
+              <span className="backdrop-blur-sm bg-black/40 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                <Flame size={11} className="text-amber-400" />
+                <span>{item.calories} kcal</span>
               </span>
             )}
           </div>
@@ -174,24 +186,25 @@ export default function PictureCard({
             <div className="flex items-center gap-1 text-xs">
               <Star size={13} className="fill-amber-400 text-amber-400" />
               <span className="font-bold text-gray-900">{item.rating.toFixed(1)}</span>
-              <span className="text-gray-400 font-normal">({item.reviews})</span>
+              <span className="text-gray-400 font-normal">({item.reviews} {t('common.reviews', 'reviews')})</span>
             </div>
 
             {item.isVegetarian && (
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                🌱 Vegetarian
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-flex items-center gap-1">
+                <Leaf size={10} className="text-emerald-600" />
+                <span>{isKhmer ? 'ម្ហូបបួស' : 'Vegetarian'}</span>
               </span>
             )}
           </div>
 
           {/* Title */}
           <h3 className="font-bold text-gray-900 text-base leading-snug group-hover:text-emerald-700 transition-colors line-clamp-1">
-            {item.name}
+            {displayName}
           </h3>
 
           {/* Description */}
           <p className="mt-1.5 text-xs text-gray-600 line-clamp-2 leading-relaxed flex-1">
-            {item.description}
+            {displayDesc}
           </p>
 
           {/* Footer: Price, Points and Add button */}
@@ -204,12 +217,12 @@ export default function PictureCard({
                     className="text-[10px] font-bold px-1.5 py-0.2 rounded-md border inline-flex items-center gap-0.5 text-emerald-800 bg-emerald-50 border-emerald-200 font-mono"
                     title={`Earns ${pointsEarned} ${pointsEarned === 1 ? "pt" : "pts"} ($10 = 2 pts)`}
                   >
-                    +{pointsEarned} {pointsEarned === 1 ? "pt" : "pts"}
+                    +{pointsEarned} {isKhmer ? 'ពិន្ទុ' : pointsEarned === 1 ? 'pt' : 'pts'}
                   </span>
                 )}
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-lg font-extrabold text-emerald-700 font-mono">
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="text-base sm:text-lg font-extrabold text-emerald-700 font-mono">
                   ${item.price.toFixed(2)}
                 </span>
                 {item.originalPrice && (
@@ -231,17 +244,17 @@ export default function PictureCard({
                   ? "bg-emerald-600 text-white"
                   : "bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"
               }`}
-              title="Quick Add 1 to Cart"
+              title="Add to order"
             >
               {isAdded ? (
                 <>
                   <Check size={14} className="stroke-[3]" />
-                  <span>Added</span>
+                  <span>{t('cart.addedToCart', 'Added')}</span>
                 </>
               ) : (
                 <>
                   <Plus size={14} className="stroke-[2.5]" />
-                  <span>Add</span>
+                  <span>{t('cart.addToCart', 'Add')}</span>
                 </>
               )}
             </button>
