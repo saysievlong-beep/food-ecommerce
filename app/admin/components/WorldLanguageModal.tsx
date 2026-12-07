@@ -60,14 +60,10 @@ export default function WorldLanguageModal({
     "Oceania",
   ];
 
-  // Filter countries by search query and region (excluding Khmer)
+  // Filter countries by search query and region (including Khmer & English)
   const filteredCountries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const nonKhmerCountries = allCountries.filter(
-      (c: CountryLanguage) =>
-        !c.code.toLowerCase().startsWith("km") && c.language.toLowerCase() !== "khmer"
-    );
-    return nonKhmerCountries.filter((c: CountryLanguage) => {
+    return allCountries.filter((c: CountryLanguage) => {
       const matchesRegion =
         selectedRegion === "All" || c.region === selectedRegion;
       if (!matchesRegion) return false;

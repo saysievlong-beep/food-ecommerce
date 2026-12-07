@@ -20,6 +20,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import PhoneInputField from '../account/PhoneInputField';
 
 // Google Official 4-color SVG Icon
 function GoogleIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -48,10 +50,17 @@ function GoogleIcon({ className = 'w-5 h-5' }: { className?: string }) {
 // Google Account selector mock data
 const DEMO_GOOGLE_ACCOUNTS = [
   {
+    name: 'saysievlong',
+    email: 'saysievlong@gmail.com',
+    avatar: 'S',
+    bgColor: 'bg-emerald-600',
+    phone: '+855 12 345 678',
+  },
+  {
     name: 'Alex Vance',
     email: 'alex.vance@gmail.com',
     avatar: 'A',
-    bgColor: 'bg-emerald-600',
+    bgColor: 'bg-teal-600',
     phone: '+855 12 345 678',
   },
   {
@@ -71,6 +80,7 @@ function LoginFormContent() {
   const redirectUrl = searchParams.get('redirect') || '/';
 
   const { isLoggedIn, login } = useAuth();
+  const { language, setLanguage, isKhmer } = useLanguage();
 
   const [mode, setMode] = useState<AuthViewMode>('login');
   const [email, setEmail] = useState('');
@@ -82,7 +92,6 @@ function LoginFormContent() {
   const [errorMessage, setErrorMessage] = useState('');
   const [successNotice, setSuccessNotice] = useState('');
   const [showGoogleModal, setShowGoogleModal] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState<'en' | 'kh'>('en');
 
   // If already logged in, redirect away
   useEffect(() => {
@@ -100,7 +109,7 @@ function LoginFormContent() {
     if (mode === 'forgot') {
       if (!email || !email.includes('@')) {
         setErrorMessage(
-          selectedLanguage === 'kh'
+          isKhmer
             ? 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលត្រឹមត្រូវ'
             : 'Please enter a valid email address.'
         );
@@ -110,7 +119,7 @@ function LoginFormContent() {
       setTimeout(() => {
         setIsLoading(false);
         setSuccessNotice(
-          selectedLanguage === 'kh'
+          isKhmer
             ? `តំណភ្ជាប់កំណត់ពាក្យសម្ងាត់ត្រូវបានផ្ញើទៅ ${email}`
             : `Password reset link sent to ${email}`
         );
@@ -120,7 +129,7 @@ function LoginFormContent() {
 
     if (!email || !email.includes('@')) {
       setErrorMessage(
-        selectedLanguage === 'kh'
+        isKhmer
           ? 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលត្រឹមត្រូវ'
           : 'Please enter a valid email address.'
       );
@@ -129,7 +138,7 @@ function LoginFormContent() {
 
     if (!password || password.length < 4) {
       setErrorMessage(
-        selectedLanguage === 'kh'
+        isKhmer
           ? 'ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៤ តួអក្សរ'
           : 'Password must be at least 4 characters long.'
       );
@@ -138,7 +147,7 @@ function LoginFormContent() {
 
     if (mode === 'signup' && !name.trim()) {
       setErrorMessage(
-        selectedLanguage === 'kh' ? 'សូមបញ្ចូលឈ្មោះពេញរបស់អ្នក' : 'Please enter your full name.'
+        isKhmer ? 'សូមបញ្ចូលឈ្មោះពេញរបស់អ្នក' : 'Please enter your full name.'
       );
       return;
     }
@@ -149,7 +158,7 @@ function LoginFormContent() {
       setIsLoading(false);
       const isNew = mode === 'signup';
       const displayName = isNew && name.trim() ? name.trim() : email.split('@')[0];
-      const userPhone = phone.trim() || '+855 12 345 678';
+      const userPhone = phone.trim();
 
       login(email, displayName, userPhone, undefined, isNew);
       router.push(redirectUrl);
@@ -180,7 +189,7 @@ function LoginFormContent() {
           className="flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors group"
         >
           <ArrowLeft size={16} className="group-hover:-translate-x-0.5 transition-transform" />
-          <span>{selectedLanguage === 'kh' ? 'ត្រឡប់ទៅកាន់ទំព័រដើម' : 'Back to TastyByte'}</span>
+          <span>{isKhmer ? 'ត្រឡប់ទៅកាន់ទំព័រដើម' : 'Back to TastyByte'}</span>
         </Link>
 
         {/* Quick Demo Fill Pill */}
@@ -195,7 +204,7 @@ function LoginFormContent() {
             }}
             className="text-xs bg-white/80 hover:bg-white text-gray-700 border border-gray-300/80 px-3 py-1.5 rounded-full font-medium shadow-2xs transition-all cursor-pointer"
           >
-            ⚡ Auto-fill Demo
+            {isKhmer ? '⚡ បំពេញស្វ័យប្រវត្តិ Demo' : '⚡ Auto-fill Demo'}
           </button>
         </div>
       </header>
@@ -204,42 +213,40 @@ function LoginFormContent() {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
         <div className="w-full max-w-[940px] bg-white rounded-[28px] border border-gray-200/90 shadow-sm p-6 sm:p-10 lg:p-12 transition-all">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
-            
+
             {/* Left Side: Brand & Identity */}
             <div className="flex flex-col justify-between h-full">
               <div>
                 {/* Brand Logo & Name */}
-                <div className="flex items-center gap-2.5 mb-6">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-                    T
-                  </div>
-                  <div>
-                    <span className="text-xl font-bold tracking-tight text-gray-900">TastyByte</span>
-                    <span className="text-[10px] block font-semibold text-emerald-600 uppercase tracking-wider">
-                      Food &amp; Dining
-                    </span>
-                  </div>
+                <div className="mb-6">
+                  <Link href="/" className="inline-block group" title="Return to Home">
+                    <img
+                      src="/image/logo.png"
+                      alt="TastyByte"
+                      className="h-12 w-auto object-contain group-hover:scale-105 transition-transform"
+                    />
+                  </Link>
                 </div>
 
                 {/* Dynamic Title */}
                 <h1 className="text-2xl sm:text-3xl font-normal text-gray-900 tracking-tight mb-2">
-                  {mode === 'login' && (selectedLanguage === 'kh' ? 'ចូលគណនី' : 'Sign in')}
-                  {mode === 'signup' && (selectedLanguage === 'kh' ? 'បង្កើតគណនី TastyByte' : 'Create account')}
-                  {mode === 'forgot' && (selectedLanguage === 'kh' ? 'ស្វែងរកគណនី' : 'Account recovery')}
+                  {mode === 'login' && (isKhmer ? 'ចូលគណនី' : 'Sign in')}
+                  {mode === 'signup' && (isKhmer ? 'បង្កើតគណនី TastyByte' : 'Create account')}
+                  {mode === 'forgot' && (isKhmer ? 'ស្វែងរកគណនី' : 'Account recovery')}
                 </h1>
 
                 {/* Subtitle / Context */}
                 <p className="text-sm text-gray-600 leading-relaxed mb-6">
                   {mode === 'login' &&
-                    (selectedLanguage === 'kh'
+                    (isKhmer
                       ? 'បន្តទៅកាន់ TastyByte ដើម្បីបញ្ជាទិញម្ហូប'
                       : 'to continue to TastyByte Food Ordering')}
                   {mode === 'signup' &&
-                    (selectedLanguage === 'kh'
+                    (isKhmer
                       ? 'ទទួលបានគូប៉ុង ១០% និងពិន្ទុរង្វាន់'
                       : 'Get 10% OFF welcome coupon & unlock reward points')}
                   {mode === 'forgot' &&
-                    (selectedLanguage === 'kh'
+                    (isKhmer
                       ? 'បញ្ចូលអ៊ីមែលរបស់អ្នកដើម្បីទទួលបានតំណកំណត់ពាក្យសម្ងាត់'
                       : 'Enter your email to receive a password recovery link')}
                 </p>
@@ -248,7 +255,7 @@ function LoginFormContent() {
                 <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-100/90 rounded-2xl px-3.5 py-2 text-xs text-emerald-800">
                   <Sparkles size={15} className="text-emerald-600 shrink-0" />
                   <span>
-                    {selectedLanguage === 'kh'
+                    {isKhmer
                       ? 'សមាជិកថ្មីទទួលបានគូប៉ុង ១០% OFF ដោយឥតគិតថ្លៃ'
                       : 'New members get instant 10% OFF coupon'}
                   </span>
@@ -259,7 +266,7 @@ function LoginFormContent() {
               <div className="hidden md:block pt-8 mt-auto">
                 {mode === 'login' ? (
                   <p className="text-xs text-gray-500">
-                    {selectedLanguage === 'kh' ? 'មិនទាន់មានគណនីមែនទេ?' : "Don't have an account?"}{' '}
+                    {isKhmer ? 'មិនទាន់មានគណនីមែនទេ?' : "Don't have an account?"}{' '}
                     <button
                       type="button"
                       onClick={() => {
@@ -269,12 +276,12 @@ function LoginFormContent() {
                       }}
                       className="text-emerald-700 hover:text-emerald-800 font-semibold hover:underline cursor-pointer"
                     >
-                      {selectedLanguage === 'kh' ? 'បង្កើតគណនី' : 'Create an account'}
+                      {isKhmer ? 'បង្កើតគណនី' : 'Create an account'}
                     </button>
                   </p>
                 ) : (
                   <p className="text-xs text-gray-500">
-                    {selectedLanguage === 'kh' ? 'មានគណនីរួចហើយ?' : 'Already have an account?'}{' '}
+                    {isKhmer ? 'មានគណនីរួចហើយ?' : 'Already have an account?'}{' '}
                     <button
                       type="button"
                       onClick={() => {
@@ -284,7 +291,7 @@ function LoginFormContent() {
                       }}
                       className="text-emerald-700 hover:text-emerald-800 font-semibold hover:underline cursor-pointer"
                     >
-                      {selectedLanguage === 'kh' ? 'ចូលគណនីវិញ' : 'Sign in instead'}
+                      {isKhmer ? 'ចូលគណនីវិញ' : 'Sign in instead'}
                     </button>
                   </p>
                 )}
@@ -293,7 +300,7 @@ function LoginFormContent() {
 
             {/* Right Side: Simple Google + Form Controls */}
             <div className="flex flex-col">
-              
+
               {/* 1. SIGN IN WITH GOOGLE BUTTON (Google style) */}
               <div className="mb-5">
                 <button
@@ -305,7 +312,7 @@ function LoginFormContent() {
                 >
                   <GoogleIcon className="w-5 h-5 shrink-0" />
                   <span className="font-semibold text-gray-800">
-                    {selectedLanguage === 'kh'
+                    {isKhmer
                       ? 'បន្តជាមួយ Google (Sign in with Google)'
                       : 'Sign in with Google'}
                   </span>
@@ -316,7 +323,7 @@ function LoginFormContent() {
               <div className="flex items-center gap-3 my-2">
                 <div className="flex-1 border-t border-gray-200" />
                 <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">
-                  {selectedLanguage === 'kh' ? 'ឬប្រើអ៊ីមែល' : 'or with email'}
+                  {isKhmer ? 'ឬប្រើអ៊ីមែល' : 'or with email'}
                 </span>
                 <div className="flex-1 border-t border-gray-200" />
               </div>
@@ -338,7 +345,7 @@ function LoginFormContent() {
 
               {/* Simple Form */}
               <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-                
+
                 {/* Full Name for Signup */}
                 {mode === 'signup' && (
                   <div>
@@ -346,7 +353,7 @@ function LoginFormContent() {
                       htmlFor="user-fullname"
                       className="block text-xs font-semibold text-gray-700 mb-1"
                     >
-                      {selectedLanguage === 'kh' ? 'ឈ្មោះពេញ' : 'Full Name'}
+                      {isKhmer ? 'ឈ្មោះពេញ' : 'Full Name'}
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -371,7 +378,7 @@ function LoginFormContent() {
                     htmlFor="user-email"
                     className="block text-xs font-semibold text-gray-700 mb-1"
                   >
-                    {selectedLanguage === 'kh' ? 'អ៊ីមែល' : 'Email address'}
+                    {isKhmer ? 'អ៊ីមែល' : 'Email address'}
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -389,28 +396,22 @@ function LoginFormContent() {
                   </div>
                 </div>
 
-                {/* Phone Number (Optional for signup) */}
+                {/* Phone Number (for delivery) */}
                 {mode === 'signup' && (
                   <div>
                     <label
                       htmlFor="user-phone"
                       className="block text-xs font-semibold text-gray-700 mb-1"
                     >
-                      {selectedLanguage === 'kh' ? 'លេខទូរស័ព្ទ (សម្រាប់ដឹកជញ្ជូន)' : 'Phone number (for delivery)'}
+                      {isKhmer ? 'លេខទូរស័ព្ទ (សម្រាប់ដឹកជញ្ជូន)' : 'Phone number (for delivery)'}
                     </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                        <Phone size={16} />
-                      </div>
-                      <input
-                        id="user-phone"
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+855 12 345 678"
-                        className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 text-gray-900 transition-all placeholder:text-gray-400"
-                      />
-                    </div>
+                    <PhoneInputField
+                      id="user-phone"
+                      value={phone}
+                      onChange={(val) => setPhone(val)}
+                      sizeVariant="md"
+                      theme="emerald"
+                    />
                   </div>
                 )}
 
@@ -422,7 +423,7 @@ function LoginFormContent() {
                         htmlFor="user-password"
                         className="block text-xs font-semibold text-gray-700"
                       >
-                        {selectedLanguage === 'kh' ? 'ពាក្យសម្ងាត់' : 'Password'}
+                        {isKhmer ? 'ពាក្យសម្ងាត់' : 'Password'}
                       </label>
                       {mode === 'login' && (
                         <button
@@ -434,7 +435,7 @@ function LoginFormContent() {
                           }}
                           className="text-xs text-emerald-700 hover:text-emerald-800 font-medium hover:underline cursor-pointer"
                         >
-                          {selectedLanguage === 'kh' ? 'ភ្លេចពាក្យសម្ងាត់?' : 'Forgot password?'}
+                          {isKhmer ? 'ភ្លេចពាក្យសម្ងាត់?' : 'Forgot password?'}
                         </button>
                       )}
                     </div>
@@ -466,7 +467,7 @@ function LoginFormContent() {
 
                 {/* Google-like Privacy Notice */}
                 <p className="text-[11px] text-gray-500 leading-normal pt-1">
-                  {selectedLanguage === 'kh'
+                  {isKhmer
                     ? 'ដោយការបន្ត អ្នកយល់ព្រមនឹងលក្ខខណ្ឌប្រើប្រាស់ និងគោលការណ៍ភាពឯកជនរបស់ TastyByte។'
                     : 'By signing in, you agree to TastyByte Terms of Service and Privacy Policy.'}
                 </p>
@@ -484,7 +485,7 @@ function LoginFormContent() {
                       }}
                       className="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 px-3 py-2 rounded-lg transition-colors cursor-pointer"
                     >
-                      {selectedLanguage === 'kh' ? 'បង្កើតគណនី' : 'Create account'}
+                      {isKhmer ? 'បង្កើតគណនី' : 'Create account'}
                     </button>
                   ) : (
                     <button
@@ -496,7 +497,7 @@ function LoginFormContent() {
                       }}
                       className="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 px-3 py-2 rounded-lg transition-colors cursor-pointer"
                     >
-                      {selectedLanguage === 'kh' ? 'ចូលគណនីវិញ' : 'Sign in instead'}
+                      {isKhmer ? 'ចូលគណនីវិញ' : 'Sign in instead'}
                     </button>
                   )}
 
@@ -510,13 +511,13 @@ function LoginFormContent() {
                     {isLoading ? (
                       <span className="flex items-center gap-2">
                         <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>{selectedLanguage === 'kh' ? 'កំពុងដំណើរការ...' : 'Please wait...'}</span>
+                        <span>{isKhmer ? 'កំពុងដំណើរការ...' : 'Please wait...'}</span>
                       </span>
                     ) : (
                       <span>
-                        {mode === 'login' && (selectedLanguage === 'kh' ? 'ចូលគណនី' : 'Sign in')}
-                        {mode === 'signup' && (selectedLanguage === 'kh' ? 'បង្កើតគណនី' : 'Next')}
-                        {mode === 'forgot' && (selectedLanguage === 'kh' ? 'ផ្ញើតំណ' : 'Send Reset Link')}
+                        {mode === 'login' && (isKhmer ? 'ចូលគណនី' : 'Sign in')}
+                        {mode === 'signup' && (isKhmer ? 'បង្កើតគណនី' : 'Next')}
+                        {mode === 'forgot' && (isKhmer ? 'ផ្ញើតំណ' : 'Send Reset Link')}
                       </span>
                     )}
                   </button>
@@ -537,10 +538,10 @@ function LoginFormContent() {
               <GoogleIcon className="w-6 h-6" />
               <div>
                 <h3 className="text-base font-bold text-gray-900">
-                  {selectedLanguage === 'kh' ? 'ជ្រើសរើសគណនី Google' : 'Choose an account'}
+                  {isKhmer ? 'ជ្រើសរើសគណនី Google' : 'Choose an account'}
                 </h3>
                 <p className="text-xs text-gray-500">
-                  {selectedLanguage === 'kh'
+                  {isKhmer
                     ? 'ដើម្បីបន្តទៅ TastyByte Food'
                     : 'to continue to TastyByte Food'}
                 </p>
@@ -593,7 +594,7 @@ function LoginFormContent() {
                 <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
                   <UserIcon size={18} />
                 </div>
-                <span>{selectedLanguage === 'kh' ? 'ប្រើគណនីផ្សេងទៀត' : 'Use another account'}</span>
+                <span>{isKhmer ? 'ប្រើគណនីផ្សេងទៀត' : 'Use another account'}</span>
               </button>
             </div>
 
@@ -601,14 +602,14 @@ function LoginFormContent() {
             <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
               <span className="text-[11px] text-gray-500 flex items-center gap-1">
                 <ShieldCheck size={13} className="text-emerald-600" />
-                <span>Protected by Google Identity</span>
+                <span>{isKhmer ? 'ការពារដោយ Google Identity' : 'Protected by Google Identity'}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setShowGoogleModal(false)}
                 className="text-xs font-semibold text-gray-600 hover:text-gray-800 px-3 py-1.5 rounded-lg hover:bg-gray-200/60 transition-colors cursor-pointer"
               >
-                {selectedLanguage === 'kh' ? 'បោះបង់' : 'Cancel'}
+                {isKhmer ? 'បោះបង់' : 'Cancel'}
               </button>
             </div>
           </div>
@@ -621,8 +622,8 @@ function LoginFormContent() {
         <div className="flex items-center gap-2">
           <Globe size={14} className="text-gray-400" />
           <select
-            value={selectedLanguage}
-            onChange={(e) => setSelectedLanguage(e.target.value as 'en' | 'kh')}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as 'en' | 'kh')}
             className="bg-transparent border-none text-xs text-gray-600 font-medium focus:outline-none cursor-pointer hover:text-gray-900"
           >
             <option value="en">English (United States)</option>
@@ -633,13 +634,13 @@ function LoginFormContent() {
         {/* Legal & Help links */}
         <div className="flex items-center gap-6">
           <Link href="/Contact" className="hover:text-gray-800 transition-colors">
-            {selectedLanguage === 'kh' ? 'ជំនួយ' : 'Help'}
+            {isKhmer ? 'ជំនួយ' : 'Help'}
           </Link>
           <a href="#" className="hover:text-gray-800 transition-colors">
-            {selectedLanguage === 'kh' ? 'ភាពឯកជន' : 'Privacy'}
+            {isKhmer ? 'ភាពឯកជន' : 'Privacy'}
           </a>
           <a href="#" className="hover:text-gray-800 transition-colors">
-            {selectedLanguage === 'kh' ? 'លក្ខខណ្ឌ' : 'Terms'}
+            {isKhmer ? 'លក្ខខណ្ឌ' : 'Terms'}
           </a>
         </div>
       </footer>

@@ -7,6 +7,7 @@ import React, {
   useEffect,
   ReactNode,
   useCallback,
+  useMemo,
 } from "react";
 import { useAuth } from "./AuthContext";
 
@@ -109,16 +110,21 @@ interface OrderContextType {
   cartItems: OrderItem[];
   totalCartCount: number;
   totalCartSubtotal: number;
-  addToCart: (item: Omit<OrderItem, "quantity"> & { quantity?: number; notes?: string }) => void;
+  addToCart: (item: Omit<OrderItem, "quantity"> & { quantity?: number; notes?: string; categoryId?: string; rewardPoints?: number }) => boolean | void;
   updateCartQuantity: (id: string, newQty: number) => void;
   updateItemNotes: (id: string, notes: string) => void;
   removeFromCart: (id: string) => void;
   clearCart: () => void;
   lastAddedItemName: string | null;
+  isCartDrawerOpen: boolean;
+  setIsCartDrawerOpen: (open: boolean) => void;
+  openCartDrawer: () => void;
+  closeCartDrawer: () => void;
 
-  // Placed Orders & Bills History
+  // Placed Orders & Bills History (Scoped to current user)
   orders: Order[];
   activeOrders: Order[];
+  totalOrderPayment: number;
   selectedOrder: Order | null;
   setSelectedOrder: (order: Order | null) => void;
   getOrderById: (id: string) => Order | undefined;
@@ -839,11 +845,15 @@ const INITIAL_DEMO_ORDERS: Order[] = [
 ];
 
 export function OrderProvider({ children }: { children: ReactNode }) {
-  const { user, requireAuth, addRewardPoints } = useAuth();
-  const [orders, setOrders] = useState<Order[]>([]);
+  const { user, isLoggedIn, isVip, requireAuth, addRewardPoints } = useAuth();
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [cartItems, setCartItems] = useState<OrderItem[]>([]);
   const [lastAddedItemName, setLastAddedItemName] = useState<string | null>(null);
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
+
+  const openCartDrawer = useCallback(() => setIsCartDrawerOpen(true), []);
+  const closeCartDrawer = useCallback(() => setIsCartDrawerOpen(false), []);
 
   // Load cart and orders from localStorage
   useEffect(() => {
@@ -851,20 +861,13 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       const storedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
       if (storedOrders) {
         const parsed = JSON.parse(storedOrders);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const validOrders = parsed.length > 20 ? parsed.slice(0, parsed.length - 2) : parsed;
-          setOrders(validOrders);
-          setSelectedOrder(validOrders[0]);
-          if (parsed.length > 20) {
-            localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(validOrders));
-          }
+        if (Array.isArray(parsed)) {
+          setAllOrders(parsed);
         } else {
-          setOrders(INITIAL_DEMO_ORDERS);
-          setSelectedOrder(INITIAL_DEMO_ORDERS[0]);
+          setAllOrders(INITIAL_DEMO_ORDERS);
         }
       } else {
-        setOrders(INITIAL_DEMO_ORDERS);
-        setSelectedOrder(INITIAL_DEMO_ORDERS[0]);
+        setAllOrders(INITIAL_DEMO_ORDERS);
         localStorage.setItem(
           ORDERS_STORAGE_KEY,
           JSON.stringify(INITIAL_DEMO_ORDERS)
@@ -880,10 +883,46 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       }
     } catch (e) {
       console.error("Error loading orders/cart from localStorage", e);
-      setOrders(INITIAL_DEMO_ORDERS);
-      setSelectedOrder(INITIAL_DEMO_ORDERS[0]);
+      setAllOrders(INITIAL_DEMO_ORDERS);
     }
   }, []);
+
+  const userEmail = user?.email?.toLowerCase().trim();
+
+  // Orders scoped specifically for the logged-in user (0 for new users)
+  const orders = useMemo(() => {
+    if (!user || !userEmail) {
+      return [];
+    }
+    return allOrders.filter(
+      (o) => o.customer?.email?.toLowerCase().trim() === userEmail
+    );
+  }, [allOrders, user, userEmail]);
+
+  // Total payment sum from orders placed by this user (starts at $0.00 for new user, counts with each payment)
+  const totalOrderPayment = useMemo(() => {
+    return orders.reduce((sum, o) => sum + (o.bill?.total || 0), 0);
+  }, [orders]);
+
+  const activeOrders = useMemo(() => {
+    return orders.filter(
+      (o) =>
+        o.status === "Order Confirmed" ||
+        o.status === "Preparing in Kitchen" ||
+        o.status === "Out for Delivery"
+    );
+  }, [orders]);
+
+  // Sync selectedOrder with the user's available orders
+  useEffect(() => {
+    if (orders.length > 0) {
+      if (!selectedOrder || !orders.some((o) => o.id === selectedOrder.id)) {
+        setSelectedOrder(orders[0]);
+      }
+    } else {
+      setSelectedOrder(null);
+    }
+  }, [orders, selectedOrder]);
 
   // Save cart to localStorage
   const saveCart = useCallback((newCart: OrderItem[]) => {
@@ -895,9 +934,16 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Add item to cart (immediate guest/user cart support)
+  // Add item to cart (requires user to sign in / log in first)
   const addToCart = useCallback(
-    (item: Omit<OrderItem, "quantity"> & { quantity?: number; notes?: string; categoryId?: string; rewardPoints?: number }) => {
+    (item: Omit<OrderItem, "quantity"> & { quantity?: number; notes?: string; categoryId?: string; rewardPoints?: number }): boolean => {
+      if (!isLoggedIn) {
+        requireAuth(() => {
+          addToCart(item);
+        }, `Please sign in or log in to add ${item.name} to your cart.`);
+        return false;
+      }
+
       setCartItems((prev) => {
         const addQty = item.quantity || 1;
         const ptsPerItem =
@@ -949,8 +995,9 @@ export function OrderProvider({ children }: { children: ReactNode }) {
 
       setLastAddedItemName(item.name);
       setTimeout(() => setLastAddedItemName(null), 3000);
+      return true;
     },
-    []
+    [isLoggedIn, requireAuth]
   );
 
   const updateCartQuantity = useCallback(
@@ -1002,13 +1049,13 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     0
   );
 
-  // Save orders to localStorage (if more than 20 orders, prune the 2 oldest orders)
+  // Save orders to localStorage (keep up to 50 historical records across users)
   const saveOrders = useCallback((newOrders: Order[]) => {
     let finalOrders = newOrders;
-    if (finalOrders.length > 20) {
-      finalOrders = finalOrders.slice(0, finalOrders.length - 2);
+    if (finalOrders.length > 50) {
+      finalOrders = finalOrders.slice(0, 50);
     }
-    setOrders(finalOrders);
+    setAllOrders(finalOrders);
     try {
       localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(finalOrders));
     } catch (e) {
@@ -1018,13 +1065,13 @@ export function OrderProvider({ children }: { children: ReactNode }) {
 
   const getOrderById = useCallback(
     (id: string) => {
-      return orders.find(
+      return allOrders.find(
         (o) =>
           o.id.toLowerCase() === id.toLowerCase() ||
           o.orderNumber.toLowerCase() === id.toLowerCase()
       );
     },
-    [orders]
+    [allOrders]
   );
 
   const placeOrder = useCallback(
@@ -1052,12 +1099,12 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       const customerName = customerInfo?.name || user?.name || "Valued Customer";
       const customerEmail =
         customerInfo?.email || user?.email || "customer@example.com";
-      const customerPhone = customerInfo?.phone || "+855 (012) 889-421";
+      const customerPhone = customerInfo?.phone || user?.phone || "+855 (012) 889-421";
       const customerAddress =
         customerInfo?.address || user?.address || "Street 240, Daun Penh, Phnom Penh, Cambodia";
 
-      // Calculate reward points earned: $10 = 2 pts ($5 = 1 pt) based on order subtotal/total
-      const totalEarnedPoints = calculateRewardPoints(bill.subtotal > 0 ? bill.subtotal : bill.total);
+      // Calculate reward points earned: $10 = 2 pts ($5 = 1 pt). VIP members get 2x Double Points!
+      const totalEarnedPoints = calculateRewardPoints(bill.subtotal > 0 ? bill.subtotal : bill.total) * (isVip ? 2 : 1);
 
       const newOrder: Order = {
         id: orderId,
@@ -1128,18 +1175,18 @@ export function OrderProvider({ children }: { children: ReactNode }) {
         addRewardPoints(totalEarnedPoints, `Earned from Order #${orderId}`, orderId);
       }
 
-      const updated = [newOrder, ...orders];
+      const updated = [newOrder, ...allOrders];
       saveOrders(updated);
       setSelectedOrder(newOrder);
       clearCart();
       return newOrder;
     },
-    [addRewardPoints, clearCart, orders, saveOrders, user]
+    [addRewardPoints, allOrders, clearCart, saveOrders, user]
   );
 
   const cancelOrder = useCallback(
     (orderId: string) => {
-      const updated = orders.map((o) =>
+      const updated = allOrders.map((o) =>
         o.id === orderId ? { ...o, status: "Cancelled" as const } : o
       );
       saveOrders(updated);
@@ -1147,7 +1194,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
         setSelectedOrder((prev) => (prev ? { ...prev, status: "Cancelled" } : null));
       }
     },
-    [orders, saveOrders, selectedOrder]
+    [allOrders, saveOrders, selectedOrder]
   );
 
   const updateItemNotes = useCallback((id: string, notes: string) => {
@@ -1162,36 +1209,41 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const reorderOrder = useCallback((orderId: string) => {
-    const targetOrder = orders.find(
-      (o) => o.id.toLowerCase() === orderId.toLowerCase() || o.orderNumber.toLowerCase() === orderId.toLowerCase()
-    );
-    if (!targetOrder || targetOrder.items.length === 0) return;
+  const reorderOrder = useCallback(
+    (orderId: string) => {
+      const targetOrder = allOrders.find(
+        (o) =>
+          o.id.toLowerCase() === orderId.toLowerCase() ||
+          o.orderNumber.toLowerCase() === orderId.toLowerCase()
+      );
+      if (!targetOrder || targetOrder.items.length === 0) return;
 
-    setCartItems((prev) => {
-      const merged = [...prev];
-      targetOrder.items.forEach((item) => {
-        const idx = merged.findIndex((i) => i.id === item.id);
-        if (idx >= 0) {
-          merged[idx] = { ...merged[idx], quantity: merged[idx].quantity + item.quantity };
-        } else {
-          merged.push({ ...item });
+      setCartItems((prev) => {
+        const merged = [...prev];
+        targetOrder.items.forEach((item) => {
+          const idx = merged.findIndex((i) => i.id === item.id);
+          if (idx >= 0) {
+            merged[idx] = { ...merged[idx], quantity: merged[idx].quantity + item.quantity };
+          } else {
+            merged.push({ ...item });
+          }
+        });
+        try {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(merged));
+        } catch (e) {
+          console.error("Error saving reordered items", e);
         }
+        return merged;
       });
-      try {
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(merged));
-      } catch (e) {
-        console.error("Error saving reordered items", e);
-      }
-      return merged;
-    });
 
-    setLastAddedItemName(`${targetOrder.items.length} dishes from Order #${targetOrder.orderNumber}`);
-    setTimeout(() => setLastAddedItemName(null), 3000);
-  }, [orders]);
+      setLastAddedItemName(`${targetOrder.items.length} dishes from Order #${targetOrder.orderNumber}`);
+      setTimeout(() => setLastAddedItemName(null), 3000);
+    },
+    [allOrders]
+  );
 
   const updateOrderStatus = useCallback((orderId: string, newStatus: Order["status"]) => {
-    setOrders((prev) => {
+    setAllOrders((prev) => {
       const updated = prev.map((o) => {
         if (o.id === orderId || o.orderNumber === orderId) {
           const updatedTimeline = (o.timeline || []).map((step) => {
@@ -1199,7 +1251,12 @@ export function OrderProvider({ children }: { children: ReactNode }) {
               return { ...step, completed: true, current: step.title.includes("Delivered") };
             }
             if (newStatus === "Out for Delivery") {
-              if (step.title.includes("Order Placed") || step.title.includes("Kitchen") || step.title.includes("Driver Pickup") || step.title.includes("Out for Delivery")) {
+              if (
+                step.title.includes("Order Placed") ||
+                step.title.includes("Kitchen") ||
+                step.title.includes("Driver Pickup") ||
+                step.title.includes("Out for Delivery")
+              ) {
                 return { ...step, completed: true, current: step.title.includes("Out for Delivery") || step.title.includes("Pickup") };
               }
               return { ...step, completed: false, current: false };
@@ -1229,24 +1286,24 @@ export function OrderProvider({ children }: { children: ReactNode }) {
 
     setSelectedOrder((prev) => {
       if (prev && (prev.id === orderId || prev.orderNumber === orderId)) {
-        const target = orders.find((o) => o.id === orderId || o.orderNumber === orderId);
-        return target ? { ...target, status: newStatus } : prev;
+        return { ...prev, status: newStatus };
       }
       return prev;
     });
-  }, [orders, saveOrders]);
-
-  const clearAllOrders = useCallback(() => {
-    saveOrders([]);
-    setSelectedOrder(null);
   }, [saveOrders]);
 
-  const activeOrders = orders.filter(
-    (o) =>
-      o.status === "Order Confirmed" ||
-      o.status === "Preparing in Kitchen" ||
-      o.status === "Out for Delivery"
-  );
+  const clearAllOrders = useCallback(() => {
+    if (!userEmail) {
+      saveOrders([]);
+      setSelectedOrder(null);
+      return;
+    }
+    const remaining = allOrders.filter(
+      (o) => o.customer?.email?.toLowerCase().trim() !== userEmail
+    );
+    saveOrders(remaining);
+    setSelectedOrder(null);
+  }, [allOrders, saveOrders, userEmail]);
 
   return (
     <OrderContext.Provider
@@ -1260,8 +1317,13 @@ export function OrderProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         clearCart,
         lastAddedItemName,
+        isCartDrawerOpen,
+        setIsCartDrawerOpen,
+        openCartDrawer,
+        closeCartDrawer,
         orders,
         activeOrders,
+        totalOrderPayment,
         selectedOrder,
         setSelectedOrder,
         getOrderById,

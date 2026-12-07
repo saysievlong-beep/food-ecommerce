@@ -2,6 +2,7 @@
 import TopBar from "./components/topbar";
 import Navbar from "./components/navbar";
 import HomeSearchBar from "./components/HomeSearchBar";
+import HorizontalCategories from "./components/HorizontalCategories";
 import Sidebar from "./components/sidebar";
 import BannerSwiper from "./components/banner-swiper";
 import TrendFood from "./components/TrendFood";
@@ -18,8 +19,16 @@ export default function HomePage() {
         <TopBar />
         <Navbar />
         <HomeSearchBar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-stretch gap-6">
-          <Sidebar />
+
+        {/* Horizontal Categories for all brand model phones and tablets */}
+        <div className="block xl:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-1">
+          <HorizontalCategories sticky={false} className="rounded-2xl border border-gray-200/80 bg-white" />
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col xl:flex-row items-stretch gap-6">
+          <div className="hidden xl:block w-64 shrink-0">
+            <Sidebar />
+          </div>
           <BannerSwiper />
         </div>
         <TrendFood />

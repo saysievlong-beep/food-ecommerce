@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, TrendingUp, DollarSign, Calendar, Sparkles } from "lucide-react";
+import { ArrowRight, TrendingUp } from "lucide-react";
 import { DateRangeFilter } from "./AdminStatCards";
+import { useLanguage } from "../../context/LanguageContext";
 
 export interface DailySaleItem {
   day: string;
@@ -66,6 +67,7 @@ export default function MoreStationsCard({
   onViewStation,
   onViewAnalytics,
 }: MoreStationsCardProps) {
+  const { isKhmer } = useLanguage();
   const [hoveredDay, setHoveredDay] = useState<DailySaleItem | null>(null);
 
   // Pick dataset according to dateRange
@@ -86,56 +88,56 @@ export default function MoreStationsCard({
   // Range metadata
   const rangeMeta = {
     today: {
-      title: "Result Sales Every Day",
-      badge: "Live Hourly",
+      title: isKhmer ? "លទ្ធផលការលក់ប្រចាំថ្ងៃ" : "Result Sales Every Day",
+      badge: isKhmer ? "ផ្ទាល់តាមម៉ោង" : "Live Hourly",
       mainAmount: `$${totalSales.toLocaleString()}`,
       trend: "+18.4%",
-      goal: "Goal: $4,200 (91%)",
+      goal: isKhmer ? "គោលដៅ៖ $4,200 (91%)" : "Goal: $4,200 (91%)",
       b1Val: `$${totalSales.toLocaleString()}`,
-      b1Lbl: "Today Sales",
+      b1Lbl: isKhmer ? "ការលក់ថ្ងៃនេះ" : "Today Sales",
       b2Val: `$${maxSale.toLocaleString()}`,
-      b2Lbl: "Peak Hour",
+      b2Lbl: isKhmer ? "ម៉ោងលក់ដាច់បំផុត" : "Peak Hour",
       b3Val: `$${averageSales.toLocaleString()}`,
-      b3Lbl: "Hourly Avg",
+      b3Lbl: isKhmer ? "មធ្យមក្នុង១ម៉ោង" : "Hourly Avg",
     },
     week: {
-      title: "Result Sales This Week",
-      badge: "7-Day Total",
+      title: isKhmer ? "លទ្ធផលការលក់សប្តាហ៍នេះ" : "Result Sales This Week",
+      badge: isKhmer ? "សរុប ៧ ថ្ងៃ" : "7-Day Total",
       mainAmount: `$${totalSales.toLocaleString()}`,
       trend: "+14.2%",
-      goal: "Goal: $28,000 (89%)",
+      goal: isKhmer ? "គោលដៅ៖ $28,000 (89%)" : "Goal: $28,000 (89%)",
       b1Val: `$${(totalSales / 1000).toFixed(1)}k`,
-      b1Lbl: "Week Sales",
+      b1Lbl: isKhmer ? "ការលក់សប្តាហ៍នេះ" : "Week Sales",
       b2Val: `$${(maxSale / 1000).toFixed(1)}k`,
-      b2Lbl: "Best Day",
+      b2Lbl: isKhmer ? "ថ្ងៃលក់ដាច់បំផុត" : "Best Day",
       b3Val: `$${averageSales.toLocaleString()}`,
-      b3Lbl: "Daily Avg",
+      b3Lbl: isKhmer ? "មធ្យមប្រចាំថ្ងៃ" : "Daily Avg",
     },
     month: {
-      title: "Result Sales This Month",
-      badge: "30-Day Sprint",
+      title: isKhmer ? "លទ្ធផលការលក់ខែនេះ" : "Result Sales This Month",
+      badge: isKhmer ? "សរុប ៣០ ថ្ងៃ" : "30-Day Sprint",
       mainAmount: `$${totalSales.toLocaleString()}`,
       trend: "+21.5%",
-      goal: "Goal: $120,000 (93%)",
+      goal: isKhmer ? "គោលដៅ៖ $120,000 (93%)" : "Goal: $120,000 (93%)",
       b1Val: `$${(totalSales / 1000).toFixed(1)}k`,
-      b1Lbl: "Month Sales",
+      b1Lbl: isKhmer ? "ការលក់ខែនេះ" : "Month Sales",
       b2Val: `$${(maxSale / 1000).toFixed(1)}k`,
-      b2Lbl: "Best Week",
+      b2Lbl: isKhmer ? "សប្តាហ៍ល្អបំផុត" : "Best Week",
       b3Val: `$${(averageSales / 1000).toFixed(1)}k`,
-      b3Lbl: "Weekly Avg",
+      b3Lbl: isKhmer ? "មធ្យមប្រចាំសប្តាហ៍" : "Weekly Avg",
     },
     year: {
-      title: "Result Sales This Year (2026)",
-      badge: "Annual 2026",
+      title: isKhmer ? "លទ្ធផលការលក់ឆ្នាំនេះ (2026)" : "Result Sales This Year (2026)",
+      badge: isKhmer ? "ប្រចាំឆ្នាំ 2026" : "Annual 2026",
       mainAmount: `$${totalSales.toLocaleString()}`,
       trend: "+24.8%",
-      goal: "Goal: $1,000,000 (84%)",
+      goal: isKhmer ? "គោលដៅ៖ $1,000,000 (84%)" : "Goal: $1,000,000 (84%)",
       b1Val: `$${(totalSales / 1000).toFixed(1)}k`,
-      b1Lbl: "Year Sales",
+      b1Lbl: isKhmer ? "ការលក់ប្រចាំឆ្នាំ" : "Year Sales",
       b2Val: `$${(maxSale / 1000).toFixed(1)}k`,
-      b2Lbl: "Peak Period",
+      b2Lbl: isKhmer ? "រយៈពេលខ្ពស់បំផុត" : "Peak Period",
       b3Val: `$${(averageSales / 1000).toFixed(1)}k`,
-      b3Lbl: "Bi-Month Avg",
+      b3Lbl: isKhmer ? "មធ្យម ២ ខែម្តង" : "Bi-Month Avg",
     },
   }[dateRange];
 
@@ -164,7 +166,7 @@ export default function MoreStationsCard({
         </div>
 
         <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-          Revenue performance &amp; timeline breakdown.
+          {isKhmer ? "ប្រសិទ្ធភាពចំណូល និងការវិភាគតាមពេលវេលា" : "Revenue performance & timeline breakdown."}
         </p>
 
         {/* Current Range Sales Callout & Target */}

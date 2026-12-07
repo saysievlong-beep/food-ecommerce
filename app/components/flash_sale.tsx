@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Zap, Flame, Clock, Star, Plus, Check, Heart, ArrowRight } from "lucide-react";
+import { Zap, Flame, Clock, Star, Plus, Minus, Check, Heart, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { useOrders } from "../context/OrderContext";
+import { useLanguage } from "../context/LanguageContext";
 
 export type FlashSaleItem = {
   id: string;
@@ -136,11 +137,18 @@ export function FlashSaleCard({
   isVisible?: boolean;
 }) {
   const router = useRouter();
+  const { t, getFoodTranslation } = useLanguage();
   const { requireAuth } = useAuth();
   const { addToCart } = useOrders();
   const [isLiked, setIsLiked] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const percentClaimed = Math.min(100, Math.round((item.soldCount / item.totalStock) * 100));
+
+  const translated = getFoodTranslation(item.name, item.description, item.category, item.badge);
+  const displayName = translated.name;
+  const displayDesc = translated.description;
+  const displayCategory = translated.category;
+  const displayBadge = translated.tag;
 
   const handleCardClick = () => {
     try {
@@ -152,18 +160,18 @@ export function FlashSaleCard({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    requireAuth(() => {
+    const success = addToCart({
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      price: item.price,
+      imageUrl: item.imageUrl,
+      quantity: 1,
+    });
+    if (success !== false) {
       setIsAdded(true);
-      addToCart({
-        id: item.id,
-        name: item.name,
-        category: item.category,
-        price: item.price,
-        imageUrl: item.imageUrl,
-        quantity: 1,
-      });
-      setTimeout(() => setIsAdded(false), 1500);
-    }, `Please log in to grab flash deal for ${item.name}.`);
+      setTimeout(() => setIsAdded(false), 1200);
+    }
   };
 
   return (
@@ -179,7 +187,7 @@ export function FlashSaleCard({
       <div className="relative h-48 w-full overflow-hidden bg-rose-50/50">
         <img
           src={item.imageUrl}
-          alt={item.name}
+          alt={displayName}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
         />
@@ -194,9 +202,9 @@ export function FlashSaleCard({
               <Zap size={12} className="fill-amber-300 text-amber-300" />
               -{item.discountPercent}%
             </span>
-            {item.badge && (
+            {displayBadge && (
               <span className="inline-flex items-center rounded-full bg-black/60 backdrop-blur-md px-2 py-0.5 text-[10px] font-semibold text-white">
-                {item.badge}
+                {displayBadge}
               </span>
             )}
           </div>
@@ -208,7 +216,7 @@ export function FlashSaleCard({
               e.stopPropagation();
               setIsLiked(!isLiked);
             }}
-            className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-200 active:scale-90 shadow-sm ${
+            className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-200 active:scale-90 shadow-sm cursor-pointer ${
               isLiked
                 ? "bg-rose-500 text-white"
                 : "bg-white/85 text-gray-700 hover:bg-white hover:text-rose-500"
@@ -225,7 +233,7 @@ export function FlashSaleCard({
         {/* Category & Prep Time */}
         <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] text-white/95 font-medium z-10 pointer-events-none">
           <span className="backdrop-blur-sm bg-black/40 px-2 py-0.5 rounded-md">
-            {item.category}
+            {displayCategory}
           </span>
           {item.prepTime && (
             <span className="backdrop-blur-sm bg-black/40 px-2 py-0.5 rounded-md flex items-center gap-1">
@@ -242,17 +250,17 @@ export function FlashSaleCard({
         <div className="flex items-center gap-1 text-xs text-amber-500 mb-1">
           <Star size={13} className="fill-amber-400 text-amber-400" />
           <span className="font-bold text-gray-800">{item.rating.toFixed(1)}</span>
-          <span className="text-gray-400 font-normal">({item.reviews} reviews)</span>
+          <span className="text-gray-400 font-normal">({item.reviews} {t('common.reviews', 'reviews')})</span>
         </div>
 
         {/* Title */}
         <h3 className="font-bold text-gray-900 text-base leading-snug group-hover:text-rose-600 transition-colors line-clamp-1">
-          {item.name}
+          {displayName}
         </h3>
 
         {/* Description */}
         <p className="mt-1 text-xs text-gray-500 line-clamp-2 leading-relaxed flex-1">
-          {item.description}
+          {displayDesc}
         </p>
 
         {/* Stock Progress Bar */}
@@ -260,7 +268,7 @@ export function FlashSaleCard({
           <div className="flex items-center justify-between text-[11px] font-semibold text-gray-500 mb-1">
             <span className="flex items-center gap-1 text-rose-600">
               <Flame size={12} className="fill-rose-500 text-rose-500" />
-              Claimed: {item.soldCount}/{item.totalStock}
+              {t('common.claimed', 'Claimed:')} {item.soldCount}/{item.totalStock}
             </span>
             <span className="text-gray-400">{percentClaimed}%</span>
           </div>
@@ -284,7 +292,7 @@ export function FlashSaleCard({
               </span>
             </div>
             <span className="text-[10px] font-bold text-emerald-600">
-              Save ${(item.originalPrice - item.price).toFixed(2)}
+              {t('common.save', 'Save')} ${(item.originalPrice - item.price).toFixed(2)}
             </span>
           </div>
 
@@ -300,12 +308,12 @@ export function FlashSaleCard({
             {isAdded ? (
               <>
                 <Check size={14} className="stroke-[3]" />
-                <span>Grabbed!</span>
+                <span>{t('common.grabbed', 'Grabbed!')}</span>
               </>
             ) : (
               <>
                 <Plus size={14} className="stroke-[2.5]" />
-                <span>Grab Deal</span>
+                <span>{t('common.grabDeal', 'Grab Deal')}</span>
               </>
             )}
           </button>
@@ -316,14 +324,17 @@ export function FlashSaleCard({
 }
 
 export default function FlashSale({
-  title = "⚡ Flash Sale Super Deals",
-  subtitle = "Limited time discounts on our highest-rated signature culinary specialties. Hurry before stocks run out!",
+  title,
+  subtitle,
   items = DEFAULT_FLASH_SALE_ITEMS,
 }: {
   title?: string;
   subtitle?: string;
   items?: FlashSaleItem[];
 }) {
+  const { t } = useLanguage();
+  const displayTitle = title || t('home.flashSaleTitle', '⚡ Flash Sale Super Deals');
+  const displaySubtitle = subtitle || t('home.flashSaleSubtitle', 'Limited time offers with massive discounts. Hurry before stocks run out!');
   const [timeLeft, setTimeLeft] = useState({
     hours: 4,
     minutes: 59,
@@ -366,13 +377,13 @@ export default function FlashSale({
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700 border border-rose-200 mb-2">
               <Flame size={14} className="fill-rose-600 text-rose-600 animate-bounce" />
-              <span>Limited Time Offer</span>
+              <span>{t('common.limitedTimeOffer', 'Limited Time Offer')}</span>
             </div>
             <h2 className="text-2xl font-extrabold text-gray-900 sm:text-3xl tracking-tight">
-              {title}
+              {displayTitle}
             </h2>
             <p className="mt-1 text-sm text-gray-500 max-w-2xl">
-              {subtitle}
+              {displaySubtitle}
             </p>
           </div>
 
@@ -380,35 +391,35 @@ export default function FlashSale({
           <div className="flex items-center gap-3 bg-white p-2.5 sm:p-3 rounded-2xl border border-rose-200/90 shadow-sm self-start md:self-auto">
             <div className="flex items-center gap-1.5 text-xs font-bold text-rose-600 mr-1">
               <Clock size={16} className="animate-spin" style={{ animationDuration: "10s" }} />
-              <span className="hidden sm:inline">ENDS IN:</span>
+              <span className="hidden sm:inline">{t('common.endsIn', 'ENDS IN:')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="flex flex-col items-center">
                 <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-600 to-red-600 text-base sm:text-lg font-black text-white shadow-sm">
                   {formatNumber(timeLeft.hours)}
                 </span>
-                <span className="text-[9px] uppercase font-bold text-gray-400 mt-0.5">Hours</span>
+                <span className="text-[9px] uppercase font-bold text-gray-400 mt-0.5">{t('common.hours', 'Hours')}</span>
               </div>
               <span className="text-lg font-black text-rose-500 pb-3">:</span>
               <div className="flex flex-col items-center">
                 <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-600 to-red-600 text-base sm:text-lg font-black text-white shadow-sm">
                   {formatNumber(timeLeft.minutes)}
                 </span>
-                <span className="text-[9px] uppercase font-bold text-gray-400 mt-0.5">Mins</span>
+                <span className="text-[9px] uppercase font-bold text-gray-400 mt-0.5">{t('common.mins', 'Mins')}</span>
               </div>
               <span className="text-lg font-black text-rose-500 pb-3">:</span>
               <div className="flex flex-col items-center">
                 <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-600 to-red-600 text-base sm:text-lg font-black text-white shadow-sm">
                   {formatNumber(timeLeft.seconds)}
                 </span>
-                <span className="text-[9px] uppercase font-bold text-gray-400 mt-0.5">Secs</span>
+                <span className="text-[9px] uppercase font-bold text-gray-400 mt-0.5">{t('common.secs', 'Secs')}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Grid of Flash Sale Cards (Instantly Loaded & Visible) */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((item, index) => (
             <FlashSaleCard
               key={item.id}

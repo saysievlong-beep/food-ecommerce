@@ -47,7 +47,7 @@ export default function AdminDashboardPage({
   const { user, logout, login } = useAuth();
   const { orders, updateOrderStatus } = useOrders();
   const { isDark } = useAdminTheme();
-  const { selectedCountry } = useLanguage();
+  const { t, isKhmer } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
 
@@ -127,7 +127,7 @@ export default function AdminDashboardPage({
   return (
     <div
       data-admin-container
-      className={`min-h-screen flex w-full antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200 ${
+      className={`admin-theme-scope min-h-screen flex w-full antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200 ${
         isDark
           ? "bg-slate-950 text-slate-100 dark"
           : "bg-[#f0f2f5] text-slate-800"
@@ -153,7 +153,7 @@ export default function AdminDashboardPage({
       {/* Main Canvas Area with smooth layout transition */}
       <div
         className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${
-          isSidebarCollapsed ? "lg:pl-20" : "lg:pl-64"
+          isSidebarCollapsed ? "lg:pl-[68px]" : "lg:pl-60"
         } ${isDark ? "bg-slate-950" : "bg-[#f0f2f5]"}`}
       >
         {/* Top Header */}
@@ -199,19 +199,23 @@ export default function AdminDashboardPage({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Live Restaurant Status: Open</span>
+                      <span>
+                        {isKhmer ? "ស្ថានភាពភោជនីយដ្ឋាន៖ បើកដំណើរការ" : "Live Restaurant Status: Open"}
+                      </span>
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 flex items-center gap-1">
                       <span>👑</span>
-                      <span>Roles: Owner &amp; Operations</span>
+                      <span>{isKhmer ? "តួនាទី៖ ម្ចាស់ហាង & ប្រតិបត្តិការ" : "Roles: Owner & Operations"}</span>
                     </span>
                   </div>
                   <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                    <span>Executive Operations Dashboard</span>
+                    <span>{t("admin.executive_dashboard", "Executive Operations Dashboard")}</span>
                     <Sparkles className="w-5 h-5 text-emerald-600" />
                   </h1>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Fast real-time business overview · Live revenue trajectory, orders flow, net margin, and inventory alerts.
+                    {isKhmer
+                      ? "ទិដ្ឋភាពទូទៅអាជីវកម្មផ្ទាល់ · ចំណូលបច្ចុប្បន្ន លំហូរការបញ្ជាទិញ ប្រាក់ចំណេញ និងការជូនដំណឹងស្តុក។"
+                      : "Fast real-time business overview · Live revenue trajectory, orders flow, net margin, and inventory alerts."}
                   </p>
                 </div>
 
@@ -230,7 +234,7 @@ export default function AdminDashboardPage({
                       title="View today's metrics"
                     >
                       <Clock className="w-3.5 h-3.5" />
-                      <span>Today</span>
+                      <span>{t("admin.today", "Today")}</span>
                     </button>
                     <button
                       type="button"
@@ -243,7 +247,7 @@ export default function AdminDashboardPage({
                       title="View this week's metrics"
                     >
                       <Calendar className="w-3.5 h-3.5" />
-                      <span>This Week</span>
+                      <span>{t("admin.this_week", "This Week")}</span>
                     </button>
                     <button
                       type="button"
@@ -256,7 +260,7 @@ export default function AdminDashboardPage({
                       title="View this month's metrics"
                     >
                       <Calendar className="w-3.5 h-3.5" />
-                      <span>This Month</span>
+                      <span>{t("admin.this_month", "This Month")}</span>
                     </button>
                     <button
                       type="button"
@@ -269,7 +273,7 @@ export default function AdminDashboardPage({
                       title="View this year's metrics (2026)"
                     >
                       <Calendar className="w-3.5 h-3.5" />
-                      <span>This Year</span>
+                      <span>{t("admin.this_year", "This Year")}</span>
                     </button>
                   </div>
 
@@ -280,7 +284,7 @@ export default function AdminDashboardPage({
                     className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 shrink-0"
                   >
                     <Plus className="w-4 h-4" />
-                    <span className="hidden sm:inline">Add Dish</span>
+                    <span className="hidden sm:inline">{t("admin.add_dish", "Add Dish")}</span>
                   </button>
                 </div>
               </div>

@@ -543,16 +543,12 @@ export default function SettingsTab({
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const tabFilteredLanguages = useMemo(() => {
-    // Drop Khmer language in setting
-    const nonKhmerCountries = allCountries.filter(
-      (c) => !c.code.toLowerCase().startsWith("km") && c.language.toLowerCase() !== "khmer"
-    );
     const q = tabLangSearch.trim().toLowerCase();
     if (!q) {
-      const suggestions = ["en-US", "zh-CN", "ja-JP", "fr-FR", "th-TH", "ko-KR", "vi-VN", "es-ES"];
-      return nonKhmerCountries.filter((c) => suggestions.includes(c.code));
+      const suggestions = ["en-US", "km-KH", "zh-CN", "ja-JP", "fr-FR", "th-TH", "ko-KR", "vi-VN", "es-ES"];
+      return allCountries.filter((c) => suggestions.includes(c.code));
     }
-    return nonKhmerCountries
+    return allCountries
       .filter((c) => {
         return (
           c.country.toLowerCase().includes(q) ||

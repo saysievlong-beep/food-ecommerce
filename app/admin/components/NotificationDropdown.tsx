@@ -312,8 +312,8 @@ export default function NotificationDropdown({
         }}
         className={`relative p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-center ${
           isOpen
-            ? "bg-emerald-50 text-emerald-600 border-emerald-200 ring-2 ring-emerald-500/20 shadow-xs"
-            : "text-gray-500 hover:text-gray-800 border-gray-200/80 hover:bg-gray-100/80 bg-white"
+            ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-700 ring-2 ring-emerald-500/20 shadow-xs"
+            : "text-gray-500 dark:text-slate-300 hover:text-gray-800 dark:hover:text-white border-gray-200/80 dark:border-slate-700 hover:bg-gray-100/80 dark:hover:bg-slate-800 bg-white dark:bg-slate-800"
         }`}
         title="Admin Notifications & Alerts"
         aria-label="Notifications"

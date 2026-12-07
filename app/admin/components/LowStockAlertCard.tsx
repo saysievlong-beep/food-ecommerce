@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, ArrowRight, PackageX, PlusCircle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, ArrowRight, PlusCircle } from "lucide-react";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface LowStockAlertCardProps {
   onNavigateInventory?: () => void;
@@ -12,6 +13,7 @@ export default function LowStockAlertCard({
   onNavigateInventory,
   onRestockItem,
 }: LowStockAlertCardProps) {
+  const { isKhmer } = useLanguage();
   const lowStockItems = [
     {
       id: "lsi-1",
@@ -75,13 +77,13 @@ export default function LowStockAlertCard({
           </div>
           <div>
             <h3 className="text-xs font-bold text-gray-900 dark:text-white tracking-tight flex items-center gap-1.5">
-              <span>Low Stock Alerts</span>
+              <span>{isKhmer ? "ការជូនដំណឹងស្តុកជិតអស់" : "Low Stock Alerts"}</span>
               <span className="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 text-[9px] font-black uppercase tracking-wider">
-                5 Critical
+                {isKhmer ? "៥ បន្ទាន់" : "5 Critical"}
               </span>
             </h3>
             <p className="text-[10px] text-gray-400">
-              Kitchen ingredients below safe buffer threshold
+              {isKhmer ? "គ្រឿងផ្សំផ្ទះបាយក្រោមកម្រិតសុវត្ថិភាព" : "Kitchen ingredients below safe buffer threshold"}
             </p>
           </div>
         </div>
@@ -92,7 +94,7 @@ export default function LowStockAlertCard({
             onClick={onNavigateInventory}
             className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 transition-colors cursor-pointer"
           >
-            <span>Inventory</span>
+            <span>{isKhmer ? "ស្តុកទំនិញ" : "Inventory"}</span>
             <ArrowRight className="w-3 h-3" />
           </button>
         )}
@@ -118,7 +120,7 @@ export default function LowStockAlertCard({
                         : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
                     }`}
                   >
-                    {item.urgency === "critical" ? "Critical" : "Low"}
+                    {item.urgency === "critical" ? (isKhmer ? "បន្ទាន់" : "Critical") : (isKhmer ? "ទាប" : "Low")}
                   </span>
                 </div>
                 <div className="text-[9px] text-gray-400 truncate">
@@ -153,7 +155,7 @@ export default function LowStockAlertCard({
 
       {/* Footer Banner */}
       <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
-        <span>Auto-PO buffer ready</span>
+        <span>{isKhmer ? "បម្រុងបញ្ជាទិញស្វ័យប្រវត្តិរួចរាល់" : "Auto-PO buffer ready"}</span>
         {onNavigateInventory && (
           <button
             type="button"
@@ -161,7 +163,7 @@ export default function LowStockAlertCard({
             className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold transition-all shadow-xs cursor-pointer active:scale-95 flex items-center gap-1"
           >
             <PlusCircle className="w-3 h-3 text-emerald-400" />
-            <span>Restock PO</span>
+            <span>{isKhmer ? "បន្ថែមស្តុក PO" : "Restock PO"}</span>
           </button>
         )}
       </div>

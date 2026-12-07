@@ -34,6 +34,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useOrders } from "../../context/OrderContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 // Audio chime using Web Audio API
 function playChime(type: "add" | "done" | "paid" = "add") {
@@ -749,6 +750,7 @@ export default function POSTab({
   searchFilter = "",
 }: POSTabProps) {
   const { placeOrder } = useOrders();
+  const { t, isKhmer } = useLanguage();
 
   // Order Line Tab filter
   const [orderLineFilter, setOrderLineFilter] = useState<
@@ -1394,19 +1396,19 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
               className="flex items-center gap-1.5 font-semibold text-gray-500 hover:text-emerald-700 transition-colors"
             >
               <Home className="w-3.5 h-3.5 text-gray-400" />
-              <span>Admin</span>
+              <span>{isKhmer ? "ផ្ទាំងគ្រប់គ្រង" : "Admin"}</span>
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0" />
             <Link
               href="/pos"
               className="font-medium text-gray-500 hover:text-emerald-700 transition-colors"
             >
-              POS Terminal
+              {t("admin.pos", "POS Terminal")}
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-300 shrink-0" />
             <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live Order &amp; Menu
+              {isKhmer ? "ការបញ្ជាទិញ & ម៉ឺនុយផ្ទាល់" : "Live Order & Menu"}
             </span>
           </nav>
 
@@ -1416,7 +1418,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
               className="px-3.5 py-1.5 bg-gray-50 hover:bg-emerald-50 text-gray-700 hover:text-emerald-800 text-xs font-semibold rounded-xl border border-gray-200/90 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer hover:border-emerald-300"
             >
               <Rocket className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Manage Table</span>
+              <span>{isKhmer ? "គ្រប់គ្រងតុ" : "Manage Table"}</span>
             </button>
 
             <button
@@ -1424,7 +1426,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
               className="px-3.5 py-1.5 bg-gray-50 hover:bg-emerald-50 text-gray-700 hover:text-emerald-800 text-xs font-semibold rounded-xl border border-gray-200/90 shadow-2xs flex items-center gap-2 transition-all cursor-pointer hover:border-emerald-300"
             >
               <Clock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Recent Orders</span>
+              <span>{isKhmer ? "ការបញ្ជាទិញថ្មីៗ" : "Recent Orders"}</span>
               <MoreHorizontal className="w-4 h-4 text-gray-400" />
             </button>
           </div>
@@ -1435,7 +1437,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
           {/* Header Row: Menu title, Search Bar, Popular Dropdown */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
-              Menu
+              {t("admin.pos_menu", "Menu")}
             </h2>
 
             <div className="flex items-center gap-3">
@@ -1446,7 +1448,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search dishes, drinks, price..."
+                  placeholder={isKhmer ? "ស្វែងរកម្ហូប ភេសជ្ជៈ តម្លៃ..." : "Search dishes, drinks, price..."}
                   className="w-full pl-9 pr-8 py-2 bg-white text-xs text-gray-800 placeholder:text-gray-400 rounded-full border border-gray-200/90 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition-all shadow-2xs"
                 />
                 {searchQuery && (
@@ -1708,7 +1710,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                       onClick={() => handleAddToCart(dish)}
                       className="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-black shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <span>Add To Cart</span>
+                      <span>{isKhmer ? "បន្ថែមទៅកន្ត្រក" : "Add To Cart"}</span>
                       <Plus className="w-4 h-4" />
                     </button>
                   </div>
@@ -1730,11 +1732,11 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
             <div className="flex items-center gap-2">
               <Receipt className="w-5 h-5 text-emerald-600" />
               <h3 className="text-base font-black text-gray-900 tracking-tight">
-                Current Order
+                {t("admin.current_order", "Current Order")}
               </h3>
             </div>
             <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-              {cart.reduce((acc, i) => acc + i.qty, 0)} Items
+              {cart.reduce((acc, i) => acc + i.qty, 0)} {isKhmer ? "មុខ" : "Items"}
             </span>
           </div>
 
@@ -1751,7 +1753,11 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
                       : "text-gray-500 hover:text-gray-900"
                   }`}
                 >
-                  {type}
+                  {type === "Dine in"
+                    ? t("admin.dine_in", "Dine in")
+                    : type === "Take Away"
+                    ? t("admin.take_away", "Take Away")
+                    : t("admin.delivery", "Delivery")}
                 </button>
               ))}
             </div>
@@ -1905,7 +1911,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
         <div className="space-y-3 pt-3 border-t border-gray-100">
           <div className="space-y-1.5 text-xs text-gray-600 bg-emerald-50/40 p-3 rounded-2xl border border-emerald-100/60">
             <div className="flex justify-between items-center">
-              <span>Subtotal:</span>
+              <span>{t("admin.subtotal", "Subtotal")}:</span>
               <div className="text-right">
                 <span className="font-bold text-gray-900">
                   ${subtotal.toFixed(2)}
@@ -1918,7 +1924,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
               </div>
             </div>
             <div className="flex justify-between items-center">
-              <span>VAT / Tax (10%):</span>
+              <span>{isKhmer ? "ពន្ធអាករ (10%):" : "VAT / Tax (10%):"}</span>
               <div className="text-right">
                 <span className="font-bold text-gray-900">${tax.toFixed(2)}</span>
                 {selectedCurrency !== "USD" && (
@@ -1929,7 +1935,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
               </div>
             </div>
             <div className="flex justify-between items-center text-sm font-black text-gray-900 pt-1.5 border-t border-emerald-200/60">
-              <span className="text-gray-900">Grand Total:</span>
+              <span className="text-gray-900">{t("admin.grand_total", "Grand Total")}:</span>
               <div className="text-right">
                 <span className="text-emerald-600 text-base font-black">
                   {formatMoney(grandTotal)}
@@ -2071,7 +2077,7 @@ Balance                              ${(ticket.total).toFixed(2).padStart(8)}
           >
             <Printer className="w-4 h-4" />
             <span>
-              Charge &amp; Print Ticket ({formatMoney(grandTotal)}
+              {t("admin.charge_print", "Charge & Print Ticket")} ({formatMoney(grandTotal)}
               {selectedCurrency !== "USD" ? ` / $${grandTotal.toFixed(2)}` : ""})
             </span>
           </button>

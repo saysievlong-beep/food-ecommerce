@@ -892,6 +892,23 @@ export const FOOD_ITEMS: FoodMenuItem[] = [
     calories: 540,
   },
   {
+    id: "lf-16",
+    name: "Crispy Baja Fish Tacos with Mango Slaw",
+    category: "Mexican Gourmet",
+    categoryId: "tacos",
+    price: 15.0,
+    rating: 4.8,
+    reviews: 61,
+    description:
+      "Beer-battered catch of the day, fresh mango pico de gallo, shredded red cabbage, and chipotle crema.",
+    imageUrl:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW6mkPZZtf0rUYf6XJ4jdCA5r_yU3nLtY7TItJ0fS5Bw&s=10",
+    tag: "New Arrival",
+    prepTime: "12 min",
+    calories: 470,
+    isNew: true,
+  },
+  {
     id: "lf-8",
     name: "Dragonfruit Yuzu Chia Refresher",
     category: "Drinks",

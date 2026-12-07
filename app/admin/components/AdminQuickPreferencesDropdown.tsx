@@ -170,13 +170,11 @@ export default function AdminQuickPreferencesDropdown({
 
   // Live search filter for languages
   const filteredSearchLanguages = useMemo(() => {
-    const nonKhmerCountries = allCountries.filter(
-      (c) => !c.code.toLowerCase().startsWith("km") && c.language.toLowerCase() !== "khmer"
-    );
     const q = langSearch.trim().toLowerCase();
     if (!q) {
       const suggestions = [
         "en-US",
+        "km-KH",
         "es-ES",
         "zh-CN",
         "ja-JP",
@@ -185,9 +183,9 @@ export default function AdminQuickPreferencesDropdown({
         "ko-KR",
         "vi-VN",
       ];
-      return nonKhmerCountries.filter((c) => suggestions.includes(c.code));
+      return allCountries.filter((c) => suggestions.includes(c.code));
     }
-    return nonKhmerCountries
+    return allCountries
       .filter((c) => {
         return (
           c.country.toLowerCase().includes(q) ||

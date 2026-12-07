@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useOrders, Order, calculateItemRewardPoints, calculateRewardPoints } from "../context/OrderContext";
+import { useLanguage } from "../context/LanguageContext";
 
 export type CartItem = {
   id: string;
@@ -55,8 +56,9 @@ export default function CartPanel({
   isFloatingDrawer = false,
 }: CartPanelProps) {
   const router = useRouter();
-  const { requireAuth, user, isLoggedIn, getNewUserCouponStatus, markCouponUsed } = useAuth();
+  const { requireAuth, user, isLoggedIn, isVip, getNewUserCouponStatus, markCouponUsed } = useAuth();
   const { placeOrder, orders } = useOrders();
+  const { t, getFoodTranslation, isKhmer } = useLanguage();
   const [promoCode, setPromoCode] = useState("");
   const [discountPercent, setDiscountPercent] = useState(0);
   const [promoError, setPromoError] = useState("");
@@ -71,7 +73,7 @@ export default function CartPanel({
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const freeDeliveryThreshold = 35;
-  const isFreeDelivery = subtotal >= freeDeliveryThreshold || items.length === 0;
+  const isFreeDelivery = isVip || subtotal >= freeDeliveryThreshold || items.length === 0;
   const deliveryFee = items.length === 0 ? 0 : isFreeDelivery ? 0 : 3.99;
   const discountAmount = (subtotal * discountPercent) / 100;
   const taxableAmount = Math.max(0, subtotal - discountAmount);
@@ -89,17 +91,17 @@ export default function CartPanel({
   const handleApplyWelcomeCoupon = () => {
     setPromoError("");
     if (!isLoggedIn) {
-      requireAuth(() => { }, "Sign in to use your 10% welcome coupon.");
+      requireAuth(() => { }, isKhmer ? "សូមចូលគណនីដើម្បីប្រើគូប៉ុងស្វាគមន៍ ១០%។" : "Sign in to use your 10% welcome coupon.");
       return;
     }
 
     if (couponStatus.isUsed) {
-      setPromoError("This 10% welcome coupon has already been redeemed.");
+      setPromoError(isKhmer ? "គូប៉ុងស្វាគមន៍ ១០% នេះត្រូវបានប្រើប្រាស់រួចហើយ។" : "This 10% welcome coupon has already been redeemed.");
       return;
     }
 
     if (couponStatus.isExpired) {
-      setPromoError("This 10% coupon has expired (Valid only for 3 days after sign up).");
+      setPromoError(isKhmer ? "គូប៉ុង ១០% នេះបានផុតកំណត់ហើយ (មានសុពលភាពត្រឹម ៣ ថ្ងៃបន្ទាប់ពីចុះឈ្មោះ)។" : "This 10% coupon has expired (Valid only for 3 days after sign up).");
       return;
     }
 
@@ -108,26 +110,26 @@ export default function CartPanel({
     setPromoCode("");
   };
 
-  const handleApplyPromo = () => {
+  const handleApplyPromo = (overrideCode?: string) => {
     setPromoError("");
-    const code = promoCode.trim().toUpperCase();
+    const code = (overrideCode || promoCode).trim().toUpperCase();
     if (!code) {
-      setPromoError("Please enter your coupon code.");
+      setPromoError(isKhmer ? "សូមបញ្ចូលលេខកូដគូប៉ុងរបស់អ្នក។" : "Please enter your coupon code.");
       return;
     }
 
     if (!isLoggedIn) {
-      requireAuth(() => { }, "Sign in to use your discount coupon.");
+      requireAuth(() => { }, isKhmer ? "សូមចូលគណនីដើម្បីប្រើគូប៉ុងបញ្ចុះតម្លៃ។" : "Sign in to use your discount coupon.");
       return;
     }
 
     if (code === "WELCOME10" || code === "NEWUSER10") {
       if (couponStatus.isUsed) {
-        setPromoError("This 10% welcome coupon has already been redeemed.");
+        setPromoError(isKhmer ? "គូប៉ុងស្វាគមន៍ ១០% នេះត្រូវបានប្រើប្រាស់រួចហើយ។" : "This 10% welcome coupon has already been redeemed.");
         return;
       }
       if (couponStatus.isExpired) {
-        setPromoError("This 10% coupon has expired (Valid only for 3 days after sign up).");
+        setPromoError(isKhmer ? "គូប៉ុង ១០% នេះបានផុតកំណត់ហើយ។" : "This 10% coupon has expired (Valid only for 3 days after sign up).");
         return;
       }
       setDiscountPercent(10);
@@ -143,12 +145,12 @@ export default function CartPanel({
 
     if (matchedCoupon) {
       if (matchedCoupon.isUsed) {
-        setPromoError(`Coupon "${matchedCoupon.code}" has already been redeemed.`);
+        setPromoError(isKhmer ? `គូប៉ុង "${matchedCoupon.code}" ត្រូវបានប្រើប្រាស់រួចហើយ។` : `Coupon "${matchedCoupon.code}" has already been redeemed.`);
         return;
       }
       const isExpired = new Date(matchedCoupon.expiresAt).getTime() < Date.now();
       if (isExpired) {
-        setPromoError(`Coupon "${matchedCoupon.code}" has expired.`);
+        setPromoError(isKhmer ? `គូប៉ុង "${matchedCoupon.code}" បានផុតកំណត់ហើយ។` : `Coupon "${matchedCoupon.code}" has expired.`);
         return;
       }
       setDiscountPercent(matchedCoupon.discountPercent);
@@ -157,7 +159,6 @@ export default function CartPanel({
       return;
     }
 
-    // Support reward voucher prefix codes
     if (code === "POINTS10" || code.startsWith("POINTS10")) {
       setDiscountPercent(10);
       setPromoApplied(`${code} (10% OFF Points Voucher)`);
@@ -207,8 +208,21 @@ export default function CartPanel({
       return;
     }
 
-    setPromoError("Invalid or expired coupon code.");
+    setPromoError(isKhmer ? "លេខកូដគូប៉ុងមិនត្រឹមត្រូវ ឬបានផុតកំណត់។" : "Invalid or expired coupon code.");
   };
+
+  // Auto-apply pending coupon code from URL search query or sessionStorage
+  useEffect(() => {
+    if (typeof window !== "undefined" && !promoApplied && isLoggedIn) {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlCoupon = urlParams.get("coupon");
+      const pendingCode = urlCoupon || sessionStorage.getItem("pending_promo_code");
+      if (pendingCode) {
+        handleApplyPromo(pendingCode);
+        sessionStorage.removeItem("pending_promo_code");
+      }
+    }
+  }, [promoApplied, isLoggedIn]);
 
   const handleCheckout = () => {
     if (items.length === 0) return;
@@ -246,7 +260,7 @@ export default function CartPanel({
         setIsCheckingOut(false);
         setOrderComplete(true);
       }, 1400);
-    }, "Please sign in to confirm and place your order.");
+    }, isKhmer ? "សូមចូលគណនីដើម្បីបញ្ជាក់ និងបញ្ជាទិញម្ហូបរបស់អ្នក។" : "Please sign in to confirm and place your order.");
   };
 
   const handleResetAfterOrder = () => {
@@ -278,10 +292,10 @@ export default function CartPanel({
           </div>
           <div>
             <h2 className="text-base font-bold text-gray-900 leading-none">
-              Your Order
+              {t('cartPanel.yourOrder', 'Your Order')}
             </h2>
             <span className="text-xs text-gray-500 font-medium">
-              {totalCount} {totalCount === 1 ? "item" : "items"} selected
+              {totalCount} {totalCount === 1 ? t('cartPanel.itemSelected', 'item selected') : t('cartPanel.itemsSelected', 'items selected')}
             </span>
           </div>
         </div>
@@ -290,18 +304,18 @@ export default function CartPanel({
           {items.length > 0 && (
             <button
               onClick={onClearCartAction}
-              className="text-xs text-gray-400 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors font-medium"
-              title="Clear all items"
+              className="text-xs text-gray-400 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors font-medium cursor-pointer"
+              title={isKhmer ? "សម្អាតមុខម្ហូបទាំងអស់" : "Clear all items"}
             >
-              Clear
+              {t('cartPanel.clear', 'Clear')}
             </button>
           )}
 
           {onCloseAction && (
             <button
               onClick={onCloseAction}
-              className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-              aria-label="Close cart"
+              className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+              aria-label={isKhmer ? "បិទកន្ត្រក" : "Close cart"}
             >
               <X size={18} />
             </button>
@@ -315,13 +329,31 @@ export default function CartPanel({
           {isFreeDelivery ? (
             <div className="flex items-center gap-1.5 text-emerald-800 font-medium">
               <Sparkles size={14} className="text-emerald-600 shrink-0" />
-              <span>🎉 You unlocked <strong>FREE Delivery</strong>!</span>
+              <span>{t('cartPanel.unlockedFreeDelivery', '🎉 You unlocked FREE Delivery!')}</span>
             </div>
           ) : (
             <div>
-              <div className="flex justify-between text-gray-700 mb-1 font-medium">
-                <span>Add <strong>${amountNeededForFreeDelivery.toFixed(2)}</strong> for FREE delivery</span>
-                <span className="text-emerald-700 font-bold">{Math.round(progressToFreeDelivery)}%</span>
+              <div className="flex justify-between items-center gap-2 text-gray-700 mb-1.5 font-medium">
+                <span>
+                  {isKhmer ? (
+                    <>
+                      ស្ទើរតែដល់ហើយ! ថែមត្រឹម{' '}
+                      <strong className="text-emerald-700 font-extrabold">
+                        ${amountNeededForFreeDelivery.toFixed(2)}
+                      </strong>{' '}
+                      ទៀត ដើម្បីដឹកជញ្ជូនឥតគិតថ្លៃ 🚀
+                    </>
+                  ) : (
+                    <>
+                      Almost there! Add just{' '}
+                      <strong className="text-emerald-700 font-extrabold">
+                        ${amountNeededForFreeDelivery.toFixed(2)}
+                      </strong>{' '}
+                      for FREE delivery 🚀
+                    </>
+                  )}
+                </span>
+                <span className="text-emerald-700 font-extrabold shrink-0">{Math.round(progressToFreeDelivery)}%</span>
               </div>
               <div className="h-1.5 w-full bg-emerald-200/50 rounded-full overflow-hidden">
                 <div
@@ -342,23 +374,25 @@ export default function CartPanel({
             <CheckCircle2 size={32} />
           </div>
           <h3 className="text-base sm:text-lg font-black text-gray-900 leading-tight">
-            Order Placed Successfully!
+            {t('cartPanel.orderSuccessTitle', 'Order Placed Successfully!')}
           </h3>
           <p className="text-xs text-gray-500 mt-1 max-w-xs">
-            Your delicious food is being prepared by our chefs and will arrive fresh in 25-35 minutes.
+            {t('cartPanel.orderSuccessDesc', 'Your dishes are being prepared in our gourmet kitchen.')}
           </p>
 
           {/* Order Summary Pill */}
           <div className="mt-3.5 p-3.5 bg-emerald-50/80 rounded-2xl border border-emerald-200/80 w-full text-xs text-left space-y-1.5 shadow-2xs">
             <div className="flex justify-between items-center pb-1.5 border-b border-emerald-200/60">
-              <span className="text-gray-600 font-medium">Order Reference:</span>
+              <span className="text-gray-600 font-medium">
+                {isKhmer ? "លេខកូដបញ្ជាទិញ:" : "Order Reference:"}
+              </span>
               <span className="font-extrabold text-emerald-900 bg-white px-2 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
                 #{placedOrderInfo?.orderNumber || "TB-ORDER"}
               </span>
             </div>
             {user && (
               <div className="flex justify-between items-center py-0.5 text-gray-600">
-                <span>Customer:</span>
+                <span>{isKhmer ? "អតិថិជន:" : "Customer:"}</span>
                 <span className="font-bold text-gray-900 flex items-center gap-1">
                   <User size={12} className="text-emerald-600" />
                   <span>{user.name}</span>
@@ -366,14 +400,14 @@ export default function CartPanel({
               </div>
             )}
             <div className="flex justify-between py-0.5 text-gray-600">
-              <span>Delivery Status:</span>
+              <span>{isKhmer ? "ស្ថានភាពដឹកជញ្ជូន:" : "Delivery Status:"}</span>
               <span className="font-semibold text-emerald-700 flex items-center gap-1">
                 <Clock size={12} />
-                <span>Preparing in Kitchen</span>
+                <span>{isKhmer ? "កំពុងចម្អិនក្នុងផ្ទះបាយ" : "Preparing in Kitchen"}</span>
               </span>
             </div>
             <div className="flex justify-between pt-1 border-t border-emerald-200/60 text-gray-700">
-              <span className="font-bold">Total Bill Paid:</span>
+              <span className="font-bold">{isKhmer ? "វិក្កយបត្រសរុបបានទូទាត់:" : "Total Bill Paid:"}</span>
               <span className="font-black text-emerald-800 text-sm">
                 ${total.toFixed(2)}
               </span>
@@ -387,7 +421,7 @@ export default function CartPanel({
             className="mt-4 w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white rounded-2xl text-xs font-black shadow-md flex items-center justify-center gap-2 transition-all active:scale-98 cursor-pointer"
           >
             <Receipt size={15} />
-            <span>View Order Details &amp; Payment Bill</span>
+            <span>{t('cartPanel.viewOrderBill', 'View Order Details & Payment Bill')}</span>
             <ArrowRight size={14} />
           </button>
 
@@ -397,7 +431,7 @@ export default function CartPanel({
             onClick={handleResetAfterOrder}
             className="mt-2 w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
           >
-            Order More Dishes
+            {t('cartPanel.orderMore', 'Order More Dishes')}
           </button>
         </div>
       ) : items.length === 0 ? (
@@ -406,9 +440,11 @@ export default function CartPanel({
           <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-300 mb-3 border border-dashed border-gray-200">
             <ShoppingBag size={28} />
           </div>
-          <h4 className="text-sm font-bold text-gray-800">Your cart is empty</h4>
+          <h4 className="text-sm font-bold text-gray-800">
+            {t('cartPanel.emptyCart', 'Your cart is empty')}
+          </h4>
           <p className="text-xs text-gray-400 mt-1 max-w-[200px]">
-            Click &quot;Add&quot; on any delicious dish from the menu to start your order!
+            {t('cartPanel.emptyCartDesc', 'Click "Add" on any delicious dish from the menu to start your order!')}
           </p>
 
           {/* Quick link to past orders if user has any */}
@@ -419,90 +455,98 @@ export default function CartPanel({
                 if (onCloseAction) onCloseAction();
                 router.push("/Orders");
               }}
-              className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition-all"
+              className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
             >
               <Receipt size={13} />
-              <span>View Past Orders &amp; Bills ({orders.length})</span>
+              <span>
+                {isKhmer
+                  ? `មើលការកុម្ម៉ង់ & វិក្កយបត្រ (${orders.length})`
+                  : `View Past Orders & Bills (${orders.length})`}
+              </span>
             </button>
           )}
         </div>
       ) : (
         /* Items List */
         <div className="flex-1 overflow-y-auto px-4 py-3 divide-y divide-gray-100">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="py-3 flex items-center gap-3 group transition-colors"
-            >
-              {/* Picture Thumbnail */}
-              <div className="relative h-14 w-14 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
-                <img
-                  src={item.imageUrl}
-                  alt={item.name}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src =
-                      "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
-                  }}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-
-              {/* Item Info */}
-              <div className="flex-1 min-w-0">
-                <h4 className="text-xs font-bold text-gray-900 truncate group-hover:text-emerald-700 transition-colors">
-                  {item.name}
-                </h4>
-                <div className="text-[11px] text-gray-400 font-medium">
-                  ${item.price.toFixed(2)} each
+          {items.map((item) => {
+            const itemTrans = getFoodTranslation(item.name);
+            const displayItemName = itemTrans.name;
+            return (
+              <div
+                key={item.id}
+                className="py-3 flex items-center gap-3 group transition-colors"
+              >
+                {/* Picture Thumbnail */}
+                <div className="relative h-14 w-14 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
+                  <img
+                    src={item.imageUrl}
+                    alt={displayItemName}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
+                    }}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
 
-                {/* Subtotal and points for item */}
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-xs font-extrabold text-emerald-700">
-                    ${(item.price * item.quantity).toFixed(2)}
+                {/* Item Info */}
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-xs font-bold text-gray-900 truncate group-hover:text-emerald-700 transition-colors">
+                    {displayItemName}
+                  </h4>
+                  <div className="text-[11px] text-gray-400 font-medium">
+                    ${item.price.toFixed(2)} {isKhmer ? "/មួយមុខ" : "each"}
+                  </div>
+
+                  {/* Subtotal and points for item */}
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-xs font-extrabold text-emerald-700">
+                      ${(item.price * item.quantity).toFixed(2)}
+                    </span>
+                    {(() => {
+                      const itemPoints = item.rewardPoints !== undefined
+                        ? item.rewardPoints * item.quantity
+                        : calculateRewardPoints(item.price * item.quantity);
+                      if (itemPoints <= 0) return null;
+                      return (
+                        <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded-md border inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-800 border-emerald-200">
+                          +{itemPoints} {isKhmer ? "ពិន្ទុ" : "pts"}
+                        </span>
+                      );
+                    })()}
+                  </div>
+                </div>
+
+                {/* Quantity Controls */}
+                <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200/80 rounded-xl p-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onUpdateQuantityAction(item.id, item.quantity - 1)}
+                    className="h-6 w-6 rounded-lg bg-white shadow-2xs flex items-center justify-center text-gray-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                    aria-label={isKhmer ? "បន្ថយបរិមាណ" : "Decrease quantity"}
+                  >
+                    {item.quantity === 1 ? <Trash2 size={12} /> : <Minus size={12} />}
+                  </button>
+
+                  <span className="w-5 text-center text-xs font-bold text-gray-800">
+                    {item.quantity}
                   </span>
-                  {(() => {
-                    const itemPoints = item.rewardPoints !== undefined
-                      ? item.rewardPoints * item.quantity
-                      : calculateRewardPoints(item.price * item.quantity);
-                    if (itemPoints <= 0) return null;
-                    return (
-                      <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded-md border inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-800 border-emerald-200">
-                        +{itemPoints} pts
-                      </span>
-                    );
-                  })()}
+
+                  <button
+                    type="button"
+                    onClick={() => onUpdateQuantityAction(item.id, item.quantity + 1)}
+                    className="h-6 w-6 rounded-lg bg-white shadow-2xs flex items-center justify-center text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                    aria-label={isKhmer ? "បន្ថែមបរិមាណ" : "Increase quantity"}
+                  >
+                    <Plus size={12} />
+                  </button>
                 </div>
               </div>
-
-              {/* Quantity Controls */}
-              <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200/80 rounded-xl p-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onUpdateQuantityAction(item.id, item.quantity - 1)}
-                  className="h-6 w-6 rounded-lg bg-white shadow-2xs flex items-center justify-center text-gray-600 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                  aria-label="Decrease quantity"
-                >
-                  {item.quantity === 1 ? <Trash2 size={12} /> : <Minus size={12} />}
-                </button>
-
-                <span className="w-5 text-center text-xs font-bold text-gray-800">
-                  {item.quantity}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => onUpdateQuantityAction(item.id, item.quantity + 1)}
-                  className="h-6 w-6 rounded-lg bg-white shadow-2xs flex items-center justify-center text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
-                  aria-label="Increase quantity"
-                >
-                  <Plus size={12} />
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -519,13 +563,15 @@ export default function CartPanel({
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-black text-emerald-950">10% OFF Welcome Coupon</span>
+                    <span className="text-xs font-black text-emerald-950">
+                      {isKhmer ? "គូប៉ុងស្វាគមន៍បញ្ចុះ ១០%" : "10% OFF Welcome Coupon"}
+                    </span>
                     <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-200 px-1.5 py-0.2 rounded-full font-bold">
                       {couponStatus.remainingText}
                     </span>
                   </div>
                   <p className="text-[10px] text-emerald-700 truncate">
-                    Special gift for new users (Valid for 3 days)
+                    {isKhmer ? "កាដូពិសេសសម្រាប់អ្នកប្រើប្រាស់ថ្មី (មានសុពលភាព ៣ ថ្ងៃ)" : "Special gift for new users (Valid for 3 days)"}
                   </p>
                 </div>
               </div>
@@ -535,7 +581,7 @@ export default function CartPanel({
                 onClick={handleApplyWelcomeCoupon}
                 className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-bold rounded-xl shadow-2xs transition-all shrink-0 cursor-pointer"
               >
-                Apply 10%
+                {isKhmer ? "ប្រើ ១០%" : "Apply 10%"}
               </button>
             </div>
           )}
@@ -546,38 +592,65 @@ export default function CartPanel({
               <div className="flex items-center justify-between bg-emerald-100/70 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs text-emerald-800 font-medium">
                 <div className="flex items-center gap-1.5">
                   <Tag size={13} className="text-emerald-700" />
-                  <span>Coupon: <strong>{promoApplied}</strong></span>
+                  <span>{isKhmer ? "គូប៉ុង:" : "Coupon:"} <strong>{promoApplied}</strong></span>
                 </div>
                 <button
                   onClick={() => {
                     setDiscountPercent(0);
                     setPromoApplied("");
                   }}
-                  className="text-emerald-700 hover:text-emerald-900 font-bold"
+                  className="text-emerald-700 hover:text-emerald-900 font-bold cursor-pointer"
                 >
-                  Remove
+                  {isKhmer ? "លុប" : "Remove"}
                 </button>
               </div>
             ) : (
-              <div className="flex gap-1.5">
-                <div className="relative flex-1">
-                  <Tag size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Coupon code (WELCOME10)"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleApplyPromo()}
-                    className="w-full pl-7 pr-2 py-1.5 text-xs bg-white rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 uppercase placeholder:normal-case placeholder-gray-400 text-gray-800 font-medium"
-                  />
+              <div className="space-y-2">
+                {/* Quick Pick User Vouchers */}
+                {user?.coupons && user.coupons.filter(c => !c.isUsed).length > 0 && (
+                  <div>
+                    <div className="flex items-center justify-between text-[10.5px] text-gray-500 font-semibold mb-1">
+                      <span>{isKhmer ? "ប័ណ្ណបញ្ចុះតម្លៃរបស់អ្នក (ចុចដើម្បីប្រើ):" : "Your vouchers (tap to apply):"}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {user.coupons.filter(c => !c.isUsed).map(c => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => handleApplyPromo(c.code)}
+                          className="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10.5px] font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 active:scale-95"
+                        >
+                          <Tag size={11} className="text-emerald-600" />
+                          <span>{c.code}</span>
+                          <span className="px-1 py-0.1 rounded-md bg-emerald-600 text-white text-[9px] font-black">
+                            {c.discountPercent}% OFF
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex gap-1.5">
+                  <div className="relative flex-1">
+                    <Tag size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder={isKhmer ? "បញ្ចូលលេខកូដគូប៉ុង (WELCOME10)" : "Coupon code (WELCOME10)"}
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleApplyPromo()}
+                      className="w-full pl-7 pr-2 py-1.5 text-xs bg-white rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 uppercase placeholder:normal-case placeholder-gray-400 text-gray-800 font-medium"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPromo()}
+                    className="px-3 py-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-xl text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                  >
+                    {t('cartPanel.apply', 'Apply')}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleApplyPromo}
-                  className="px-3 py-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-xl text-xs font-semibold transition-colors shrink-0"
-                >
-                  Apply
-                </button>
               </div>
             )}
             {promoError && (
@@ -588,22 +661,23 @@ export default function CartPanel({
           {/* Price Calculation Breakdown */}
           <div className="space-y-1.5 text-xs text-gray-600 pt-1">
             <div className="flex justify-between">
-              <span>Items Subtotal</span>
+              <span>{t('cartPanel.subtotal', 'Items Subtotal')}</span>
               <span className="font-semibold text-gray-900">${subtotal.toFixed(2)}</span>
             </div>
 
             {discountPercent > 0 && (
               <div className="flex justify-between text-emerald-700 font-medium">
-                <span>Discount ({discountPercent}%)</span>
+                <span>{isKhmer ? `ការបញ្ចុះតម្លៃ (${discountPercent}%)` : `Discount (${discountPercent}%)`}</span>
                 <span>-${discountAmount.toFixed(2)}</span>
               </div>
             )}
 
             <div className="flex justify-between items-center">
-              <span>Delivery Fee</span>
+              <span>{t('cartPanel.deliveryFee', 'Delivery Fee')}</span>
               {isFreeDelivery ? (
-                <span className="text-emerald-700 font-bold uppercase text-[11px] bg-emerald-100 px-1.5 py-0.5 rounded-md">
-                  FREE
+                <span className="text-emerald-700 font-bold uppercase text-[11px] bg-emerald-100 px-1.5 py-0.5 rounded-md flex items-center gap-1">
+                  {isVip && <span className="text-amber-800">👑 VIP</span>}
+                  <span>{t('cartPanel.free', 'FREE')}</span>
                 </span>
               ) : (
                 <span className="font-semibold text-gray-900">${deliveryFee.toFixed(2)}</span>
@@ -611,14 +685,16 @@ export default function CartPanel({
             </div>
 
             <div className="flex justify-between">
-              <span>Estimated Tax (8%)</span>
+              <span>{isKhmer ? "ពន្ធប៉ាន់ស្មាន (៨%)" : "Estimated Tax (8%)"}</span>
               <span className="font-semibold text-gray-900">${tax.toFixed(2)}</span>
             </div>
 
             <div className="pt-2 border-t border-gray-200 flex justify-between items-baseline">
               <div>
-                <span className="text-sm font-extrabold text-gray-900 block">Total Amount</span>
-                <span className="text-[10px] text-gray-400 font-normal">Including all taxes &amp; fees</span>
+                <span className="text-sm font-extrabold text-gray-900 block">{t('cartPanel.total', 'Total Amount')}</span>
+                <span className="text-[10px] text-gray-400 font-normal">
+                  {isKhmer ? "រួមបញ្ចូលពន្ធ និងថ្លៃសេវាទាំងអស់" : "Including all taxes & fees"}
+                </span>
               </div>
               <span className="text-xl font-black text-emerald-700 font-mono">
                 ${total.toFixed(2)}
@@ -629,14 +705,14 @@ export default function CartPanel({
             <div className="flex items-center justify-between text-[11px] bg-gradient-to-r from-amber-50 to-emerald-50 px-2.5 py-1.5 rounded-xl border border-amber-200/60 text-amber-900 font-semibold">
               <span className="flex items-center gap-1">
                 <Sparkles size={12} className="text-amber-600" />
-                <span>Points Earned:</span>
+                <span>{isKhmer ? "ពិន្ទុទទួលបាន:" : "Points Earned:"}</span>
               </span>
               <div className="flex items-center gap-1.5">
                 <span className="text-[9.5px] text-amber-700 font-normal hidden sm:inline">
                   ($10 = 2 pts • $5 = 1 pt)
                 </span>
                 <span className="font-mono font-black text-amber-900 bg-amber-100/80 px-1.5 py-0.5 rounded-md border border-amber-200">
-                  +{calculateRewardPoints(subtotal)} pts
+                  +{calculateRewardPoints(subtotal)} {isKhmer ? "ពិន្ទុ" : "pts"}
                 </span>
               </div>
             </div>
@@ -647,16 +723,20 @@ export default function CartPanel({
             type="button"
             disabled={isCheckingOut}
             onClick={handleCheckout}
-            className="w-full mt-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all duration-200 active:scale-[0.98]"
+            className="w-full mt-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all duration-200 active:scale-[0.98] cursor-pointer"
           >
             {isCheckingOut ? (
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Processing Order...</span>
+                <span>{t('cartPanel.checkingOut', 'Processing Order...')}</span>
               </div>
             ) : (
               <>
-                <span>Place Order • ${total.toFixed(2)}</span>
+                <span>
+                  {isKhmer
+                    ? `បញ្ជាទិញ • $${total.toFixed(2)}`
+                    : `Place Order • $${total.toFixed(2)}`}
+                </span>
                 <ArrowRight size={15} />
               </>
             )}
@@ -664,7 +744,11 @@ export default function CartPanel({
 
           <div className="flex items-center justify-center gap-1 text-[10.5px] text-gray-400 text-center">
             <ShieldCheck size={12} className="text-emerald-600" />
-            <span>Guaranteed secure payment & fresh delivery</span>
+            <span>
+              {isKhmer
+                ? "ការទូទាត់ប្រកបដោយសុវត្ថិភាព & ដឹកជញ្ជូនស្រស់ៗ"
+                : "Guaranteed secure payment & fresh delivery"}
+            </span>
           </div>
         </div>
       )}

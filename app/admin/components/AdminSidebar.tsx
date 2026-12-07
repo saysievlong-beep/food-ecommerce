@@ -22,6 +22,7 @@ import {
   Boxes,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { getRoleConfig } from "../rolePermissionsData";
 
 export type AdminTab =
@@ -71,6 +72,7 @@ export default function AdminSidebar({
   customersCount = 7,
 }: AdminSidebarProps) {
   const { user } = useAuth();
+  const { t, isKhmer } = useLanguage();
 
   const userRole = user?.role || "Owner / Super Admin";
   const activeRoleConfig = getRoleConfig(userRole);
@@ -90,56 +92,56 @@ export default function AdminSidebar({
   const menuItems = [
     {
       id: "dishes" as AdminTab,
-      label: "Dishes",
+      label: t("admin.dishes", "Dishes"),
       icon: UtensilsCrossed,
       badge: dishesCount.toString(),
       hasChevron: false,
     },
     {
       id: "categories" as AdminTab,
-      label: "Categories",
+      label: t("admin.categories", "Categories"),
       icon: Layers,
       badge: categoriesCount.toString(),
       hasChevron: false,
     },
     {
       id: "orders" as AdminTab,
-      label: "Orders",
+      label: t("admin.order", "Orders"),
       icon: ShoppingBag,
       badge: ordersCount.toString(),
       hasChevron: false,
     },
     {
       id: "station" as AdminTab,
-      label: "Kitchen",
+      label: t("admin.kitchen", "Kitchen"),
       icon: ChefHat,
-      badge: "3 live",
+      badge: isKhmer ? "៣ ផ្ទាល់" : "3 live",
       hasChevron: false,
     },
     {
       id: "product" as AdminTab,
-      label: "Inventory",
+      label: t("admin.inventory", "Inventory"),
       icon: Boxes,
       badge: productsCount.toString(),
       hasChevron: false,
     },
     {
       id: "pos" as AdminTab,
-      label: "Point of Sale",
+      label: t("admin.pos", "Point of Sale"),
       icon: Store,
-      badge: "LIVE",
+      badge: isKhmer ? "ផ្ទាល់" : "LIVE",
       hasChevron: false,
     },
     {
       id: "customers" as AdminTab,
-      label: "Customers",
+      label: t("admin.customer", "Customers"),
       icon: Users,
       badge: customersCount ? customersCount.toString() : null,
       hasChevron: false,
     },
     {
       id: "analytics" as AdminTab,
-      label: "Analytics",
+      label: t("admin.analytics", "Analytics"),
       icon: BarChart3,
       badge: "TOP 5",
       hasChevron: false,
@@ -149,25 +151,25 @@ export default function AdminSidebar({
   const accountItems = [
     {
       id: "roles" as AdminTab,
-      label: "Roles & Permissions",
+      label: t("admin.role", "Roles & Permissions"),
       icon: ShieldCheck,
       badge: "8",
     },
     {
       id: "reports" as AdminTab,
-      label: "Report",
+      label: t("admin.report", "Report"),
       icon: FileText,
       badge: "4",
     },
     {
       id: "history" as AdminTab,
-      label: "History",
+      label: t("admin.history", "History"),
       icon: History,
-      badge: "LIVE",
+      badge: isKhmer ? "ផ្ទាល់" : "LIVE",
     },
     {
       id: "settings" as AdminTab,
-      label: "Setting",
+      label: t("admin.setting", "Setting"),
       icon: Settings,
       badge: null,
     },
@@ -262,12 +264,12 @@ export default function AdminSidebar({
                       ? "bg-emerald-600 text-white shadow-sm"
                       : "text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white"
                   }`}
-                  title="Dashboard"
+                  title={t("admin.dashboard", "Dashboard")}
                 >
                   <LayoutDashboard className="w-4.5 h-4.5" />
                 </button>
                 <div className="absolute left-full ml-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-                  Dashboard
+                  {t("admin.dashboard", "Dashboard")}
                   <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
                 </div>
               </div>
@@ -282,7 +284,7 @@ export default function AdminSidebar({
               >
                 <div className="flex items-center gap-3">
                   <LayoutDashboard className="w-4 h-4 shrink-0" />
-                  <span>Dashboard</span>
+                  <span>{t("admin.dashboard", "Dashboard")}</span>
                 </div>
                 <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${activeTab === "dashboard" ? "text-white/70" : "text-gray-300"}`} />
               </button>
@@ -296,7 +298,7 @@ export default function AdminSidebar({
                 <div className="flex items-center gap-2 px-2 mb-1">
                   <div className="h-px flex-1 bg-gray-100 dark:bg-slate-800" />
                   <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">
-                    Operations
+                    {t("admin.operations", "Operations")}
                   </span>
                   <div className="h-px flex-1 bg-gray-100 dark:bg-slate-800" />
                 </div>
@@ -378,7 +380,7 @@ export default function AdminSidebar({
                 <div className="flex items-center gap-2 px-2 mb-1">
                   <div className="h-px flex-1 bg-gray-100 dark:bg-slate-800" />
                   <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">
-                    Management
+                    {t("admin.management", "Management")}
                   </span>
                   <div className="h-px flex-1 bg-gray-100 dark:bg-slate-800" />
                 </div>

@@ -22,6 +22,7 @@ import {
   SearchableItem,
   SearchResultType,
 } from "./global-search-modal";
+import { useLanguage } from "../context/LanguageContext";
 
 const DEFAULT_FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
@@ -78,6 +79,7 @@ function HighlightText({
 
 export default function HomeSearchBar() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState<"all" | SearchResultType>("all");
@@ -238,43 +240,43 @@ export default function HomeSearchBar() {
     switch (type) {
       case "food":
         return {
-          label: "Dish",
+          label: t('searchModal.dish', 'Dish'),
           bg: "bg-emerald-50 text-emerald-700 border-emerald-200",
           icon: Pizza,
         };
       case "flash_sale":
         return {
-          label: "Flash Deal",
+          label: t('searchModal.flashDeal', 'Flash Deal'),
           bg: "bg-rose-50 text-rose-700 border-rose-200",
           icon: Zap,
         };
       case "promotion":
         return {
-          label: "Promotion",
+          label: t('searchModal.promotion', 'Promotion'),
           bg: "bg-amber-50 text-amber-700 border-amber-200",
           icon: Percent,
         };
       case "blog":
         return {
-          label: "Article",
+          label: t('searchModal.article', 'Article'),
           bg: "bg-blue-50 text-blue-700 border-blue-200",
           icon: BookOpen,
         };
       case "category":
         return {
-          label: "Category",
+          label: t('searchModal.category', 'Category'),
           bg: "bg-purple-50 text-purple-700 border-purple-200",
           icon: Compass,
         };
       case "page":
         return {
-          label: "Page",
+          label: t('searchModal.page', 'Page'),
           bg: "bg-slate-100 text-slate-700 border-slate-200",
           icon: ExternalLink,
         };
       case "contact":
         return {
-          label: "Service",
+          label: t('searchModal.service', 'Service'),
           bg: "bg-teal-50 text-teal-700 border-teal-200",
           icon: Phone,
         };
@@ -287,14 +289,14 @@ export default function HomeSearchBar() {
         {/* Search Input Bar */}
         <form
           onSubmit={handleSearchSubmit}
-          className={`w-full bg-white rounded-2xl p-2 sm:p-2.5 shadow-xs border transition-all duration-200 flex items-center justify-between gap-3 ${
+          className={`w-full bg-white rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-xs border transition-all duration-200 flex items-center justify-between gap-3 ${
             isDropdownOpen
               ? "border-emerald-500 ring-4 ring-emerald-500/15 shadow-md"
               : "border-gray-200 hover:border-emerald-400"
           }`}
         >
           {/* Left search icon & text input */}
-          <div className="flex items-center gap-3 pl-2 sm:pl-3 flex-1 min-w-0">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
             <Search
               size={18}
               className="text-emerald-600 shrink-0 transition-transform"
@@ -309,7 +311,7 @@ export default function HomeSearchBar() {
               }}
               onFocus={() => setIsDropdownOpen(true)}
               onKeyDown={handleKeyDown}
-              placeholder="Type to search dishes, burgers, pizza, deals, blogs, restaurant..."
+              placeholder={t('search.homePlaceholder', 'Type to search dishes, burgers, pizza, deals, blogs, restaurant...')}
               className="w-full text-xs sm:text-sm font-medium text-gray-800 placeholder-gray-400 bg-transparent focus:outline-none"
             />
             {query && (
@@ -319,23 +321,12 @@ export default function HomeSearchBar() {
                   setQuery("");
                   inputRef.current?.focus();
                 }}
-                className="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                className="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 cursor-pointer"
                 aria-label="Clear query"
               >
                 <X size={15} />
               </button>
             )}
-          </div>
-
-          {/* Right Action Button */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="submit"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer active:scale-95"
-            >
-              <span>Search</span>
-              <ArrowRight size={14} />
-            </button>
           </div>
         </form>
 
@@ -345,12 +336,12 @@ export default function HomeSearchBar() {
             {/* Filter Tabs in Dropdown with live result counts */}
             <div className="px-4 py-2.5 bg-gray-50/80 border-b border-gray-100 flex items-center gap-1.5 overflow-x-auto scrollbar-none text-xs">
               {[
-                { id: "all", label: "All", count: tabCounts.all },
-                { id: "food", label: "🍕 Food", count: tabCounts.food },
-                { id: "flash_sale", label: "⚡ Deals", count: tabCounts.flash_sale },
-                { id: "promotion", label: "🏷️ Promos", count: tabCounts.promotion },
-                { id: "category", label: "🧭 Categories", count: tabCounts.category },
-                { id: "blog", label: "📰 Blog", count: tabCounts.blog },
+                { id: "all", label: t('searchModal.all', 'All'), count: tabCounts.all },
+                { id: "food", label: t('searchModal.food', '🍕 Food'), count: tabCounts.food },
+                { id: "flash_sale", label: t('searchModal.deals', '⚡ Deals'), count: tabCounts.flash_sale },
+                { id: "promotion", label: t('searchModal.promos', '🏷️ Promos'), count: tabCounts.promotion },
+                { id: "category", label: t('searchModal.categories', '🧭 Categories'), count: tabCounts.category },
+                { id: "blog", label: t('searchModal.blog', '📰 Blog'), count: tabCounts.blog },
               ].map((tab) => {
                 const isActive = selectedTab === tab.id;
                 return (
@@ -384,7 +375,7 @@ export default function HomeSearchBar() {
               <div className="px-4 py-2 bg-emerald-50/40 border-b border-emerald-100/60 flex items-center gap-2 flex-wrap text-xs">
                 <span className="text-[11px] font-bold text-emerald-800 flex items-center gap-1 shrink-0">
                   <Sparkles size={12} className="text-amber-500" />
-                  <span>{query ? "Related:" : "Popular:"}</span>
+                  <span>{query ? t('search.related', 'Related:') : t('search.popular', 'Popular:')}</span>
                 </span>
                 {relatedSuggestions.map((suggestion) => (
                   <button
@@ -487,7 +478,7 @@ export default function HomeSearchBar() {
                           </span>
                         ) : (
                           <span className="text-[10px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
-                            View
+                            {t('common.view', 'View')}
                           </span>
                         )}
                         <ArrowRight
@@ -501,10 +492,10 @@ export default function HomeSearchBar() {
               ) : (
                 <div className="py-8 px-4 text-center">
                   <p className="text-xs font-semibold text-gray-700">
-                    No exact results for &quot;{query}&quot;
+                    {t('searchModal.noExactResults', 'No exact results for')} &quot;{query}&quot;
                   </p>
                   <p className="text-[11px] text-gray-400 mt-0.5">
-                    Try searching pizza, wagyu, sushi, vegan, deals, or desserts.
+                    {t('searchModal.trySearching', 'Try searching pizza, wagyu, sushi, vegan, deals, or desserts.')}
                   </p>
                 </div>
               )}
@@ -513,7 +504,7 @@ export default function HomeSearchBar() {
             {/* Dropdown Footer Action */}
             <div className="px-4 py-2.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-[11px]">
               <span className="text-gray-500 font-medium">
-                {filteredResults.length} matches found
+                {filteredResults.length} {t('searchModal.matchesFound', 'matches found')}
               </span>
               <button
                 type="button"
@@ -525,7 +516,7 @@ export default function HomeSearchBar() {
                 }}
                 className="text-emerald-700 hover:text-emerald-800 font-bold flex items-center gap-1"
               >
-                <span>View all in Food Menu</span>
+                <span>{t('searchModal.viewAllInMenu', 'View all in Food Menu')}</span>
                 <ArrowRight size={12} />
               </button>
             </div>

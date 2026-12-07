@@ -160,7 +160,7 @@ export default function AdminBreadcrumbs({
   searchQuery = "",
   onClearSearch,
 }: AdminBreadcrumbsProps) {
-  const { t, selectedCountry } = useLanguage();
+  const { t, isKhmer } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [crumbs, setCrumbs] = useState<BreadcrumbCrumb[]>([DEFAULT_PINNED_CRUMB]);
   const [justSaved, setJustSaved] = useState(false);
@@ -405,7 +405,7 @@ export default function AdminBreadcrumbs({
                 : "text-slate-500 hover:text-slate-900"
             }`}
           >
-            Admin
+            {isKhmer ? "ផ្ទាំងគ្រប់គ្រង" : "Admin"}
           </button>
 
           {activeTab !== "dashboard" && (
@@ -476,13 +476,13 @@ export default function AdminBreadcrumbs({
         </nav>
 
         {/* Vertical divider */}
-        <div className="hidden sm:block w-px h-4 bg-slate-200 shrink-0 mx-1" />
+        <div className="hidden sm:block w-px h-4 bg-slate-200 dark:bg-slate-700 shrink-0 mx-1" />
 
         {/* Center/Right: Horizontal Scrollable Visited History Pills */}
         <div className="flex-1 flex items-center gap-1.5 overflow-hidden min-w-0">
-          <div className="hidden lg:flex items-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0 select-none pl-1">
-            <History className="w-3 h-3 text-slate-400" />
-            <span>Visited:</span>
+          <div className="hidden lg:flex items-center gap-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider shrink-0 select-none pl-1">
+            <History className="w-3 h-3 text-slate-400 dark:text-slate-500" />
+            <span>{isKhmer ? "បានចូលមើល៖" : "Visited:"}</span>
           </div>
 
           <div
@@ -505,8 +505,8 @@ export default function AdminBreadcrumbs({
                   }}
                   className={`group flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold cursor-pointer select-none transition-all duration-150 shrink-0 border ${
                     isActive
-                      ? "bg-emerald-50 text-emerald-800 border-emerald-300 shadow-2xs ring-1 ring-emerald-400/30 font-bold"
-                      : "bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300"
+                      ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700/80 shadow-2xs ring-1 ring-emerald-400/30 font-bold"
+                      : "bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white hover:border-slate-300"
                   }`}
                   title={
                     crumb.subtitle
@@ -550,8 +550,8 @@ export default function AdminBreadcrumbs({
           <div
             className={`hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all duration-300 ${
               justSaved
-                ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                : "bg-slate-100 text-slate-500"
+                ? "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
             }`}
             title="History persists in local storage"
           >
@@ -560,7 +560,7 @@ export default function AdminBreadcrumbs({
                 justSaved ? "bg-emerald-600 animate-ping" : "bg-emerald-500 animate-pulse"
               }`}
             />
-            <span>{justSaved ? "Saved" : "Live"}</span>
+            <span>{justSaved ? (isKhmer ? "បានរក្សាទុក" : "Saved") : (isKhmer ? "ផ្ទាល់" : "Live")}</span>
           </div>
         </div>
       </div>

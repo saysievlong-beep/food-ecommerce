@@ -64,100 +64,108 @@ export default function TemplateAnalyticsGrid({
   // Dynamic values matched to current selected dateRange
   const currentValues = {
     today: {
-      deliveriesVal: "2,022",
-      deliveriesSub: "$2,022.00 · 32 delivered",
-      invoicesVal: "2,022",
-      invoicesSub: "$2,845.50 gross invoiced",
-      liveSalesVal: "111,076",
-      liveSalesSub: "$2,845.50 today · $111k YTD",
-      ordersVal: "2,022",
-      ordersSub: "48 live today · 2,022 mtd",
-      wasteVal: "413",
-      wasteSub: "$413.00 food cost & trim",
-      eventsVal: "2,022",
-      eventsSub: "Kitchen & Station ops",
-      inProgress: "10",
-      completed: "2",
-      varDelivery: "↓ 2,15%",
-      pctDelivery: "↑ 2,15%",
-      varSales: "↑ 2,15%",
-      varOrders: "↓ 2,15%",
-      pctOrders: "↑ 2,15%",
-      varWaste: "↓ 2,15%",
-      pctWaste: "↑ 2,15%",
-      profitPct: "↑ 2,15%",
+      deliveriesVal: "$2,022.00",
+      deliveriesSub: "32 deliveries completed today",
+      invoicesVal: "$2,845.50",
+      invoicesSub: "48 paid customer invoices",
+      liveSalesVal: "$111,076",
+      liveSalesSub: "Year-to-date gross sales",
+      ordersVal: "48 Orders",
+      ordersSub: "12 in kitchen · 36 fulfilled",
+      wasteVal: "$184.50",
+      wasteSub: "2.1% trim & cold-room waste",
+      eventsVal: "$985.20",
+      eventsSub: "Net kitchen profit today",
+      inProgress: "12",
+      completed: "36",
+      varDelivery: "↑ 6.4%",
+      pctDelivery: "71.1% of sales",
+      varInvoices: "↑ 11.8%",
+      pctInvoices: "100% settled",
+      varSales: "↑ 14.2%",
+      varOrders: "↑ 8.5%",
+      pctOrders: "98.4% on-time",
+      varWaste: "↓ 3.2%",
+      pctWaste: "2.1% of COGS",
+      profitPct: "↑ 34.6%",
     },
     week: {
-      deliveriesVal: "14,150",
-      deliveriesSub: "$14,150.00 · 228 delivered",
-      invoicesVal: "18,650",
-      invoicesSub: "$18,650.00 weekly invoices",
-      liveSalesVal: "111,076",
-      liveSalesSub: "$18,650 this week",
-      ordersVal: "324",
-      ordersSub: "324 weekly orders",
-      wasteVal: "1,240",
-      wasteSub: "HACCP logged waste",
-      eventsVal: "12,400",
-      eventsSub: "7 weekly shifts",
+      deliveriesVal: "$14,150.00",
+      deliveriesSub: "228 deliveries this week",
+      invoicesVal: "$18,650.00",
+      invoicesSub: "324 weekly customer invoices",
+      liveSalesVal: "$111,076",
+      liveSalesSub: "$18,650 earned this week",
+      ordersVal: "324 Orders",
+      ordersSub: "96.2% on-time fulfillment",
+      wasteVal: "$640.00",
+      wasteSub: "HACCP logged weekly waste",
+      eventsVal: "$6,480.00",
+      eventsSub: "Net weekly profit",
       inProgress: "14",
-      completed: "18",
-      varDelivery: "↑ 4,80%",
-      pctDelivery: "↑ 3,12%",
-      varSales: "↑ 8,50%",
-      varOrders: "↑ 5,20%",
-      pctOrders: "↑ 4,15%",
-      varWaste: "↓ 6,10%",
-      pctWaste: "↓ 1,80%",
-      profitPct: "↑ 10,20%",
+      completed: "310",
+      varDelivery: "↑ 4.8%",
+      pctDelivery: "75.8% of sales",
+      varInvoices: "↑ 8.5%",
+      pctInvoices: "99.4% settled",
+      varSales: "↑ 8.5%",
+      varOrders: "↑ 5.2%",
+      pctOrders: "96.2% on-time",
+      varWaste: "↓ 6.1%",
+      pctWaste: "1.8% of COGS",
+      profitPct: "↑ 34.7%",
     },
     month: {
-      deliveriesVal: "62,400",
+      deliveriesVal: "$62,400.00",
       deliveriesSub: "980 orders via courier",
-      invoicesVal: "78,420",
+      invoicesVal: "$78,420.00",
       invoicesSub: "1,420 invoices cleared",
-      liveSalesVal: "111,076",
+      liveSalesVal: "$111,076",
       liveSalesSub: "$78,420 monthly revenue",
-      ordersVal: "1,420",
+      ordersVal: "1,420 Orders",
       ordersSub: "98.4% fulfillment rate",
-      wasteVal: "3,820",
+      wasteVal: "$1,820.00",
       wasteSub: "Raw trim & cold room logs",
-      eventsVal: "48,500",
-      eventsSub: "Monthly kitchen ops",
+      eventsVal: "$26,950.00",
+      eventsSub: "Monthly net kitchen profit",
       inProgress: "28",
-      completed: "64",
-      varDelivery: "↑ 12,40%",
-      pctDelivery: "↑ 6,85%",
-      varSales: "↑ 14,20%",
-      varOrders: "↑ 12,00%",
-      pctOrders: "↑ 8,40%",
-      varWaste: "↓ 8,50%",
-      pctWaste: "↓ 2,10%",
-      profitPct: "↑ 13,40%",
+      completed: "1,392",
+      varDelivery: "↑ 12.4%",
+      pctDelivery: "79.5% of sales",
+      varInvoices: "↑ 14.2%",
+      pctInvoices: "99.1% settled",
+      varSales: "↑ 14.2%",
+      varOrders: "↑ 12.0%",
+      pctOrders: "98.4% on-time",
+      varWaste: "↓ 8.5%",
+      pctWaste: "2.3% of COGS",
+      profitPct: "↑ 34.4%",
     },
     year: {
-      deliveriesVal: "780,200",
+      deliveriesVal: "$580,200",
       deliveriesSub: "12,400 deliveries fulfilled",
-      invoicesVal: "842,500",
-      invoicesSub: "$842,500 annual gross invoiced",
-      liveSalesVal: "842,500",
-      liveSalesSub: "$842,500 annual revenue (2026)",
-      ordersVal: "14,800",
+      invoicesVal: "$842,500",
+      invoicesSub: "Annual gross invoiced (2026)",
+      liveSalesVal: "$842,500",
+      liveSalesSub: "Full-year cumulative revenue",
+      ordersVal: "14,800 Orders",
       ordersSub: "99.1% annual order success",
-      wasteVal: "18,400",
-      wasteSub: "HACCP annual food trim 2.18%",
-      eventsVal: "485,000",
-      eventsSub: "Annual kitchen shifts & catering",
+      wasteVal: "$18,400",
+      wasteSub: "HACCP annual food trim",
+      eventsVal: "$291,500",
+      eventsSub: "Annual net profit (2026)",
       inProgress: "12",
       completed: "14,788",
-      varDelivery: "↑ 18,20%",
-      pctDelivery: "↑ 14,80%",
-      varSales: "↑ 24,50%",
-      varOrders: "↑ 19,30%",
-      pctOrders: "↑ 16,40%",
-      varWaste: "↓ 12,50%",
-      pctWaste: "↓ 4,10%",
-      profitPct: "↑ 22,40%",
+      varDelivery: "↑ 18.2%",
+      pctDelivery: "68.9% of sales",
+      varInvoices: "↑ 24.5%",
+      pctInvoices: "99.7% settled",
+      varSales: "↑ 24.5%",
+      varOrders: "↑ 19.3%",
+      pctOrders: "99.1% on-time",
+      varWaste: "↓ 12.5%",
+      pctWaste: "2.18% of COGS",
+      profitPct: "↑ 34.6%",
     },
   }[dateRange];
 
@@ -431,7 +439,7 @@ export default function TemplateAnalyticsGrid({
                   {currentValues.deliveriesVal}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  Total value deliveries
+                  Delivery Revenue · <span className="text-slate-600 dark:text-slate-300 font-medium">{currentValues.deliveriesSub}</span>
                 </div>
               </div>
             </div>
@@ -482,7 +490,7 @@ export default function TemplateAnalyticsGrid({
                   {currentValues.invoicesVal}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  Total value invoices
+                  Invoiced Sales · <span className="text-slate-600 dark:text-slate-300 font-medium">{currentValues.invoicesSub}</span>
                 </div>
               </div>
             </div>
@@ -504,15 +512,15 @@ export default function TemplateAnalyticsGrid({
                 Var to previous period
               </div>
               <div className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
-                <span>{currentValues.varDelivery}</span>
+                <span>{currentValues.varInvoices}</span>
               </div>
             </div>
             <div>
               <div className="text-[10px] font-medium text-slate-400">
-                Percentage of sales
+                Settlement rate
               </div>
               <div className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
-                <span>{currentValues.pctDelivery}</span>
+                <span>{currentValues.pctInvoices}</span>
               </div>
             </div>
           </div>
@@ -538,7 +546,7 @@ export default function TemplateAnalyticsGrid({
                   {currentValues.liveSalesVal}
                 </div>
                 <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                  Total live sales value
+                  {currentValues.liveSalesSub}
                 </div>
               </div>
             </div>
@@ -574,7 +582,7 @@ export default function TemplateAnalyticsGrid({
                   {currentValues.ordersVal}
                 </div>
                 <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                  Total value orders
+                  {currentValues.ordersSub}
                 </div>
               </div>
             </div>
@@ -603,51 +611,51 @@ export default function TemplateAnalyticsGrid({
           </div>
         </div>
 
-        {/* Card 3: Total waste value (soft warm background from image) */}
+        {/* Card 3: Food Waste Cost (clean high-contrast card) */}
         <div
           onClick={() => onNavigateTab && onNavigateTab("product")}
-          className="bg-[#fffbf5] dark:bg-amber-950/20 rounded-3xl p-3.5 sm:p-4 border border-amber-200/70 dark:border-amber-800/40 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col justify-between"
+          className="bg-amber-50/70 dark:bg-slate-900 rounded-3xl p-3.5 sm:p-4 border border-amber-200 dark:border-amber-500/40 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col justify-between"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 flex items-center justify-center shrink-0">
                 <AlertOctagon className="w-4 h-4" />
               </div>
               <div>
                 <div className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   {currentValues.wasteVal}
                 </div>
-                <div className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
-                  Total waste value
+                <div className="text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                  {currentValues.wasteSub}
                 </div>
               </div>
             </div>
 
             <button
               type="button"
-              className="w-6 h-6 rounded-md bg-amber-100/60 dark:bg-amber-900/40 text-amber-600 flex items-center justify-center transition-all shrink-0"
+              className="w-6 h-6 rounded-md bg-amber-100 dark:bg-slate-800 text-amber-700 dark:text-amber-300 flex items-center justify-center transition-all shrink-0"
             >
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-amber-100 dark:border-amber-900/30 text-xs">
+          <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-amber-200/70 dark:border-slate-800 text-xs">
             <div>
-              <div className="text-[9px] text-slate-400">Var to previous period</div>
-              <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 text-[11px]">
+              <div className="text-[9px] text-slate-500 dark:text-slate-400">Var to previous period</div>
+              <div className="font-bold text-emerald-700 dark:text-emerald-400 mt-0.5 text-[11px]">
                 {currentValues.varWaste}
               </div>
             </div>
             <div>
-              <div className="text-[9px] text-slate-400">Percentage of sales</div>
-              <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 text-[11px]">
+              <div className="text-[9px] text-slate-500 dark:text-slate-400">Share of food cost</div>
+              <div className="font-bold text-amber-700 dark:text-amber-300 mt-0.5 text-[11px]">
                 {currentValues.pctWaste}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Card 4: Total events cost */}
+        {/* Card 4: Net Profit & Kitchen Queue */}
         <div
           onClick={() => onNavigateTab && onNavigateTab("station")}
           className="bg-white dark:bg-slate-900 rounded-3xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col justify-between"
@@ -662,7 +670,7 @@ export default function TemplateAnalyticsGrid({
                   {currentValues.eventsVal}
                 </div>
                 <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                  Total events cost
+                  {currentValues.eventsSub}
                 </div>
               </div>
             </div>
@@ -684,7 +692,7 @@ export default function TemplateAnalyticsGrid({
               <div className="text-[9px] text-slate-400 mt-0.5">Completed: <span className="font-bold text-slate-700 dark:text-slate-200">{currentValues.completed}</span></div>
             </div>
             <div>
-              <div className="text-[9px] text-slate-400">Profit</div>
+              <div className="text-[9px] text-slate-400">Net Margin</div>
               <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 text-[11px]">
                 {currentValues.profitPct}
               </div>

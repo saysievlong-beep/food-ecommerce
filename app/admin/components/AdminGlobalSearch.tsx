@@ -585,7 +585,7 @@ export default function AdminGlobalSearch({
             "admin.search_placeholder",
             "Search orders, dishes, reports..."
           )}
-          className="w-full pl-8 sm:pl-9 pr-14 sm:pr-16 py-1.5 sm:py-2 bg-gray-50/80 hover:bg-white focus:bg-white text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 rounded-xl border border-gray-200/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all truncate"
+          className="w-full pl-8 sm:pl-9 pr-14 sm:pr-16 py-1.5 sm:py-2 bg-gray-50/80 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 text-xs sm:text-sm text-gray-800 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400 rounded-xl border border-gray-200/90 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all truncate"
         />
 
         {/* Right Action: Clear Button & Keyboard Shortcut badge */}
@@ -602,7 +602,7 @@ export default function AdminGlobalSearch({
               <X className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-md shadow-2xs pointer-events-none">
+            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-medium text-gray-400 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-md shadow-2xs pointer-events-none">
               ⌘K
             </kbd>
           )}

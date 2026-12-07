@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "flag-icons/css/flag-icons.min.css";
 import "./globals.css";
 import { AuthProvider } from "./context/AuthContext";
 import { OrderProvider } from "./context/OrderContext";
@@ -10,6 +11,9 @@ import FloatingOrderButton from "./components/FloatingOrderButton";
 export const metadata: Metadata = {
   title: "TastyByte - Food & Ordering",
   description: "Delicious chef-crafted food and drinks delivered fresh to your door.",
+  icons: {
+    icon: "/image/logo.png",
+  },
 };
 
 export default function RootLayout({

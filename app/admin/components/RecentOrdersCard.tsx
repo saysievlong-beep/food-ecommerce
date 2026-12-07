@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, ArrowRight, Package, Clock, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, Package } from "lucide-react";
 import { DateRangeFilter } from "./AdminStatCards";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface RecentOrdersCardProps {
   dateRange?: DateRangeFilter;
@@ -15,6 +16,7 @@ export default function RecentOrdersCard({
   onSelectOrder,
   onNavigateOrders,
 }: RecentOrdersCardProps) {
+  const { isKhmer } = useLanguage();
   const [page, setPage] = useState<1 | 2>(1);
 
   // Today Orders (Page 1 & 2)
@@ -382,30 +384,30 @@ export default function RecentOrdersCard({
     dateRange === "today" ? (
       <span className="flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-        Live Feed
+        {isKhmer ? "ផ្សាយផ្ទាល់" : "Live Feed"}
       </span>
     ) : dateRange === "week" ? (
       <span className="px-1.5 py-0.2 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 text-[9px] font-bold">
-        This Week (84 Orders)
+        {isKhmer ? "សប្តាហ៍នេះ (84 ការកុម្ម៉ង់)" : "This Week (84 Orders)"}
       </span>
     ) : dateRange === "month" ? (
       <span className="px-1.5 py-0.2 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 text-[9px] font-bold">
-        This Month (362 Orders)
+        {isKhmer ? "ខែនេះ (362 ការកុម្ម៉ង់)" : "This Month (362 Orders)"}
       </span>
     ) : (
       <span className="px-1.5 py-0.2 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[9px] font-black uppercase tracking-wider border border-emerald-300/80 dark:border-emerald-700/60">
-        This Year 2026 (14.8k Orders)
+        {isKhmer ? "ឆ្នាំ 2026 (14.8k ការកុម្ម៉ង់)" : "This Year 2026 (14.8k Orders)"}
       </span>
     );
 
   const footerText =
     dateRange === "today"
-      ? "3 new awaiting dispatch"
+      ? (isKhmer ? "៣ កំពុងរង់ចាំដឹកជញ្ជូន" : "3 new awaiting dispatch")
       : dateRange === "week"
-      ? "Average kitchen prep time: 14m"
+      ? (isKhmer ? "ពេលវេលាចម្អិនមធ្យម៖ ១៤ នាទី" : "Average kitchen prep time: 14m")
       : dateRange === "month"
-      ? "99.2% on-time fulfillment rate"
-      : "99.1% annual on-time delivery record";
+      ? (isKhmer ? "អត្រាបំពេញទាន់ពេល 99.2%" : "99.2% on-time fulfillment rate")
+      : (isKhmer ? "កំណត់ត្រាដឹកជញ្ជូនទាន់ពេលប្រចាំឆ្នាំ 99.1%" : "99.1% annual on-time delivery record");
 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-all duration-300">
@@ -418,16 +420,16 @@ export default function RecentOrdersCard({
           <div>
             <div className="flex items-center gap-1.5">
               <h3 className="text-xs font-bold text-gray-900 dark:text-white tracking-tight">
-                Recent Orders
+                {isKhmer ? "ការបញ្ជាទិញថ្មីៗ" : "Recent Orders"}
               </h3>
               {headerBadge}
             </div>
             <p className="text-[10px] text-gray-400">
               {dateRange === "today"
-                ? "Latest dine-in & delivery ticket requests"
+                ? (isKhmer ? "ការកុម្ម៉ង់ញ៉ាំក្នុងហាង & ដឹកជញ្ជូនចុងក្រោយ" : "Latest dine-in & delivery ticket requests")
                 : dateRange === "month"
-                ? "Monthly order ledger & high-value bookings"
-                : "Weekly top customer tickets & banquet orders"}
+                ? (isKhmer ? "បញ្ជីការកុម្ម៉ង់ប្រចាំខែ" : "Monthly order ledger & high-value bookings")
+                : (isKhmer ? "ការកុម្ម៉ង់កំពូលប្រចាំសប្តាហ៍" : "Weekly top customer tickets & banquet orders")}
             </p>
           </div>
         </div>
@@ -439,7 +441,7 @@ export default function RecentOrdersCard({
               onClick={onNavigateOrders}
               className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <span>View All</span>
+              <span>{isKhmer ? "មើលទាំងអស់" : "View All"}</span>
               <ArrowRight className="w-3 h-3" />
             </button>
           )}
@@ -532,7 +534,7 @@ export default function RecentOrdersCard({
 
       {/* Footer Info */}
       <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[9px] text-slate-400">
-        <span>Click any order to inspect kitchen ticket &amp; print receipt</span>
+        <span>{isKhmer ? "ចុចលើការកុម្ម៉ង់ណាមួយដើម្បីពិនិត្យវិក្កយបត្រ" : "Click any order to inspect kitchen ticket & print receipt"}</span>
         <span className="font-bold text-emerald-700 dark:text-emerald-400 font-mono">
           {footerText}
         </span>

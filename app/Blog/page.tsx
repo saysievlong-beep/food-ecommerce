@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   Share2,
 } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
 
 export type BlogItem = {
   id: string;
@@ -221,6 +222,7 @@ const BLOG_ITEMS: BlogItem[] = [
     readTime: "4 min",
     rating: 4.8,
     reviews: 53,
+    tag: "Plant Based",
     imageUrl:
       "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=80",
     fullStory: [
@@ -321,6 +323,242 @@ const CATEGORIES = [
   "Desserts",
 ];
 
+const CATEGORY_KH: Record<string, string> = {
+  all: "ទាំងអស់",
+  pizza: "ភីហ្សា",
+  burgers: "ប៊ឺហ្គឺ",
+  sushi: "ស៊ូស៊ី",
+  soups: "ស៊ុប",
+  salads: "សាឡាត់",
+  vegan: "ម្ហូបបួស",
+  drinks: "ភេសជ្ជៈ",
+  desserts: "បង្អែម",
+};
+
+const BLOG_ITEMS_KH: Record<string, Partial<BlogItem>> = {
+  b1: {
+    title: "សិល្បៈនៃការធ្វើម្សៅភីហ្សាផ្អាប់ ៤៨ ម៉ោង",
+    excerpt:
+      "ស្វែងយល់ពីអាថ៌កំបាំងនៃការផ្អាប់ម្សៅបែបអ៊ីតាលី ដើម្បីទទួលបានសំបកភីហ្សាស្រួយស្រាល មានពពុះ និងរសជាតិឈ្ងុយឆ្ងាញ់បំផុត។",
+    author: "មេចុងភៅ Marco Rossi",
+    authorRole: "អ្នកជំនាញធ្វើភីហ្សាអ៊ីតាលី",
+    readTime: "៥ នាទី",
+    tag: "ពេញនិយម",
+    fullStory: [
+      "នៅហាងភីហ្សាប្រពៃណីរបស់ទីក្រុង Naples សំបកភីហ្សាដ៏អស្ចារ្យមិនអាចធ្វើបានក្នុងរយៈពេលប៉ុន្មានម៉ោងនោះទេ—វាទាមទារការថែទាំយ៉ាងយកចិត្តទុកដាក់ជាច្រើនថ្ងៃ។ តាមរយៈការផ្អាប់ម្សៅត្រជាក់រយៈពេល ៤៨ ម៉ោងពេញក្នុងទូរទឹកកក មេដំបែធម្មជាតិនឹងបំបែកម្សៅស្មុគស្មាញទៅជាជាតិស្ករធម្មជាតិ បង្កើតបានជាពពុះខ្យល់តូចៗ និងសាច់ម្សៅទន់ស្រាល ងាយស្រួលរំលាយ។",
+      "ការជ្រើសរើសម្សៅគឺជារឿងសំខាន់បំផុត។ ម្សៅ Tipo 00 របស់អ៊ីតាលីដែលមានជាតិប្រូតេអ៊ីនខ្ពស់ រួមផ្សំជាមួយកម្រិតជាតិទឹក ៦៨% អនុញ្ញាតឱ្យសរសៃ gluten លាតសន្ធឹងស្តើងដូចក្រដាស ខណៈពេលដែលរក្សាបាននូវភាពរឹងមាំនៅក្នុងឡដុតអុសកម្តៅខ្ពស់ ៩០០°F (ប្រហែល ៤៨០°C)។",
+      "លាបពីលើដោយទឹកប៉េងប៉ោះកិនស្រស់ San Marzano D.O.P. បន្ថែមឈីសក្របី mozzarella ស្រស់នៅពាក់កណ្តាលពេលដុតដើម្បីការពារកុំឱ្យសើមខ្លាំង ហើយបញ្ចប់ដោយស្លឹកជីរក្រអូបស្រស់ និងប្រេងអូលីវ Sicilian ចម្រាញ់ត្រជាក់។",
+    ],
+    keyTips: [
+      "រក្សាការផ្អាប់ក្នុងកម្តៅត្រជាក់៖ ៤°C ទៅ ៦°C ជួយបង្កើតរសជាតិយឺតៗដោយមិនធ្វើឱ្យម្សៅជូរជ្រុល។",
+      "កុំប្រើទ្រនាប់កិនម្សៅ៖ ការពន្លាតម្សៅដោយដៃជួយរក្សាពពុះឧស្ម័នកាបូនិចទាំងអស់ដែលជាប់ក្នុងម្សៅ។",
+      "កម្តៅថ្មដុតនំជាមុនយ៉ាងតិច ៤៥ នាទីនៅសីតុណ្ហភាពអតិបរមារបស់ឡ។",
+    ],
+    ingredients: [
+      "ម្សៅអ៊ីតាលី Tipo 00 ចំនួន ៥០០ ក្រាម",
+      "ទឹកត្រជាក់ចម្រោះ ៣៤០ មីលីលីត្រ (សំណើម ៦៨%)",
+      "អំបិលសមុទ្រម៉ត់ ១២ ក្រាម",
+      "មេដំបែស្ងួត ២ ក្រាម",
+      "ប៉េងប៉ោះ San Marzano & ឈីសក្របី mozzarella ស្រស់",
+    ],
+  },
+  b2: {
+    title: "ជំនាញធ្វើប៊ឺហ្គឺសាច់គោ Wagyu សំបកស្រួយឈ្ងុយឆ្ងាញ់",
+    excerpt:
+      "សីតុណ្ហភាពខ្ទះដែកជាក់លាក់ បច្ចេកទេសសង្កត់សាច់ និងពេលវេលារំលាយឈីសសម្រាប់ប៊ឺហ្គឺដ៏ល្បីល្បាញ។",
+    author: "មេចុងភៅ Alex Rivera",
+    authorRole: "ប្រធានចុងភៅជំនាញអាំង",
+    readTime: "៤ នាទី",
+    tag: "ជម្រើសចុងភៅ",
+    fullStory: [
+      "អាថ៌កំបាំងនៅពីក្រោយប៊ឺហ្គឺ smash ដ៏ឈ្ងុយឆ្ងាញ់ គឺប្រតិកម្ម Maillard—ដែលជាប្រតិកម្មគីមីរវាងអាស៊ីតអាមីណូ និងជាតិស្ករបង្កើតបានជាសំបកក្រៀមពណ៌ត្នោតឈ្ងុយឆ្ងាញ់ និងមានរសជាតិឆ្ងាញ់ជ្រៅ។",
+      "ជំនួសឱ្យការសង្កត់ថ្នមៗ អ្នកត្រូវប្រើកម្លាំងសង្កត់ចុះក្រោមយ៉ាងខ្លាំងក្នុងរយៈពេល ៣០ វិនាទីដំបូងលើខ្ទះដែកក្តៅខ្លាំង (ប្រហែល ៤៥០°F / ២៣០°C)។ វិធីនេះជួយរក្សាទឹកសាច់ធម្មជាតិនៅខាងក្នុង ខណៈពេលដែលបង្កើតគែមសាច់ស្រួយយ៉ាងល្អឥតខ្ចោះ។",
+      "ដាក់ឈីស cheddar ភ្លាមៗ រួចគ្របគម្របដែករយៈពេល ២០ វិនាទីដើម្បីឱ្យចំហាយទឹករំលាយឈីស ហើយរៀបចំដាក់លើនំប៉័ង brioche អាំងប៊័រ និងខ្ទឹមបារាំងចៀនរំលាយ។",
+    ],
+    keyTips: [
+      "ប្រើសាច់គោ Wagyu កិនសមាមាត្រខ្លាញ់ ៨០/២០ ឬ ៧៥/២៥ ដើម្បីទទួលបានតុល្យភាពជាតិខ្លាញ់ល្អបំផុត។",
+      "សង្កត់តែម្តងគត់៖ ការសង្កត់បន្ទាប់ពី ៣០ វិនាទីដំបូងនឹងច្របាច់ទឹកសាច់ដ៏មានតម្លៃចេញអស់។",
+      "ប្រើក្រដាសដុតនំទ្រាប់នៅចន្លោះឧបករណ៍សង្កត់ និងសាច់ដើម្បីកុំឱ្យជាប់។",
+    ],
+    ingredients: [
+      "សាច់គោ Wagyu កិន ១៦០ ក្រាម (ចែកជាពីរដុំត្រជាក់ ដុំនីមួយៗ ៨០ ក្រាម)",
+      "បន្ទះឈីស cheddar ចាស់ ២ បន្ទះ",
+      "នំប៉័ងប៊ឺហ្គឺ brioche ១ អាំងជាមួយប៊័រ ghee",
+      "ទឹកជ្រលក់ខ្ទឹមសអាំង aioli & ត្រសក់ជ្រក់ហាន់ស្តើងៗ",
+    ],
+  },
+  b3: {
+    title: "បច្ចេកទេសកាត់សាច់ត្រីសាលម៉ុន & ត្រីធូណា Bluefin Sashimi",
+    excerpt:
+      "ការជ្រើសរើសដុំសាច់ត្រីស្រស់កម្រិតស៊ូស៊ី មុំកាំបិតច្បាស់លាស់ និងសោភ័ណភាពតុបតែងតាមបែបជប៉ុន។",
+    author: "Kenji Takahashi",
+    authorRole: "មេចុងភៅជាន់ខ្ពស់ផ្នែកស៊ូស៊ី",
+    readTime: "៦ នាទី",
+    tag: "ពេញនិយម",
+    fullStory: [
+      "នៅក្នុងទស្សនវិជ្ជាស៊ូស៊ីបែប Edomae ជំនាញកាំបិតត្រូវបានគេគោរពដូចជាការនេសាទត្រីផ្ទាល់ដែរ។ ការកាត់ទាញតែមួយដងដោយមិនអារចុះឡើង—ដោយប្រើកាំបិត Yanagiba ផ្លែម្ខាង—ធានាបាននូវការកាត់កោសិកាស្អាត ដែលរក្សាជាតិខ្លាញ់ធម្មជាតិ និងសភាពរលោងពេលទទួលទាន។",
+      "ការគ្រប់គ្រងសីតុណ្ហភាពគឺមានសារៈសំខាន់ខ្លាំង។ ត្រីត្រូវរក្សាទុកលើទឹកកកកិនរហូតដល់ប៉ុន្មានវិនាទីមុនពេលកាត់ រួចទើបយកមកទុកឱ្យត្រជាក់ល្មមមុនទទួលទាន ដើម្បីបញ្ចេញក្លិន និងរសជាតិដ៏សម្បូរបែប។",
+      "ទទួលទានជាមួយវ៉ាសាប៊ីស្រស់កោសពីដើម និងទឹកស៊ីអ៊ីវ Nikiri ពិសេសដែលបានលាបថ្នមៗលើផ្ទៃសាច់ត្រី។",
+    ],
+    keyTips: [
+      "កាត់បញ្ច្រាសសរសៃសាច់ក្នុងមុំ ៤៥ ដឺក្រេ ដើម្បីទទួលបានសាច់ត្រីទន់រលាយក្នុងមាត់។",
+      "កុំត្រាំស៊ូស៊ីក្នុងទឹកស៊ីអ៊ីវយូរ៖ គ្រាន់តែជ្រលក់ចុងសាច់ត្រីបន្តិច ដើម្បីរក្សារសជាតិធម្មជាតិដ៏ឆ្ងាញ់។",
+      "ទទួលទានខ្ញីជ្រក់ (gari) បន្តិចដើម្បីសម្អាតរសជាតិក្នុងមាត់ មុនពេលប្តូរទៅញ៉ាំត្រីប្រភេទផ្សេង។",
+    ],
+    ingredients: [
+      "សាច់ត្រីសាលម៉ុន King Salmon កម្រិត Sashimi ២០០ ក្រាម",
+      "សាច់ត្រីធូណា Bluefin Akami ១៥០ ក្រាម",
+      "មើមវ៉ាសាប៊ីស្រស់កោសថ្មីៗ",
+      "ទឹកស៊ីអ៊ីវ Nikiri ពិសេសប្រចាំហាង",
+    ],
+  },
+  b4: {
+    title: "ស៊ុបតុងកុតស៊ូរម្ងាស់យឺតៗ៖ អាថ៌កំបាំងទឹកស៊ុប ២០ ម៉ោង",
+    excerpt:
+      "របៀបដែលការរំលាយខូឡាជែន និងខួរឆ្អឹងបង្កើតបានជាទឹកស៊ុបជ្រូកខាប់ សម្បូររសជាតិ umami ដែលអ្នកចូលចិត្តនៅហាងរ៉ាមេនកំពូលៗ។",
+    author: "មេចុងភៅ Kenji Sato",
+    authorRole: "អ្នកឯកទេសខាងមីរ៉ាមេន",
+    readTime: "៧ នាទី",
+    tag: "រូបមន្តសម្ងាត់",
+    fullStory: [
+      "ទឹកស៊ុបមីរ៉ាមេន Tonkotsu គឺជាស្នាដៃធ្វើម្ហូបដែលទាមទារការអត់ធ្មត់ខ្ពស់។ ផ្ទុយពីស៊ុបបារាំងដែលត្រូវការរម្ងាស់ភ្លើងតិចៗ ស៊ុប Tonkotsu ពិតប្រាកដរបស់ទីក្រុង Fukuoka ទាមទារការដាំពុះខ្លាំងជាប់រហូតលើសពី ១៨ ទៅ ២០ ម៉ោង។",
+      "កម្តៅខ្ពស់នេះជួយកូរច្របល់ខ្លាញ់ជ្រូក និងខូឡាជែនដែលរលាយចេញពីឆ្អឹងជាមួយទឹក ដោយបំប្លែងទឹកថ្លាទៅជាទឹកស៊ុបពណ៌សខាប់ដូចទឹកដោះគោ ដែលមានរសជាតិដិតជាប់មាត់។",
+      "តុល្យភាពរសជាតិជាមួយទឹកជ្រលក់ shoyu tare និងបន្ថែមសាច់ជ្រូកបីជាន់ចម្អិនយឺតៗ chashu ស្លឹកខ្ទឹមស្រស់ និងស៊ុតត្រាំ ajitsuke tamago។",
+    ],
+    keyTips: [
+      "ស្រឡោះឆ្អឹងខួរជ្រូកក្នុងទឹកពុះរយៈពេល ១៥ នាទីជាមុន ដើម្បីជម្រះជាតិកខ្វក់ចេញ ធ្វើឱ្យទឹកស៊ុបមានក្លិនឈ្ងុយបរិសុទ្ធ។",
+      "រក្សាការដាំពុះខ្លាំងជានិច្ច ដើម្បីឱ្យជាតិខ្លាញ់ និងទឹកស៊ុបកូរបញ្ចូលគ្នាល្អ។",
+      "ត្រងតាមកន្ត្រងសំណាញ់ល្អិត tamis មុនពេលដួសដាក់ចាន ដើម្បីទទួលបានទឹកស៊ុបរលោងទន់ដូចសូត្រ។",
+    ],
+    ingredients: [
+      "ឆ្អឹងខួរ និងឆ្អឹងជើងជ្រូក ២ គីឡូក្រាម",
+      "ខ្ទឹមស ១ ម៉ើម & មើមខ្ញីហាន់ស្តើងៗ",
+      "សារាយសមុទ្រ Kombu dashi & មូលដ្ឋានទឹកជ្រលក់ផ្សិត shiitake",
+      "សរសៃមីរ៉ាមេនស្រស់ធ្វើដោយដៃ",
+    ],
+  },
+  b5: {
+    title: "ចានអាហារសរីរាង្គ៖ តុល្យភាពរសជាតិ និងអាហារូបត្ថម្ភ",
+    excerpt:
+      "ការរួមបញ្ចូលគ្នារវាងគ្រាប់ធញ្ញជាតិអាំង បន្លែបៃតងស្រួយ និងទឹកជ្រលក់ក្រូចឆ្មារចម្រាញ់ត្រជាក់សម្រាប់អាហារថ្ងៃត្រង់ដ៏មានសុខភាពល្អ។",
+    author: "Elena Rostova",
+    authorRole: "អ្នកឯកទេសអាហារូបត្ថម្ភធ្វើម្ហូប",
+    readTime: "៤ នាទី",
+    tag: "សុខភាព",
+    fullStory: [
+      "ការបង្កើតចានធញ្ញជាតិដែលសំបូរជីវជាតិ គឺជាការអនុវត្តដើម្បីរក្សាតុល្យភាពនៃវាយនភាព និងសារធាតុចិញ្ចឹមសំខាន់ៗ។ ចាប់ផ្តើមដោយគ្រឹះនៃគ្រាប់ quinoa ៣ ពណ៌ក្តៅៗ និងស្លឹកស្ពៃខៀវ Tuscan kale ដែលបានច្របាច់ថ្នមៗ។",
+      "រៀបចំស្រទាប់បន្លែអាំងសំបូរជីវជាតិ—ដូចជាល្ពៅការ៉ាមែល សណ្តែក chickpeas រសជាតិម្ទេសប្លោក និងមើមឆៃថាវក្រហម—សម្រាប់កាបូអ៊ីដ្រាតស្មុគស្មាញ និងថាមពលយូរអង្វែង។",
+      "បញ្ចប់ដោយខ្លាញ់ល្អពីផ្លែបឺរ Haas ហាន់ស្តើងៗ និងស្រោចទឹកជ្រលក់ល្ង tahini ក្រូចឆ្មារចម្រាញ់ត្រជាក់។",
+    ],
+    keyTips: [
+      "ច្របាច់ស្លឹកស្ពៃ kale ជាមួយប្រេងអូលីវមួយតំណក់ និងអំបិលសមុទ្របន្តិចរយៈពេល ២ នាទីដើម្បីឱ្យសរសៃបន្លែទន់ស្រួលញ៉ាំ។",
+      "លីងគ្រាប់ quinoa ដែលចម្អិនរួចក្នុងខ្ទះស្ងួតបន្តិច ដើម្បីទទួលបានក្លិនឈ្ងុយស្រួយ។",
+      "ទុកទឹកជ្រលក់ដាច់ដោយឡែករហូតដល់ពេលទទួលទាន ដើម្បីរក្សាភាពស្រួយរបស់បន្លែ។",
+    ],
+    ingredients: [
+      "គ្រាប់ quinoa សរីរាង្គចម្អិនរួច ១ ពែង",
+      "ស្ពៃ Tuscan Lacinato kale ១ បាច់",
+      "ដំឡូងជ្វាអាំងកាត់ជាដុំៗ ១ មើម",
+      "ទឹកជ្រលក់ល្ង tahini ក្រូចឆ្មារ & គ្រាប់ល្ពៅលីង",
+    ],
+  },
+  b6: {
+    title: "អាហាររុក្ខជាតិ ១០០%៖ ចានតៅហ៊ូស្រួយល្ង",
+    excerpt:
+      "គន្លឹះសង្កត់និងដុតនំដែលបំប្លែងតៅហ៊ូសរីរាង្គទៅជាដុំតៅហ៊ូស្រួយខ្លាំង សំបូរប្រូតេអ៊ីនជាមួយទឹកជ្រលក់ tamari ផ្អែមឈ្ងុយ។",
+    author: "Sarah Lin",
+    authorRole: "ចុងភៅជំនាញអាហាររុក្ខជាតិ",
+    readTime: "៤ នាទី",
+    tag: "បួស",
+    fullStory: [
+      "មនុស្សជាច្រើនតែងយល់ច្រឡំថាតៅហ៊ូគ្មានរសជាតិ ប៉ុន្តែជាមួយនឹងបច្ចេកទេសត្រឹមត្រូវ វានឹងក្លាយទៅជាស្រួយខ្លាំងនៅខាងក្រៅ ខណៈពេលដែលនៅតែទន់ល្មើយនៅខាងក្នុង។",
+      "អាថ៌កំបាំងគឺការសង្កត់តៅហ៊ូស្វិតឱ្យអស់ជាតិទឹករយៈពេល ៣០ នាទី ប្រឡាក់ជាមួយម្សៅពោត និងប្រេងល្ងក្រអូប រួចដុតនំនៅសីតុណ្ហភាព ៤២៥°F រហូតដល់ឡើងពណ៌មាស។",
+      "ច្របល់តៅហ៊ូក្តៅៗភ្លាមៗជាមួយទឹកជ្រលក់ខ្ញី ខ្ទឹមស ទឹកស៊ីអ៊ីវ tamari និងទឹកស៊ីរ៉ូ maple ដើម្បីឱ្យសំបកស្រួយស្រោបដោយរសជាតិឈ្ងុយឆ្ងាញ់គ្រប់ជ្រុង។",
+    ],
+    keyTips: [
+      "ការសង្កត់ជម្រះជាតិទឹកគឺចាំបាច់បំផុត៖ ជាតិទឹកតិចធ្វើឱ្យស្រូបកម្តៅបានល្អ និងសំបកស្រួយជាងមុន។",
+      "ការប្រឡាក់ម្សៅពោតជួយបង្កើតស្រទាប់ការពារដែលរក្សាសំណើមនៅខាងក្នុង។",
+      "បន្ថែមទឹកជ្រលក់នៅនាទីចុងក្រោយ ដើម្បីកុំឱ្យសំបកក្រៅបាត់បង់ភាពស្រួយ។",
+    ],
+    ingredients: [
+      "តៅហ៊ូស្វិតសរីរាង្គ ៤០០ ក្រាម",
+      "ម្សៅពោតសរីរាង្គ ២ ស្លាបព្រាបាយ",
+      "ប្រេងល្ងខ្មៅលីង ១ ស្លាបព្រាបាយ",
+      "ទឹកជ្រលក់ខ្ញី Tamari & សណ្តែក edamame ស្ងោរ",
+    ],
+  },
+  b7: {
+    title: "តែបៃតង Uji Matcha ពិសេស៖ ពីកសិដ្ឋានមកដល់កែវ",
+    excerpt:
+      "ស្វែងយល់ពីការប្រមូលផលតែបៃតងក្នុងម្លប់នៅក្យូតូ និងរបៀបឆុងឡាតេទឹកកកដ៏ទន់ក្រអូបជាមួយទឹកដោះគោ oat milk។",
+    author: "Sarah Lin",
+    authorRole: "អ្នកឯកទេសភេសជ្ជៈ",
+    readTime: "៣ នាទី",
+    tag: "ពេញនិយម",
+    fullStory: [
+      "ម្សៅតែបៃតងកម្រិតពិធីបុណ្យត្រូវបានដាំដុះដោយប្រើវិធីសាស្ត្របុរាណហៅថា 'tana' ដោយគ្របគុម្ពោតតែនៅ Uji ក្យូតូ ឱ្យផុតពីពន្លឺព្រះអាទិត្យផ្ទាល់រយៈពេល ៣ សប្តាហ៍មុនការប្រមូលផលរដូវផ្ការីក។",
+      "វិធីនេះធ្វើឱ្យស្លឹកតែផលិតសារធាតុ L-theanine យ៉ាងបរិបូរណ៍ និងសារធាតុក្លរ៉ូភីលពណ៌បៃតងស្រស់ ដែលផ្តល់នូវរសជាតិផ្អែមធម្មជាតិ រសជាតិ umami ឈ្ងុយឆ្ងាញ់ដោយគ្មានរសជាតិចត់។",
+      "នៅពេលវាយដោយដងឫស្សី chasen ១០០ ធ្មេញ ក្នុងចលនាអក្សរ 'W' នៅកម្តៅ ៨០°C វានឹងបង្កើតពពុះខ្យល់តូចៗទន់ដូចក្រែម ដែលសមស្របបំផុតជាមួយទឹកកក និងទឹកដោះគោ oat milk របស់ barista។",
+    ],
+    keyTips: [
+      "កុំប្រើទឹកក្តៅពុះខ្លាំង៖ ទឹកក្តៅលើសពី ៨០°C នឹងធ្វើឱ្យឆេះសារធាតុ catechins របស់តែ និងបង្កឱ្យមានរសជាតិចត់។",
+      "រែងម្សៅ matcha តាមកន្ត្រងល្អិត ដើម្បីបំបែកកម្ទេចកុំឱ្យកកដុំ មុនពេលចាក់ទឹក។",
+      "វាយឱ្យលឿនក្នុងចលនា zigzag 'W' ជាជាងការកូរជារង្វង់។",
+    ],
+    ingredients: [
+      "ម្សៅតែបៃតង Uji matcha កម្រិតពិធីបុណ្យ ២.៥ ក្រាម",
+      "ទឹកចម្រោះ ៦០ មីលីលីត្រ នៅសីតុណ្ហភាព ៧៥°C - ៨០°C",
+      "ទឹកដោះគោ barista oat milk ដ៏ឈ្ងុយឆ្ងាញ់ ១៨០ មីលីលីត្រ",
+      "ទឹកឃ្មុំសរីរាង្គ agave nectar ១ ស្លាបព្រាកាហ្វេ",
+    ],
+  },
+  b8: {
+    title: "នំ Tiramisu បែបប្រពៃណី Treviso គ្មានក្រែមខាប់",
+    excerpt:
+      "ហេតុអ្វីបានជាចុងភៅនំអ៊ីតាលីពិតប្រាកដប្រើតែពងក្រហម, mascarpone, នំ Savoiardi និងកាហ្វេ espresso ជាមួយកាកាវ។",
+    author: "មេចុងភៅ Marco Rossi",
+    authorRole: "មេចុងភៅនំជំនាញ",
+    readTime: "៥ នាទី",
+    tag: "បុរាណ",
+    fullStory: [
+      "មានប្រភពចេញពីទីក្រុង Treviso ប្រទេសអ៊ីតាលីនៅចុងទសវត្សរ៍ឆ្នាំ ១៩៦០ នំ Tiramisu បែបប្រពៃណីពិតប្រាកដពឹងផ្អែកលើការកូរច្របល់ពងក្រហមស្រស់ ស្ករសម៉ត់ និងឈីស mascarpone អ៊ីតាលី—មិនដែលប្រើក្រែមខាប់ whipped cream ឡើយ។",
+      "នំស្រួយ Savoiardi ladyfingers ត្រូវបានជ្រលក់យ៉ាងលឿនត្រឹមតែ ១.៥ វិនាទីក្នុងកាហ្វេ espresso ក្តៅៗគ្មានជាតិស្ករ ដើម្បីឱ្យស្រូបក្លិនកាហ្វេក្រអូបដោយមិនធ្វើឱ្យនំរលួយ។",
+      "រៀបជាស្រទាប់ៗ និងក្លាសេក្នុងទូរទឹកកកយ៉ាងតិច ៨ ម៉ោង ដើម្បីឱ្យរសជាតិកាហ្វេ និងក្រែមចូលគ្នាយ៉ាងល្អឥតខ្ចោះ រួចរោយម្សៅកាកាវខ្មៅ Valrhona ពីលើមុនពេលកាត់ទទួលទាន។",
+    ],
+    keyTips: [
+      "បច្ចេកទេសជ្រលក់លឿន៖ ប្រមៀលនំ ladyfingers ក្នុងកាហ្វេ espresso មួយចលនាយ៉ាងលឿន (អតិបរមា ១-២ វិនាទី)។",
+      "ទុកក្នុងទូរទឹកកក ៨-១២ ម៉ោង ដើម្បីឱ្យក្រែម mascarpone រឹងទន់ល្មមយ៉ាងល្អឥតខ្ចោះ។",
+      "រោយម្សៅកាកាវតែនៅមុនពេលទទួលទាន ដើម្បីកុំឱ្យស្រូបជាតិសំណើម។",
+    ],
+    ingredients: [
+      "ឈីសអ៊ីតាលី Galbani Mascarpone ៥០០ ក្រាម",
+      "ពងមាន់ក្រហមស្រស់ ៤ វាយជាមួយស្ករស ១០០ ក្រាម",
+      "នំស្រួយ Savoiardi ladyfinger ២៤ នំ",
+      "កាហ្វេ espresso អ៊ីតាលីឆុងស្រស់ ៣០០ មីលីលីត្រ",
+      "ម្សៅកាកាវខ្មៅ Dutch-process សម្រាប់រោយពីលើ",
+    ],
+  },
+};
+
+function getLocalizedBlogItem(item: BlogItem, isKhmer: boolean): BlogItem {
+  if (!isKhmer) return item;
+  const kh = BLOG_ITEMS_KH[item.id];
+  if (!kh) return item;
+  return {
+    ...item,
+    title: kh.title || item.title,
+    excerpt: kh.excerpt || item.excerpt,
+    category: CATEGORY_KH[item.categoryId] || item.category,
+    author: kh.author || item.author,
+    authorRole: kh.authorRole || item.authorRole,
+    readTime: kh.readTime || item.readTime,
+    tag: kh.tag || item.tag,
+    fullStory: kh.fullStory || item.fullStory,
+    keyTips: kh.keyTips || item.keyTips,
+    ingredients: kh.ingredients || item.ingredients,
+  };
+}
+
 // Detail Modal Dialog for reading full blog story
 function StoryDetailModal({
   item,
@@ -329,8 +567,11 @@ function StoryDetailModal({
   item: BlogItem;
   onClose: () => void;
 }) {
+  const { isKhmer } = useLanguage();
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const localizedItem = getLocalizedBlogItem(item, isKhmer);
 
   // Close on Esc key
   useEffect(() => {
@@ -360,8 +601,8 @@ function StoryDetailModal({
         {/* Header Media / Image */}
         <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-gray-200 shrink-0">
           <img
-            src={item.imageUrl}
-            alt={item.title}
+            src={localizedItem.imageUrl}
+            alt={localizedItem.title}
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/30" />
@@ -369,13 +610,13 @@ function StoryDetailModal({
           {/* Top Modal Controls */}
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              {item.tag && (
+              {localizedItem.tag && (
                 <span className="bg-emerald-600/95 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full shadow-xs">
-                  {item.tag}
+                  {localizedItem.tag}
                 </span>
               )}
               <span className="bg-black/50 backdrop-blur-md text-gray-100 text-xs font-semibold px-3 py-1 rounded-full border border-white/20">
-                {item.category}
+                {localizedItem.category}
               </span>
             </div>
 
@@ -383,7 +624,7 @@ function StoryDetailModal({
               <button
                 type="button"
                 onClick={() => setIsBookmarked(!isBookmarked)}
-                className={`p-2 rounded-full backdrop-blur-md transition-transform active:scale-90 ${
+                className={`p-2 rounded-full backdrop-blur-md transition-transform active:scale-90 cursor-pointer ${
                   isBookmarked
                     ? "bg-rose-50 text-rose-500 shadow-sm"
                     : "bg-white/80 text-gray-700 hover:bg-white hover:text-rose-500"
@@ -399,7 +640,7 @@ function StoryDetailModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-full bg-white/80 hover:bg-white text-gray-800 backdrop-blur-md transition-colors shadow-xs"
+                className="p-2 rounded-full bg-white/80 hover:bg-white text-gray-800 backdrop-blur-md transition-colors shadow-xs cursor-pointer"
                 aria-label="Close modal"
               >
                 <X size={18} />
@@ -410,12 +651,14 @@ function StoryDetailModal({
           {/* Bottom Title on Image */}
           <div className="absolute bottom-4 left-5 right-5 text-white">
             <div className="flex items-center gap-2 text-xs text-emerald-300 font-semibold mb-1">
-              <span>{item.readTime} read</span>
+              <span>
+                {localizedItem.readTime} {isKhmer ? "អាន" : "read"}
+              </span>
               <span>•</span>
-              <span>{item.date}</span>
+              <span>{localizedItem.date}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold leading-snug">
-              {item.title}
+              {localizedItem.title}
             </h2>
           </div>
         </div>
@@ -426,26 +669,28 @@ function StoryDetailModal({
           <div className="flex items-center justify-between p-3.5 bg-gray-50 rounded-2xl border border-gray-100">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm">
-                {item.author.charAt(0)}
+                {localizedItem.author.charAt(0)}
               </div>
               <div>
                 <h4 className="font-bold text-gray-900 text-xs sm:text-sm">
-                  {item.author}
+                  {localizedItem.author}
                 </h4>
-                <p className="text-[11px] text-gray-500">{item.authorRole}</p>
+                <p className="text-[11px] text-gray-500">{localizedItem.authorRole}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-1 text-xs text-amber-500 font-bold bg-amber-50 px-3 py-1 rounded-xl border border-amber-200">
               <Star size={14} className="fill-amber-400 text-amber-400" />
-              <span>{item.rating.toFixed(1)}</span>
-              <span className="text-gray-400 font-normal">({item.reviews})</span>
+              <span>{localizedItem.rating.toFixed(1)}</span>
+              <span className="text-gray-400 font-normal">
+                ({localizedItem.reviews} {isKhmer ? "ការអាន" : "reads"})
+              </span>
             </div>
           </div>
 
           {/* Full Story Paragraphs */}
           <div className="space-y-3.5">
-            {item.fullStory.map((paragraph, idx) => (
+            {localizedItem.fullStory.map((paragraph, idx) => (
               <p key={idx} className="text-gray-700">
                 {paragraph}
               </p>
@@ -453,14 +698,18 @@ function StoryDetailModal({
           </div>
 
           {/* Ingredients box if available */}
-          {item.ingredients && item.ingredients.length > 0 && (
+          {localizedItem.ingredients && localizedItem.ingredients.length > 0 && (
             <div className="p-5 bg-slate-50 rounded-2xl border border-gray-200">
               <h4 className="font-bold text-gray-900 text-xs sm:text-sm flex items-center gap-2 mb-3">
                 <Utensils size={16} className="text-emerald-600" />
-                <span>Key Ingredients &amp; Recipe Ratios</span>
+                <span>
+                  {isKhmer
+                    ? "គ្រឿងផ្សំសំខាន់ៗ & សមាមាត្ររូបមន្ត"
+                    : "Key Ingredients & Recipe Ratios"}
+                </span>
               </h4>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-600">
-                {item.ingredients.map((ing, i) => (
+                {localizedItem.ingredients.map((ing, i) => (
                   <li key={i} className="flex items-center gap-2">
                     <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
                     <span>{ing}</span>
@@ -474,10 +723,10 @@ function StoryDetailModal({
           <div className="p-5 bg-gradient-to-br from-emerald-50 to-teal-50/60 rounded-2xl border border-emerald-200/80">
             <h4 className="font-bold text-emerald-950 text-xs sm:text-sm flex items-center gap-2 mb-2.5">
               <Lightbulb size={16} className="text-amber-500 shrink-0" />
-              <span>Chef&apos;s Golden Tips</span>
+              <span>{isKhmer ? "គន្លឹះមាសរបស់ចុងភៅ" : "Chef's Golden Tips"}</span>
             </h4>
             <ul className="space-y-1.5 text-xs text-emerald-900">
-              {item.keyTips.map((tip, i) => (
+              {localizedItem.keyTips.map((tip, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="text-emerald-600 font-bold">•</span>
                   <span>{tip}</span>
@@ -492,18 +741,30 @@ function StoryDetailModal({
           <button
             type="button"
             onClick={handleShare}
-            className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 transition-colors cursor-pointer"
           >
             <Share2 size={14} />
-            <span>{copied ? "Link Copied! ✓" : "Share Story"}</span>
+            <span>
+              {copied
+                ? isKhmer
+                  ? "បានចម្លងតំណភ្ជាប់! ✓"
+                  : "Link Copied! ✓"
+                : isKhmer
+                ? "ចែករំលែកអត្ថបទ"
+                : "Share Story"}
+            </span>
           </button>
 
           <div className="flex items-center gap-2">
             <Link
               href={`/Food?category=${item.categoryId}`}
-              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors active:scale-95 cursor-pointer"
             >
-              <span>Order {item.category} Menu</span>
+              <span>
+                {isKhmer
+                  ? `កុម្ម៉ង់មុខម្ហូប ${localizedItem.category}`
+                  : `Order ${item.category} Menu`}
+              </span>
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -523,8 +784,11 @@ function BlogPictureCard({
   onRead: (item: BlogItem) => void;
   index?: number;
 }) {
+  const { isKhmer } = useLanguage();
+  const localizedItem = getLocalizedBlogItem(item, isKhmer);
+
   const [isLiked, setIsLiked] = useState(false);
-  const [imgSrc, setImgSrc] = useState(item.imageUrl);
+  const [imgSrc, setImgSrc] = useState(localizedItem.imageUrl);
   const FALLBACK_IMAGE =
     "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
 
@@ -537,8 +801,8 @@ function BlogPictureCard({
       {/* Top Media / Picture Section */}
       <div className="relative h-52 w-full overflow-hidden bg-gray-200">
         <img
-          src={imgSrc || item.imageUrl}
-          alt={item.title}
+          src={imgSrc || localizedItem.imageUrl}
+          alt={localizedItem.title}
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => {
@@ -553,13 +817,13 @@ function BlogPictureCard({
         {/* Top Badges: Tag & Category */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {item.tag && (
+            {localizedItem.tag && (
               <span className="inline-flex items-center rounded-full bg-emerald-600/90 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
-                {item.tag}
+                {localizedItem.tag}
               </span>
             )}
             <span className="inline-flex items-center rounded-full bg-black/50 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-gray-100 border border-white/10">
-              {item.category}
+              {localizedItem.category}
             </span>
           </div>
 
@@ -570,7 +834,7 @@ function BlogPictureCard({
               e.stopPropagation();
               setIsLiked(!isLiked);
             }}
-            className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-90 ${
+            className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-90 cursor-pointer ${
               isLiked
                 ? "bg-rose-50 text-rose-500 shadow-sm"
                 : "bg-white/80 text-gray-700 hover:bg-white hover:text-rose-500"
@@ -587,10 +851,10 @@ function BlogPictureCard({
         {/* Bottom Picture Info: Read time & Date */}
         <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] text-white/90 font-medium">
           <span className="backdrop-blur-sm bg-black/40 px-2 py-0.5 rounded-md">
-            ⏱ {item.readTime} read
+            ⏱ {localizedItem.readTime} {isKhmer ? "អាន" : "read"}
           </span>
           <span className="backdrop-blur-sm bg-black/40 px-2 py-0.5 rounded-md">
-            📅 {item.date}
+            📅 {localizedItem.date}
           </span>
         </div>
       </div>
@@ -601,30 +865,32 @@ function BlogPictureCard({
         <div className="flex items-center justify-between gap-2 mb-1.5">
           <div className="flex items-center gap-1 text-xs">
             <Star size={13} className="fill-amber-400 text-amber-400" />
-            <span className="font-bold text-gray-900">{item.rating.toFixed(1)}</span>
-            <span className="text-gray-400 font-normal">({item.reviews} reads)</span>
+            <span className="font-bold text-gray-900">{localizedItem.rating.toFixed(1)}</span>
+            <span className="text-gray-400 font-normal">
+              ({localizedItem.reviews} {isKhmer ? "ការអាន" : "reads"})
+            </span>
           </div>
 
           <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-            📖 Article
+            📖 {isKhmer ? "អត្ថបទ" : "Article"}
           </span>
         </div>
 
         {/* Title */}
         <h3 className="font-bold text-gray-900 text-base leading-snug group-hover:text-emerald-700 transition-colors line-clamp-2">
-          {item.title}
+          {localizedItem.title}
         </h3>
 
         {/* Description / Excerpt */}
         <p className="mt-1.5 text-xs text-gray-600 line-clamp-2 leading-relaxed flex-1">
-          {item.excerpt}
+          {localizedItem.excerpt}
         </p>
 
         {/* Footer */}
         <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs text-gray-500">
             <User size={13} className="text-emerald-600" />
-            <span className="font-medium text-gray-700">{item.author}</span>
+            <span className="font-medium text-gray-700">{localizedItem.author}</span>
           </div>
 
           <button
@@ -633,9 +899,9 @@ function BlogPictureCard({
               e.stopPropagation();
               onRead(item);
             }}
-            className="flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white transition-all active:scale-95 shadow-2xs"
+            className="flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white transition-all active:scale-95 shadow-2xs cursor-pointer"
           >
-            <span>Read</span>
+            <span>{isKhmer ? "អាន" : "Read"}</span>
             <ArrowRight size={13} />
           </button>
         </div>
@@ -645,17 +911,25 @@ function BlogPictureCard({
 }
 
 export default function BlogPage() {
+  const { t, isKhmer } = useLanguage();
+
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeStory, setActiveStory] = useState<BlogItem | null>(null);
 
   const filtered = BLOG_ITEMS.filter((item) => {
+    const localized = getLocalizedBlogItem(item, isKhmer);
     const matchCategory =
       selectedCategory === "All" || item.category === selectedCategory;
+    const q = searchQuery.toLowerCase().trim();
     const matchSearch =
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.author.toLowerCase().includes(searchQuery.toLowerCase());
+      !q ||
+      item.title.toLowerCase().includes(q) ||
+      item.excerpt.toLowerCase().includes(q) ||
+      item.author.toLowerCase().includes(q) ||
+      localized.title.toLowerCase().includes(q) ||
+      localized.excerpt.toLowerCase().includes(q) ||
+      localized.author.toLowerCase().includes(q);
     return matchCategory && matchSearch;
   });
 
@@ -671,13 +945,23 @@ export default function BlogPage() {
             <div>
               <div className="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider mb-1">
                 <Sparkles size={15} className="text-amber-300" />
-                <span>Culinary Stories &amp; Recipes</span>
+                <span>
+                  {isKhmer ? "រឿងរ៉ាវធ្វើម្ហូប & រូបមន្តពិសេស" : "Culinary Stories & Recipes"}
+                </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                TastyByte Food Blog
+                {isKhmer ? "ប្លក់មុខម្ហូប TastyByte" : "TastyByte Food Blog"}
               </h1>
               <p className="mt-1 text-xs sm:text-sm text-emerald-100/90 max-w-xl">
-                Click <b>Read</b> on any picture card to explore the complete recipe story, chef tips, and cooking secrets.
+                {isKhmer ? (
+                  <>
+                    ចុច <b>អាន</b> លើកាតណាមួយដើម្បីស្វែងយល់អំពីរូបមន្តពេញលេញ គន្លឹះចុងភៅ និងអាថ៌កំបាំងធ្វើម្ហូប។
+                  </>
+                ) : (
+                  <>
+                    Click <b>Read</b> on any picture card to explore the complete recipe story, chef tips, and cooking secrets.
+                  </>
+                )}
               </p>
             </div>
 
@@ -685,16 +969,16 @@ export default function BlogPage() {
             <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20">
               <div className="text-left">
                 <div className="text-[10px] text-emerald-200 uppercase font-medium">
-                  Total Stories
+                  {isKhmer ? "អត្ថបទសរុប" : "Total Stories"}
                 </div>
                 <div className="text-base font-bold text-white">
-                  {BLOG_ITEMS.length} Articles
+                  {BLOG_ITEMS.length} {isKhmer ? "អត្ថបទ" : "Articles"}
                 </div>
               </div>
               <div className="h-7 w-px bg-white/20" />
               <div className="text-left">
                 <div className="text-[10px] text-emerald-200 uppercase font-medium">
-                  Showing
+                  {isKhmer ? "កំពុងបង្ហាញ" : "Showing"}
                 </div>
                 <div className="text-base font-bold text-amber-300">
                   {filtered.length}
@@ -716,7 +1000,11 @@ export default function BlogPage() {
               />
               <input
                 type="text"
-                placeholder="Search recipes, ingredients, chef tips..."
+                placeholder={
+                  isKhmer
+                    ? "ស្វែងរករូបមន្ត គ្រឿងផ្សំ គន្លឹះចុងភៅ..."
+                    : "Search recipes, ingredients, chef tips..."
+                }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-gray-800 placeholder-gray-400"
@@ -724,34 +1012,37 @@ export default function BlogPage() {
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600 cursor-pointer"
                 >
-                  Clear
+                  {isKhmer ? "សម្អាត" : "Clear"}
                 </button>
               )}
             </div>
 
             {/* Category Filter Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors border ${
-                    selectedCategory === cat
-                      ? "bg-emerald-600 text-white border-emerald-600"
-                      : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+              {CATEGORIES.map((cat) => {
+                const label = isKhmer ? CATEGORY_KH[cat.toLowerCase()] || cat : cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors border cursor-pointer ${
+                      selectedCategory === cat
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Picture Cards Grid */}
           {filtered.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filtered.map((item, idx) => (
                 <BlogPictureCard
                   key={item.id}
@@ -764,16 +1055,18 @@ export default function BlogPage() {
           ) : (
             <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-gray-300">
               <p className="text-sm font-bold text-gray-800">
-                No stories found for &quot;{searchQuery}&quot;
+                {isKhmer
+                  ? `រកមិនឃើញអត្ថបទសម្រាប់ "${searchQuery}" ទេ`
+                  : `No stories found for "${searchQuery}"`}
               </p>
               <button
                 onClick={() => {
                   setSelectedCategory("All");
                   setSearchQuery("");
                 }}
-                className="mt-3 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition-colors"
+                className="mt-3 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition-colors cursor-pointer"
               >
-                Reset filters
+                {isKhmer ? "កំណត់តម្រងឡើងវិញ" : "Reset filters"}
               </button>
             </div>
           )}

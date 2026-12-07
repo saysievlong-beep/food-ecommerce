@@ -1,11 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-admin-theme="dark"], [data-admin-theme="dark"] *));
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
   --font-receipt: 'Courier Prime', 'Courier New', Courier, monospace;
-  --font-primary: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-khmer: 'Kantumruy Pro', 'Noto Sans Khmer', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-primary: 'Plus Jakarta Sans', 'Inter', 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, -apple-system, sans-serif;
   --admin-font-scale: 1;
 }
 
@@ -22,11 +24,10 @@
   --font-mono: var(--font-receipt);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-admin-theme="light"]) {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html[data-admin-theme="dark"],
+html.dark {
+  --background: #020617;
+  --foreground: #f8fafc;
 }
 
 html {
@@ -44,57 +45,94 @@ body {
   color: var(--foreground);
   font-family: var(--font-primary);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-[data-admin-container] {
-  background-color: #f0f2f5 !important;
-  width: 100%;
+html[lang="kh"] body,
+html[lang="kh"] button,
+html[lang="kh"] input,
+html[lang="kh"] select,
+html[lang="kh"] textarea,
+html[data-country-code="km-KH"] body {
+  font-family: var(--font-khmer);
+  line-height: 1.65;
+  letter-spacing: 0.005em;
 }
 
-.dark [data-admin-container],
-[data-admin-container].dark {
-  background-color: #020617 !important;
+/* Uniform Dark Mode support across all Admin & POS panels (including legacy components without dark: prefixes) */
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-white, .bg-white\/90, .bg-white\/95, .bg-white\/80):not([class*="dark:bg-"]) {
+  background-color: #0f172a;
 }
 
-/* Device-optimized typography classes */
-html[data-device="mobile"],
-html[data-device-template="iphone"],
-html[data-device-template="android"] {
-  -webkit-text-size-adjust: 100%;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-\[\#f3f6fa\], .bg-\[\#f0f2f5\], .bg-gray-50, .bg-gray-50\/80, .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/90):not([class*="dark:bg-"]) {
+  background-color: #020617;
 }
 
-html[data-device-template="iphone"] {
-  --font-primary: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", sans-serif;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-gray-100, .bg-slate-100, .bg-gray-100\/80, .bg-slate-100\/80):not([class*="dark:bg-"]) {
+  background-color: #1e293b;
 }
 
-html[data-device-template="android"] {
-  --font-primary: "Roboto", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-gray-200, .bg-slate-200):not([class*="dark:bg-"]) {
+  background-color: #334155;
 }
 
-html[data-device-template="ipad"] {
-  --font-primary: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-emerald-50, .bg-emerald-50\/40, .bg-emerald-50\/60, .bg-emerald-50\/80, .bg-emerald-50\/90):not([class*="dark:bg-"]) {
+  background-color: rgba(16, 185, 129, 0.14);
 }
 
-html[data-device="pos"],
-html[data-device-template="pos"] {
-  letter-spacing: -0.01em;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-emerald-100, .bg-emerald-100\/80):not([class*="dark:bg-"]) {
+  background-color: rgba(16, 185, 129, 0.24);
 }
 
-html[data-font-size="compact"] {
-  --admin-font-scale: 0.92;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-amber-50, .bg-amber-50\/70):not([class*="dark:bg-"]) {
+  background-color: rgba(245, 158, 11, 0.14);
 }
 
-html[data-font-size="normal"] {
-  --admin-font-scale: 1;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.bg-blue-50, .bg-purple-50, .bg-rose-50):not([class*="dark:bg-"]) {
+  background-color: rgba(59, 130, 246, 0.14);
 }
 
-html[data-font-size="comfortable"] {
-  --admin-font-scale: 1.08;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.border-gray-100, .border-gray-200, .border-gray-200\/80, .border-gray-200\/90, .border-gray-200\/60, .border-slate-100, .border-slate-200, .border-slate-200\/70, .border-slate-200\/80, .border-slate-200\/90):not([class*="dark:border-"]) {
+  border-color: #1e293b;
 }
 
-html[data-font-size="large"] {
-  --admin-font-scale: 1.18;
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.border-emerald-100, .border-emerald-100\/60, .border-emerald-200, .border-emerald-200\/60, .border-emerald-200\/80, .border-emerald-200\/90):not([class*="dark:border-"]) {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.text-gray-900, .text-slate-900, .text-gray-800, .text-slate-800):not([class*="dark:text-"]) {
+  color: #f1f5f9;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.text-gray-700, .text-slate-700, .text-gray-600, .text-slate-600):not([class*="dark:text-"]) {
+  color: #cbd5e1;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.text-gray-500, .text-slate-500):not([class*="dark:text-"]) {
+  color: #94a3b8;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope :is(.text-emerald-950, .text-emerald-900, .text-emerald-800, .text-emerald-700):not([class*="dark:text-"]) {
+  color: #34d399;
+}
+
+:is(html.dark, html[data-admin-theme="dark"]) .admin-theme-scope select option {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slideInRight {
+  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeIn {
@@ -149,151 +187,3 @@ html[data-font-size="large"] {
 .animate-shake {
   animation: shake 0.35s ease-in-out;
 }
-
-/* =========================================================================
-   TASTYBYTE ADMIN THEME ENGINE (WHITE / DARK)
-   ========================================================================= */
-
-@custom-variant dark (&:where(.dark, .dark *));
-
-html[data-admin-theme="dark"],
-html.dark {
-  color-scheme: dark;
-}
-
-html[data-admin-theme="dark"] body,
-html.dark body {
-  background-color: #0b1120;
-  color: #f1f5f9;
-}
-
-/* Full Admin Shell */
-html[data-admin-theme="dark"] .admin-shell,
-html[data-admin-theme="dark"] [data-admin-container] {
-  background-color: #0b1120 !important;
-  color: #f1f5f9;
-}
-
-/* Header, Sidebar, Breadcrumbs */
-html[data-admin-theme="dark"] header,
-html[data-admin-theme="dark"] aside,
-html[data-admin-theme="dark"] .admin-sidebar,
-html[data-admin-theme="dark"] .admin-header {
-  background-color: #0f172a !important;
-  border-color: #1e293b !important;
-  color: #f1f5f9;
-}
-
-html[data-admin-theme="dark"] .admin-breadcrumbs {
-  background-color: #0d1527 !important;
-  border-color: #1e293b !important;
-}
-
-/* Cards & Surfaces inside Admin */
-html[data-admin-theme="dark"] main .bg-white,
-html[data-admin-theme="dark"] aside .bg-white,
-html[data-admin-theme="dark"] header .bg-white,
-html[data-admin-theme="dark"] .admin-card,
-html[data-admin-theme="dark"] .admin-modal-content {
-  background-color: #131d31 !important;
-  border-color: #1e293b !important;
-  color: #f1f5f9;
-}
-
-/* Secondary neutral surfaces */
-html[data-admin-theme="dark"] main .bg-gray-50,
-html[data-admin-theme="dark"] main .bg-slate-50,
-html[data-admin-theme="dark"] main .bg-slate-50\/70,
-html[data-admin-theme="dark"] aside .bg-gray-50,
-html[data-admin-theme="dark"] header .bg-gray-50 {
-  background-color: #0b1322 !important;
-  border-color: #1e293b !important;
-}
-
-/* Headings and Primary Text */
-html[data-admin-theme="dark"] main .text-gray-900,
-html[data-admin-theme="dark"] main .text-gray-800,
-html[data-admin-theme="dark"] main .text-slate-900,
-html[data-admin-theme="dark"] main .text-slate-800,
-html[data-admin-theme="dark"] aside .text-gray-900,
-html[data-admin-theme="dark"] aside .text-gray-800,
-html[data-admin-theme="dark"] header .text-slate-800,
-html[data-admin-theme="dark"] header .text-gray-900 {
-  color: #f8fafc !important;
-}
-
-/* Subtitles & Muted Text */
-html[data-admin-theme="dark"] main .text-gray-500,
-html[data-admin-theme="dark"] main .text-slate-500,
-html[data-admin-theme="dark"] main .text-gray-400,
-html[data-admin-theme="dark"] aside .text-gray-400,
-html[data-admin-theme="dark"] header .text-gray-400 {
-  color: #94a3b8 !important;
-}
-
-html[data-admin-theme="dark"] main .text-gray-600,
-html[data-admin-theme="dark"] main .text-gray-700,
-html[data-admin-theme="dark"] main .text-slate-600,
-html[data-admin-theme="dark"] main .text-slate-700 {
-  color: #cbd5e1 !important;
-}
-
-/* Borders */
-html[data-admin-theme="dark"] main .border-gray-100,
-html[data-admin-theme="dark"] main .border-gray-200,
-html[data-admin-theme="dark"] main .border-slate-100,
-html[data-admin-theme="dark"] main .border-slate-200,
-html[data-admin-theme="dark"] main .border-slate-200\/80,
-html[data-admin-theme="dark"] aside .border-gray-100,
-html[data-admin-theme="dark"] aside .border-slate-200\/80,
-html[data-admin-theme="dark"] header .border-slate-200\/80 {
-  border-color: #1e293b !important;
-}
-
-/* Inputs, Selects & Textareas */
-html[data-admin-theme="dark"] main input:not([type="checkbox"]):not([type="radio"]),
-html[data-admin-theme="dark"] main select,
-html[data-admin-theme="dark"] main textarea,
-html[data-admin-theme="dark"] header input {
-  background-color: #0b1322 !important;
-  border-color: #1e293b !important;
-  color: #f8fafc !important;
-}
-
-html[data-admin-theme="dark"] main input::placeholder,
-html[data-admin-theme="dark"] header input::placeholder {
-  color: #64748b !important;
-}
-
-/* Tables in Dark Mode */
-html[data-admin-theme="dark"] main thead,
-html[data-admin-theme="dark"] main thead tr {
-  background-color: #0b1322 !important;
-  border-color: #1e293b !important;
-}
-
-html[data-admin-theme="dark"] main tbody tr:hover {
-  background-color: rgba(30, 41, 59, 0.6) !important;
-}
-
-html[data-admin-theme="dark"] main tbody.divide-y > * {
-  border-color: #1e293b !important;
-}
-
-/* Hover States */
-html[data-admin-theme="dark"] main .hover\:bg-gray-50:hover,
-html[data-admin-theme="dark"] main .hover\:bg-gray-100:hover,
-html[data-admin-theme="dark"] header .hover\:bg-slate-100:hover,
-html[data-admin-theme="dark"] aside .hover\:bg-gray-100:hover {
-  background-color: #1e293b !important;
-}
-
-/* Modals & Popovers in Dark Mode */
-html[data-admin-theme="dark"] .admin-dropdown,
-html[data-admin-theme="dark"] [role="dialog"] > div > div.bg-white,
-html[data-admin-theme="dark"] .fixed .bg-white {
-  background-color: #0f172a !important;
-  border-color: #1e293b !important;
-  color: #f1f5f9 !important;
-}
-

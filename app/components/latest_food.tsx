@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Star, Heart, Plus, Check, Clock, Flame, Sparkles, ChevronRight, Eye, Store, Award, ShieldCheck } from "lucide-react";
+import { Star, Heart, Plus, Check, Clock, Flame, Sparkles, ChevronRight, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { useOrders } from "../context/OrderContext";
+import { useLanguage } from "../context/LanguageContext";
 
 export type LatestFoodItem = {
   id: string;
@@ -173,10 +174,16 @@ export function LatestFoodCard({
   isVisible?: boolean;
 }) {
   const router = useRouter();
-  const { requireAuth } = useAuth();
+  const { t, getFoodTranslation, isKhmer } = useLanguage();
   const { addToCart } = useOrders();
   const [isLiked, setIsLiked] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
+
+  const translated = getFoodTranslation(item.name, item.description, item.category, item.tag);
+  const displayName = translated.name;
+  const displayDesc = translated.description;
+  const displayCategory = translated.category;
+  const displayTag = translated.tag;
   const [imgSrc, setImgSrc] = useState(item.imageUrl);
   const FALLBACK_IMAGE =
     "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
@@ -191,18 +198,18 @@ export function LatestFoodCard({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    requireAuth(() => {
+    const success = addToCart({
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      price: item.price,
+      imageUrl: item.imageUrl,
+      quantity: 1,
+    });
+    if (success !== false) {
       setIsAdded(true);
-      addToCart({
-        id: item.id,
-        name: item.name,
-        category: item.category,
-        price: item.price,
-        imageUrl: item.imageUrl,
-        quantity: 1,
-      });
-      setTimeout(() => setIsAdded(false), 1600);
-    }, `Please log in to order ${item.name}.`);
+      setTimeout(() => setIsAdded(false), 1200);
+    }
   };
 
   return (
@@ -222,7 +229,7 @@ export function LatestFoodCard({
       <div className="relative h-52 w-full overflow-hidden bg-slate-100">
         <img
           src={imgSrc || item.imageUrl}
-          alt={item.name}
+          alt={displayName}
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => {
@@ -241,15 +248,16 @@ export function LatestFoodCard({
               const catLower = ((item.category || "") + " " + (item.categoryId || "") + " " + (item.name || "")).toLowerCase();
               const isDouble = catLower.includes("pizza") || catLower.includes("burger") || catLower.includes("drink");
               return isDouble ? (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 backdrop-blur-md px-2 py-0.5 text-[10px] font-black text-white uppercase tracking-wider shadow-sm border border-amber-200/40">
-                  ⚡ 2x Points
+                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 backdrop-blur-md px-2 py-0.5 text-[10px] font-black text-white uppercase tracking-wider shadow-sm border border-amber-200/40">
+                  <Zap size={10} className="fill-white" />
+                  <span>2x Points</span>
                 </span>
               ) : null;
             })()}
-            {item.tag && (
+            {displayTag && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm border border-emerald-400/30">
                 <Sparkles size={11} className="text-emerald-200 animate-pulse" />
-                {item.tag}
+                {displayTag}
               </span>
             )}
             {item.isNew && (
@@ -305,24 +313,24 @@ export function LatestFoodCard({
         {/* Rating and Vegetarian indicator */}
         <div className="flex items-center justify-between gap-2 mb-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
-            {item.category}
+            {displayCategory}
           </span>
 
           <div className="flex items-center gap-1 text-xs text-amber-500">
             <Star size={13} className="fill-amber-400 text-amber-400" />
             <span className="font-bold text-gray-800">{item.rating.toFixed(1)}</span>
-            <span className="text-gray-400 font-normal">({item.reviews})</span>
+            <span className="text-gray-400 font-normal">({item.reviews} {t('common.reviews', 'reviews')})</span>
           </div>
         </div>
 
         {/* Dish Title */}
         <h3 className="font-bold text-gray-900 text-base leading-snug group-hover:text-emerald-700 transition-colors line-clamp-1">
-          {item.name}
+          {displayName}
         </h3>
 
         {/* Description */}
         <p className="mt-1.5 text-xs text-gray-500 line-clamp-2 leading-relaxed flex-1">
-          {item.description}
+          {displayDesc}
         </p>
 
         {/* Card Footer: Price & Action */}
@@ -330,7 +338,7 @@ export function LatestFoodCard({
           <div>
             <div className="flex items-center gap-1.5 mb-0.5">
               <span className="text-[10px] uppercase font-semibold text-gray-400 tracking-wider">
-                Price
+                {isKhmer ? 'តម្លៃ' : 'Price'}
               </span>
               {(() => {
                 const catLower = ((item.category || "") + " " + (item.categoryId || "") + " " + (item.name || "")).toLowerCase();
@@ -340,7 +348,7 @@ export function LatestFoodCard({
                   <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md border inline-flex items-center gap-0.5 ${
                     isDouble ? "text-amber-800 bg-amber-50 border-amber-200" : "text-emerald-800 bg-emerald-50 border-emerald-200"
                   }`}>
-                    +{pts} {pts === 1 ? "pt" : "pts"} {isDouble && <span className="text-[8px] bg-amber-200 text-amber-900 px-0.5 rounded font-black">2x</span>}
+                    +{pts} {isKhmer ? 'ពិន្ទុ' : pts === 1 ? 'pt' : 'pts'} {isDouble && <span className="text-[8px] bg-amber-200 text-amber-900 px-0.5 rounded font-black">2x</span>}
                   </span>
                 );
               })()}
@@ -361,7 +369,7 @@ export function LatestFoodCard({
           <button
             type="button"
             onClick={handleAddToCart}
-            className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 shadow-xs ${
+            className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 shadow-xs cursor-pointer ${
               isAdded
                 ? "bg-emerald-600 text-white shadow-emerald-200"
                 : "bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"
@@ -370,12 +378,12 @@ export function LatestFoodCard({
             {isAdded ? (
               <>
                 <Check size={14} className="stroke-[3]" />
-                <span>Added</span>
+                <span>{t('cart.addedToCart', 'Added')}</span>
               </>
             ) : (
               <>
                 <Plus size={14} className="stroke-[2.5]" />
-                <span>Add</span>
+                <span>{t('cart.addToCart', 'Add')}</span>
               </>
             )}
           </button>
@@ -394,12 +402,15 @@ export type LatestFoodProps = {
 };
 
 export default function LatestFood({
-  title = "Latest Fresh Culinary Creations",
-  subtitle = "Discover our newest chef-inspired recipes, seasonal specials, and freshly crafted delights.",
+  title,
+  subtitle,
   items = DEFAULT_LATEST_FOODS,
   seeMoreUrl = "/Lastest_Food",
   isExternalLink = false,
 }: LatestFoodProps) {
+  const { t, language } = useLanguage();
+  const displayTitle = title || t('home.latestFoodTitle', 'Latest Fresh Culinary Creations');
+  const displaySubtitle = subtitle || t('home.latestFoodSubtitle', 'Discover our newest chef-inspired recipes, seasonal specials, and freshly crafted delights.');
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -457,13 +468,13 @@ export default function LatestFood({
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60 mb-2">
               <Sparkles size={13} className="text-emerald-600" />
-              <span>New In Menu</span>
+              <span>{t('common.newInMenu', 'New In Menu')}</span>
             </div>
             <h2 className="text-2xl font-extrabold text-gray-900 sm:text-3xl tracking-tight">
-              {title}
+              {displayTitle}
             </h2>
             <p className="mt-1 text-sm text-gray-500 max-w-2xl">
-              {subtitle}
+              {displaySubtitle}
             </p>
           </div>
 
@@ -474,7 +485,7 @@ export default function LatestFood({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 transition-colors group self-start md:self-auto bg-emerald-50/70 hover:bg-emerald-100/70 px-4 py-2 rounded-xl"
             >
-              <span>Explore Full Menu</span>
+              <span>{t('home.exploreMenu', 'Explore Full Menu')}</span>
               <ChevronRight size={15} className="transition-transform group-hover:translate-x-1" />
             </a>
           ) : (
@@ -482,7 +493,7 @@ export default function LatestFood({
               href={seeMoreUrl}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 transition-colors group self-start md:self-auto bg-emerald-50/70 hover:bg-emerald-100/70 px-4 py-2 rounded-xl"
             >
-              <span>Explore Full Menu</span>
+              <span>{t('home.exploreMenu', 'Explore Full Menu')}</span>
               <ChevronRight size={15} className="transition-transform group-hover:translate-x-1" />
             </Link>
           )}
@@ -506,14 +517,20 @@ export default function LatestFood({
                     : "bg-white text-gray-600 border border-gray-200/80 hover:bg-gray-50 hover:text-gray-900"
                 }`}
               >
-                {cat.name}
+                {language === 'kh' ? (
+                  cat.id === 'all' ? 'មុខម្ហូបថ្មីទាំងអស់' :
+                  cat.id === 'brunch' ? 'អាហារពេលព្រឹក & ចានបន្លែ' :
+                  cat.id === 'pizza' ? 'ភីហ្សា & មីប៉ាស្តា' :
+                  cat.id === 'burger' ? 'ប៊ឺហ្គឺ & សាច់អាំង' :
+                  cat.id === 'dessert' ? 'បង្អែម & ភេសជ្ជៈ' : cat.name
+                ) : cat.name}
               </button>
             );
           })}
         </div>
 
         {/* Picture Cards Grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredItems.map((item, index) => (
             <LatestFoodCard
               key={item.id}
@@ -533,7 +550,7 @@ export default function LatestFood({
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all duration-200 group"
             >
-              <span>See More Latest Food</span>
+              <span>{t('common.seeMoreLatestFood', 'See More Latest Food')}</span>
               <ChevronRight size={18} className="transition-transform group-hover:translate-x-1" />
             </a>
           ) : (
@@ -541,7 +558,7 @@ export default function LatestFood({
               href={seeMoreUrl}
               className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all duration-200 group"
             >
-              <span>See More Latest Food</span>
+              <span>{t('common.seeMoreLatestFood', 'See More Latest Food')}</span>
               <ChevronRight size={18} className="transition-transform group-hover:translate-x-1" />
             </Link>
           )}
@@ -560,13 +577,13 @@ export default function LatestFood({
           <div className="relative z-10 text-center sm:text-left">
             <div className="inline-flex items-center gap-1.5 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-1">
               <Sparkles size={14} className="animate-pulse" />
-              <span>Hungry For More?</span>
+              <span>{t('latestFood.hungryForMore', 'Hungry For More?')}</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
-              Explore 120+ Fresh Signature Dishes
+              {t('latestFood.exploreDishes', 'Explore 120+ Fresh Signature Dishes')}
             </h3>
             <p className="mt-1 text-xs sm:text-sm text-emerald-100/80 max-w-lg">
-              Check out our full gourmet catalog with seasonal creations, healthy bowls, chef specials, and refreshing drinks.
+              {t('latestFood.exploreDishesDesc', 'Check out our full gourmet catalog with seasonal creations, healthy bowls, chef specials, and refreshing drinks.')}
             </p>
           </div>
 
@@ -578,7 +595,7 @@ export default function LatestFood({
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 group"
               >
-                <span>View Full Menu</span>
+                <span>{t('latestFood.viewFullMenu', 'View Full Menu')}</span>
                 <ChevronRight
                   size={18}
                   className="text-emerald-700 group-hover:translate-x-1 transition-transform"
@@ -589,7 +606,7 @@ export default function LatestFood({
                 href={seeMoreUrl}
                 className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 group"
               >
-                <span>View Full Menu</span>
+                <span>{t('latestFood.viewFullMenu', 'View Full Menu')}</span>
                 <ChevronRight
                   size={18}
                   className="text-emerald-700 group-hover:translate-x-1 transition-transform"

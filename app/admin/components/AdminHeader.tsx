@@ -2,18 +2,19 @@
 
 import React, { useState } from "react";
 import {
-  Search,
   Maximize2,
   LogOut,
   Menu,
-  Settings,
   Store,
+  Sun,
+  Moon,
 } from "lucide-react";
 import NotificationDropdown from "./NotificationDropdown";
 import AdminProfileDropdown from "./AdminProfileDropdown";
 import AdminQuickPreferencesDropdown from "./AdminQuickPreferencesDropdown";
 import AdminLanguageDropdown from "./AdminLanguageDropdown";
 import { useLanguage } from "../../context/LanguageContext";
+import { useAdminTheme } from "../../context/AdminThemeContext";
 
 import AdminGlobalSearch from "./AdminGlobalSearch";
 
@@ -47,6 +48,7 @@ export default function AdminHeader({
   onSwitchRole,
 }: AdminHeaderProps) {
   const { t } = useLanguage();
+  const { isDark, toggleTheme } = useAdminTheme();
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const toggleFullscreen = () => {
@@ -88,17 +90,28 @@ export default function AdminHeader({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-slate-400 hover:text-emerald-700 transition-all p-2 rounded-xl hover:bg-emerald-50 cursor-pointer hidden md:flex items-center gap-1 text-xs font-bold"
+          className="text-slate-500 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 transition-all p-2 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer hidden md:flex items-center gap-1 text-xs font-bold"
           title="Open live customer storefront in new tab"
         >
-          <Store className="w-4 h-4 text-emerald-600" />
-          <span className="hidden xl:inline text-slate-600">Storefront</span>
+          <Store className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <span className="hidden xl:inline text-slate-700 dark:text-slate-200">{t("admin.storefront", "Storefront")}</span>
         </a>
+
+        {/* Quick Light / Dark Theme Switcher */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="text-slate-500 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-300 transition-all p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer active:scale-95"
+          title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          aria-label="Toggle Admin Theme"
+        >
+          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+        </button>
 
         {/* Fullscreen Button */}
         <button
           onClick={toggleFullscreen}
-          className="text-slate-400 hover:text-slate-700 transition-all p-2 rounded-xl hover:bg-slate-100 cursor-pointer hidden md:flex active:scale-95"
+          className="text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white transition-all p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer hidden md:flex active:scale-95"
           title={t("admin.toggle_fullscreen", "Toggle Fullscreen")}
         >
           <Maximize2 className="w-4 h-4" />
@@ -121,7 +134,7 @@ export default function AdminHeader({
         />
 
         {/* Interactive Responsive Admin Profile Dropdown */}
-        <div className="pl-1 sm:pl-2 border-l border-slate-200/80">
+        <div className="pl-1 sm:pl-2 border-l border-slate-200/80 dark:border-slate-700/80">
           <AdminProfileDropdown
             userName={userName}
             userEmail={userEmail}
@@ -135,7 +148,7 @@ export default function AdminHeader({
         {/* Logout / Exit Icon */}
         <button
           onClick={onLogout}
-          className="text-slate-400 hover:text-rose-600 transition-all p-2 rounded-xl hover:bg-rose-50 cursor-pointer hidden sm:flex active:scale-95"
+          className="text-slate-500 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition-all p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer hidden sm:flex active:scale-95"
           title="Logout from Admin"
         >
           <LogOut className="w-4 h-4" />

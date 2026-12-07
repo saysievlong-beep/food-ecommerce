@@ -41,12 +41,16 @@ import {
   Info,
   ExternalLink,
   Mail,
+  Ticket,
+  Smartphone,
+  Banknote,
 } from "lucide-react";
 import TopBar from "../components/topbar";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
 import { useOrders, Order, OrderItem, calculateItemRewardPoints, calculateRewardPoints } from "../context/OrderContext";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 
 type DeliveryPartnerId =
   | "GrabExpress"
@@ -86,6 +90,7 @@ function OrdersPageContent() {
     clearCart,
     orders,
     activeOrders,
+    totalOrderPayment,
     selectedOrder,
     setSelectedOrder,
     getOrderById,
@@ -95,6 +100,7 @@ function OrdersPageContent() {
   } = useOrders();
 
   const { isLoggedIn, user, openLoginModal, getNewUserCouponStatus, markCouponUsed } = useAuth();
+  const { language, t, isKhmer, getFoodTranslation } = useLanguage();
   const couponStatus = getNewUserCouponStatus();
 
   // Tab state: "current" (order menu / cart), "detail" (placed bill & live tracking), or "history" (order archive)
@@ -175,7 +181,7 @@ function OrdersPageContent() {
     setPromoError("");
     const code = codeToApply.trim().toUpperCase();
     if (!code) {
-      setPromoError("Please enter a coupon code.");
+      setPromoError(isKhmer ? "សូមបញ្ចូលលេខកូដគូប៉ុង។" : "Please enter a coupon code.");
       return;
     }
 
@@ -187,11 +193,11 @@ function OrdersPageContent() {
     // 1. Check standard welcome coupons
     if (code === "WELCOME10" || code === "NEWUSER10") {
       if (couponStatus.isUsed) {
-        setPromoError("This 10% welcome coupon has already been redeemed.");
+        setPromoError(isKhmer ? "គូប៉ុងស្វាគមន៍ ១០% នេះត្រូវបានប្រើប្រាស់រួចហើយ។" : "This 10% welcome coupon has already been redeemed.");
         return;
       }
       if (couponStatus.isExpired) {
-        setPromoError("This 10% coupon has expired (Valid only for 3 days after sign up).");
+        setPromoError(isKhmer ? "គូប៉ុង ១០% នេះបានផុតកំណត់ហើយ (មានសុពលភាពត្រឹម ៣ ថ្ងៃបន្ទាប់ពីចុះឈ្មោះ)។" : "This 10% coupon has expired (Valid only for 3 days after sign up).");
         return;
       }
       setDiscountPercent(10);
@@ -207,12 +213,12 @@ function OrdersPageContent() {
 
     if (matchedCoupon) {
       if (matchedCoupon.isUsed) {
-        setPromoError(`Coupon "${matchedCoupon.code}" has already been redeemed.`);
+        setPromoError(isKhmer ? `គូប៉ុង "${matchedCoupon.code}" ត្រូវបានប្រើប្រាស់រួចហើយ។` : `Coupon "${matchedCoupon.code}" has already been redeemed.`);
         return;
       }
       const isExpired = new Date(matchedCoupon.expiresAt).getTime() < Date.now();
       if (isExpired) {
-        setPromoError(`Coupon "${matchedCoupon.code}" has expired.`);
+        setPromoError(isKhmer ? `គូប៉ុង "${matchedCoupon.code}" បានផុតកំណត់ហើយ។` : `Coupon "${matchedCoupon.code}" has expired.`);
         return;
       }
       setDiscountPercent(matchedCoupon.discountPercent);
@@ -271,8 +277,21 @@ function OrdersPageContent() {
       return;
     }
 
-    setPromoError("Invalid or expired coupon code.");
+    setPromoError(isKhmer ? "លេខកូដគូប៉ុងមិនត្រឹមត្រូវ ឬបានផុតកំណត់។" : "Invalid or expired coupon code.");
   };
+
+  // Auto-apply pending coupon code from URL search parameter or sessionStorage
+  useEffect(() => {
+    const couponQuery = searchParams.get("coupon");
+    const sessionCoupon = typeof window !== "undefined" ? sessionStorage.getItem("pending_promo_code") : null;
+    const target = couponQuery || sessionCoupon;
+    if (target && !promoApplied) {
+      handleApplyPromoCode(target);
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("pending_promo_code");
+      }
+    }
+  }, [searchParams, promoApplied]);
 
   const handleConfirmOrder = () => {
     if (cartItems.length === 0) return;
@@ -323,7 +342,7 @@ function OrdersPageContent() {
 
   const handleReorder = (orderId: string, orderNumber: string) => {
     reorderOrder(orderId);
-    setReorderSuccessToast(`Added all items from Order #${orderNumber} to your Order Menu!`);
+    setReorderSuccessToast(isKhmer ? `បានបន្ថែមមុខម្ហូបទាំងអស់ពីការកុម្ម៉ង់ #${orderNumber} ទៅកាន់បញ្ជីកុម្ម៉ង់!` : `Added all items from Order #${orderNumber} to your Order Menu!`);
     setActiveTab("current");
     setTimeout(() => setReorderSuccessToast(null), 3500);
   };
@@ -419,18 +438,19 @@ function OrdersPageContent() {
               <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2">
                 <span className="px-2 py-0.5 rounded-md bg-emerald-800/80 border border-emerald-600/40 flex items-center gap-1.5">
                   <Sparkles size={13} className="text-amber-300" />
-                  <span>Customer Food Portal</span>
+                  <span>{t("ordersPage.portalBadge", "Customer Food Portal")}</span>
                 </span>
                 {activeOrders.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-md bg-amber-400 text-gray-950 font-black text-[11px] animate-pulse">
-                    ⚡ {activeOrders.length} Order Active
+                  <span className="px-2 py-0.5 rounded-md bg-amber-400 text-gray-950 font-black text-[11px] animate-pulse inline-flex items-center gap-1">
+                    <Zap size={11} className="fill-gray-950 text-gray-950" />
+                    <span>{activeOrders.length} {t("ordersPage.activeBadge", "Order Active")}</span>
                   </span>
                 )}
               </div>
 
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white flex items-center gap-3">
                 <Receipt className="text-amber-400" size={32} />
-                <span>My Order Menu &amp; Bill</span>
+                <span>{t("ordersPage.title", "My Order Menu & Bill")}</span>
               </h1>
               <p className="mt-1.5 text-xs sm:text-sm text-emerald-100/90 max-w-xl leading-relaxed">
                 Review and customize your ordered dishes, monitor real-time kitchen preparation and driver delivery, and access genuine itemized payment bills.
@@ -444,7 +464,7 @@ function OrdersPageContent() {
                 className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-4 py-2.5 rounded-2xl text-xs transition-all active:scale-95 cursor-pointer shadow-xs"
               >
                 <ArrowLeft size={14} />
-                <span>Browse Menu</span>
+                <span>{t("ordersPage.browseMenu", "Browse Menu")}</span>
               </Link>
 
               <Link
@@ -452,7 +472,7 @@ function OrdersPageContent() {
                 className="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-gray-950 font-black px-4 py-2.5 rounded-2xl shadow-md text-xs transition-all active:scale-95 cursor-pointer"
               >
                 <Plus size={15} />
-                <span>Add More Food</span>
+                <span>{t("ordersPage.addMoreFood", "Add More Food")}</span>
               </Link>
             </div>
           </div>
@@ -498,7 +518,7 @@ function OrdersPageContent() {
                   size={15}
                   className={cartItems.length > 0 ? "text-amber-500" : "text-gray-400"}
                 />
-                <span>1. Order Menu</span>
+                <span>{t("ordersPage.tabOrderMenu", "1. Order Menu")}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${cartItems.length > 0
                     ? "bg-amber-400 text-gray-950"
@@ -519,7 +539,7 @@ function OrdersPageContent() {
                   }`}
               >
                 <Clock size={15} className="text-gray-500" />
-                <span>2. Order History</span>
+                <span>{t("ordersPage.tabOrderHistory", "2. Order History")}</span>
                 <span className="text-[10px] font-bold bg-gray-200 text-gray-700 px-1.5 py-0.2 rounded-full">
                   {orders.length}
                 </span>
@@ -530,7 +550,7 @@ function OrdersPageContent() {
             {orders.length > 0 && activeTab === "detail" && (
               <div className="flex items-center gap-2 w-full md:w-auto justify-end">
                 <span className="text-xs text-gray-500 font-semibold hidden sm:inline">
-                  Switch Order:
+                  {t("ordersPage.switchOrder", "Switch Order:")}
                 </span>
                 <select
                   value={currentOrder?.id || ""}
@@ -545,7 +565,7 @@ function OrdersPageContent() {
                 >
                   {orders.map((o) => (
                     <option key={o.id} value={o.id}>
-                      Order #{o.orderNumber} ({o.status}) - ${o.bill.total.toFixed(2)}
+                      {isKhmer ? `ការកុម្ម៉ង់ #${o.orderNumber} (${o.status === "Preparing in Kitchen" ? "កំពុងចម្អិន" : o.status === "Out for Delivery" ? "កំពុងដឹកជញ្ជូន" : o.status === "Delivered" ? "បានដឹកជញ្ជូន" : o.status}) - ${o.bill.total.toFixed(2)}` : `Order #${o.orderNumber} (${o.status}) - ${o.bill.total.toFixed(2)}`}
                     </option>
                   ))}
                 </select>
@@ -565,10 +585,10 @@ function OrdersPageContent() {
                     <ShoppingBag size={34} />
                   </div>
                   <h3 className="text-lg font-black text-gray-900">
-                    Your Order Menu is Empty
+                    {t("ordersPage.emptyTitle", "Your Order Menu is Empty")}
                   </h3>
                   <p className="text-xs text-gray-500 mt-1.5 max-w-xs mx-auto leading-relaxed">
-                    Explore our mouthwatering chef specials, burgers, pizzas, and desserts. Click &quot;Add&quot; to build your order!
+                    {t("ordersPage.emptySubtitle", "Explore our mouthwatering chef specials, burgers, pizzas, and desserts. Click \"Add\" to build your order!")}
                   </p>
                   <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
                     <Link
@@ -583,7 +603,7 @@ function OrdersPageContent() {
                         onClick={() => setActiveTab("detail")}
                         className="w-full sm:w-auto px-5 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-all cursor-pointer"
                       >
-                        View Placed Orders ({orders.length})
+                        {t("ordersPage.viewPlacedOrders", "View Placed Orders")} ({orders.length})
                       </button>
                     )}
                   </div>
@@ -596,7 +616,7 @@ function OrdersPageContent() {
                     {/* 1. Dining / Fulfillment Mode Switcher — data-driven, no external logo images */}
                     <div className="bg-white rounded-3xl p-4 border border-gray-200/90 shadow-xs">
                       <span className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-3">
-                        Choose delivery partner
+                        {t("ordersPage.chooseDeliveryPartner", "Choose delivery partner")}
                       </span>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         {DELIVERY_OPTIONS.map(({ id, label, eta, image }) => {
@@ -651,10 +671,10 @@ function OrdersPageContent() {
                           </div>
                           <div>
                             <h2 className="text-base sm:text-lg font-black text-gray-900 leading-tight">
-                              Selected Food Dishes
+                              {isKhmer ? "មុខម្ហូបដែលបានជ្រើសរើស" : "Selected Food Dishes"}
                             </h2>
                             <span className="text-xs text-emerald-700 font-semibold">
-                              {totalCartCount} {totalCartCount === 1 ? "item" : "items"} in order menu
+                              {totalCartCount} {isKhmer ? "មុខម្ហូបក្នុងបញ្ជីកុម្ម៉ង់" : totalCartCount === 1 ? "item in order menu" : "items in order menu"}
                             </span>
                           </div>
                         </div>
@@ -674,13 +694,31 @@ function OrdersPageContent() {
                           {isFreeDelivery ? (
                             <div className="flex items-center gap-2 text-emerald-900 font-bold">
                               <Sparkles size={16} className="text-emerald-600 shrink-0" />
-                              <span>Congratulations! You qualify for <strong>FREE Delivery</strong> ($0.00).</span>
+                              <span>{isKhmer ? "អបអរសាទរ! អ្នកទទួលបានការដឹកជញ្ជូនឥតគិតថ្លៃ ($0.00)។" : <>Congratulations! You qualify for <strong>FREE Delivery</strong> ($0.00).</>}</span>
                             </div>
                           ) : (
                             <div>
-                              <div className="flex justify-between text-gray-700 mb-1.5 font-medium">
-                                <span>Add <strong>${amountNeededForFreeDelivery.toFixed(2)}</strong> more to get FREE delivery!</span>
-                                <span className="text-emerald-700 font-bold">{Math.round(progressToFreeDelivery)}%</span>
+                              <div className="flex justify-between items-center gap-2 text-gray-700 mb-1.5 font-medium">
+                                <span>
+                                  {isKhmer ? (
+                                    <>
+                                      ស្ទើរតែដល់ហើយ! ថែមត្រឹម{" "}
+                                      <strong className="text-emerald-700 font-extrabold">
+                                        ${amountNeededForFreeDelivery.toFixed(2)}
+                                      </strong>{" "}
+                                      ទៀត ដើម្បីដឹកជញ្ជូនឥតគិតថ្លៃ 🚀
+                                    </>
+                                  ) : (
+                                    <>
+                                      Almost there! Add just{" "}
+                                      <strong className="text-emerald-700 font-extrabold">
+                                        ${amountNeededForFreeDelivery.toFixed(2)}
+                                      </strong>{" "}
+                                      more to unlock FREE delivery 🚀
+                                    </>
+                                  )}
+                                </span>
+                                <span className="text-emerald-700 font-extrabold shrink-0">{Math.round(progressToFreeDelivery)}%</span>
                               </div>
                               <div className="h-2 w-full bg-emerald-200/60 rounded-full overflow-hidden">
                                 <div
@@ -717,14 +755,14 @@ function OrdersPageContent() {
                                   <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-semibold border border-emerald-100">
                                     {item.category}
                                   </span>
-                                  <span>${item.price.toFixed(2)} each</span>
+                                  <span>${item.price.toFixed(2)} {isKhmer ? "/មួយមុខ" : "each"}</span>
                                 </div>
 
                                 {/* Item Note Preview / Add Note Trigger */}
                                 {item.notes ? (
                                   <div className="mt-1 flex items-center gap-1 text-[11px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/80 w-fit">
                                     <MessageSquare size={11} className="text-amber-600" />
-                                    <span>Note: &quot;{item.notes}&quot;</span>
+                                    <span>{isKhmer ? `ចំណាំ: "${item.notes}"` : `Note: "${item.notes}"`}</span>
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -746,7 +784,7 @@ function OrdersPageContent() {
                                     className="mt-1 text-[10.5px] text-gray-400 hover:text-emerald-700 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                                   >
                                     <MessageSquare size={11} />
-                                    <span>+ Add chef request (e.g. no onions)</span>
+                                    <span>{isKhmer ? "+ បន្ថែមសំណើជូនចុងភៅ (ឧ. មិនដាក់ខ្ទឹមបារាំង)" : "+ Add chef request (e.g. no onions)"}</span>
                                   </button>
                                 )}
 
@@ -757,7 +795,7 @@ function OrdersPageContent() {
                                       type="text"
                                       value={tempNoteText}
                                       onChange={(e) => setTempNoteText(e.target.value)}
-                                      placeholder="Chef note (extra sauce, mild spice...)"
+                                      placeholder={isKhmer ? "ចំណាំជូនចុងភៅ (ទឹកជ្រលក់ច្រើន, ហឹរតិច...)" : "Chef note (extra sauce, mild spice...)"}
                                       className="text-xs px-2.5 py-1 bg-white border border-emerald-400 rounded-lg focus:outline-none w-48 text-gray-800"
                                       autoFocus
                                       onKeyDown={(e) => e.key === "Enter" && handleSaveItemNote(item.id)}
@@ -794,7 +832,7 @@ function OrdersPageContent() {
                                   type="button"
                                   onClick={() => updateCartQuantity(item.id, item.quantity - 1)}
                                   className="h-7 w-7 rounded-lg bg-white shadow-2xs flex items-center justify-center text-gray-700 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                                  title="Decrease quantity"
+                                  title={isKhmer ? "បន្ថយបរិមាណ" : "Decrease quantity"}
                                 >
                                   {item.quantity === 1 ? <Trash2 size={13} /> : <Minus size={13} />}
                                 </button>
@@ -805,7 +843,7 @@ function OrdersPageContent() {
                                   type="button"
                                   onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
                                   className="h-7 w-7 rounded-lg bg-white shadow-2xs flex items-center justify-center text-gray-700 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
-                                  title="Increase quantity"
+                                  title={isKhmer ? "បន្ថែមបរិមាណ" : "Increase quantity"}
                                 >
                                   <Plus size={13} />
                                 </button>
@@ -838,26 +876,26 @@ function OrdersPageContent() {
 
                         <div>
                           <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                            {orderType === "GrabExpress" || orderType === "Doordash" || orderType === "UberEats" || orderType === "Deliveroo" || orderType === "Foodpanda" || orderType === "DHL Express" ? "Street Address / Building" : "Pickup / Table Location"}
+                            {isKhmer ? "អាសយដ្ឋានផ្លូវ / អគារ" : "Street Address / Building"}
                           </label>
                           <input
                             type="text"
                             value={deliveryAddress}
                             onChange={(e) => setDeliveryAddress(e.target.value)}
-                            placeholder="Enter delivery address..."
+                            placeholder={isKhmer ? "បញ្ចូលអាសយដ្ឋានដឹកជញ្ជូន..." : "Enter delivery address..."}
                             className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all shadow-2xs"
                           />
                         </div>
 
                         <div>
                           <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                            Driver / Chef Instructions (Optional)
+                            {isKhmer ? "សេចក្តីណែនាំដល់អ្នកដឹក / ចុងភៅ (ស្រេចចិត្ត)" : "Driver / Chef Instructions (Optional)"}
                           </label>
                           <input
                             type="text"
                             value={deliveryNotes}
                             onChange={(e) => setDeliveryNotes(e.target.value)}
-                            placeholder="e.g. Ring the doorbell, leave at front door, provide extra napkins..."
+                            placeholder={isKhmer ? "ឧ. ចុចកណ្ដឹងទ្វារ ទុកនៅមាត់ទ្វារមុខ..." : "e.g. Ring the doorbell, leave at front door, provide extra napkins..."}
                             className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
                           />
                         </div>
@@ -873,24 +911,24 @@ function OrdersPageContent() {
                       <div className="flex items-center justify-between pb-4 border-b border-gray-200">
                         <div>
                           <h3 className="text-base font-black text-gray-900">
-                            Bill of Payment Summary
+                            {t("ordersPage.billSummary", "Bill of Payment Summary")}
                           </h3>
                           <span className="text-[11px] text-gray-500">
-                            Live itemized bill &amp; tax breakdown
+                            {isKhmer ? "វិក្កយបត្រលម្អិត & ការគណនាពន្ធផ្ទាល់" : "Live itemized bill & tax breakdown"}
                           </span>
                         </div>
                         <span className="bg-emerald-50 text-emerald-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">
-                          {totalCartCount} ITEMS
+                          {totalCartCount} {isKhmer ? "មុខ" : "ITEMS"}
                         </span>
                       </div>
 
                       {/* Promo Coupons Section */}
                       <div className="py-3.5 border-b border-gray-100 space-y-2">
                         <label className="block text-xs font-bold text-gray-700 flex items-center justify-between">
-                          <span>Apply Coupon Code</span>
+                          <span>{t("ordersPage.havePromo", "Apply Coupon Code")}</span>
                           {couponStatus.isValid && !promoApplied && (
                             <span className="text-[10.5px] text-emerald-700 font-semibold">
-                              New user code: <strong>WELCOME10</strong> ({couponStatus.remainingText})
+                              {isKhmer ? `កូដអ្នកប្រើថ្មី: WELCOME10 (${couponStatus.remainingText})` : <>New user code: <strong>WELCOME10</strong> ({couponStatus.remainingText})</>}
                             </span>
                           )}
                         </label>
@@ -899,7 +937,7 @@ function OrdersPageContent() {
                           <div className="flex items-center justify-between bg-emerald-100/80 border border-emerald-300 px-3 py-2 rounded-xl text-xs text-emerald-900 font-bold">
                             <div className="flex items-center gap-1.5">
                               <Tag size={13} className="text-emerald-700" />
-                              <span>Applied: {promoApplied}</span>
+                              <span>{isKhmer ? "បានអនុវត្ត: " : "Applied: "}{promoApplied}</span>
                             </div>
                             <button
                               type="button"
@@ -918,7 +956,7 @@ function OrdersPageContent() {
                               <Tag size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
                               <input
                                 type="text"
-                                placeholder="Enter coupon code (e.g. WELCOME10)"
+                                placeholder={t("ordersPage.promoPlaceholder", "Enter coupon code (e.g. WELCOME10)")}
                                 value={promoCode}
                                 onChange={(e) => setPromoCode(e.target.value)}
                                 onKeyDown={(e) => e.key === "Enter" && handleApplyPromoCode(promoCode)}
@@ -940,76 +978,52 @@ function OrdersPageContent() {
 
                         {/* Quick Pick Active Vouchers */}
                         {user?.coupons && user.coupons.filter(c => !c.isUsed).length > 0 && !promoApplied && (
-                          <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                            <span className="text-[10.5px] text-gray-500 font-semibold">Your vouchers:</span>
-                            {user.coupons.filter(c => !c.isUsed).map(c => (
-                              <button
-                                key={c.id}
-                                type="button"
-                                onClick={() => handleApplyPromoCode(c.code)}
-                                className="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold transition-all cursor-pointer shadow-2xs"
-                              >
-                                {c.code} ({c.discountPercent}% OFF)
-                              </button>
-                            ))}
+                          <div className="pt-2">
+                            <div className="flex items-center justify-between text-[11px] text-gray-500 font-semibold mb-1.5">
+                              <span className="flex items-center gap-1">
+                                <Ticket size={13} className="text-emerald-600" />
+                                <span>{isKhmer ? "ប័ណ្ណបញ្ចុះតម្លៃរបស់អ្នក (ចុចដើម្បីប្រើ):" : "Your Vouchers (Tap to apply):"}</span>
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {user.coupons.filter(c => !c.isUsed).map(c => (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  onClick={() => handleApplyPromoCode(c.code)}
+                                  className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-300 text-emerald-900 text-xs font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1.5 active:scale-95"
+                                >
+                                  <Tag size={12} className="text-emerald-600" />
+                                  <span>{c.code}</span>
+                                  <span className="px-1.5 py-0.2 rounded-md bg-emerald-600 text-white text-[10px] font-black">
+                                    {c.discountPercent}% OFF
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
                           </div>
                         )}
-                      </div>
-
-                      {/* Payment Method Selector */}
-                      <div className="py-3.5 border-b border-gray-100 space-y-2">
-                        <label className="block text-xs font-bold text-gray-800">
-                          Select Payment Method
-                        </label>
-                        <div className="grid grid-cols-2 gap-2 text-xs">
-                          {[
-                            { name: "ABA Pay (KHQR)", icon: "🇰🇭", badge: "Instant" },
-                            { name: "Credit Card (Visa)", icon: "💳", badge: "Verified" },
-                            { name: "Apple / Google Pay", icon: "📱", badge: "Fast" },
-                            { name: "Cash on Delivery", icon: "💵", badge: "Pay Later" },
-                          ].map((m) => (
-                            <button
-                              key={m.name}
-                              type="button"
-                              onClick={() => setPaymentMethod(m.name)}
-                              className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between ${paymentMethod === m.name
-                                ? "bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/20 text-emerald-950 font-bold"
-                                : "bg-gray-50/70 border-gray-200 text-gray-700 hover:bg-gray-100"
-                                }`}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-base">{m.icon}</span>
-                                <span className="text-[9px] bg-white px-1.5 py-0.2 rounded font-bold text-gray-500 border border-gray-200">
-                                  {m.badge}
-                                </span>
-                              </div>
-                              <span className="text-[11px] font-semibold mt-1 truncate">
-                                {m.name}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
                       </div>
 
                       {/* Financial Calculation Lines */}
                       <div className="space-y-2.5 text-xs text-gray-600 py-3.5 border-b border-gray-200">
                         <div className="flex justify-between">
-                          <span>Dishes Subtotal ({totalCartCount} items)</span>
+                          <span>{isKhmer ? `តម្លៃមុខម្ហូបសរុប (${totalCartCount} មុខ)` : `Dishes Subtotal (${totalCartCount} items)`}</span>
                           <span className="font-bold text-gray-900 font-mono">${totalCartSubtotal.toFixed(2)}</span>
                         </div>
 
                         {discountAmount > 0 && (
                           <div className="flex justify-between text-emerald-700 font-bold">
-                            <span>Discount ({discountPercent}%)</span>
+                            <span>{isKhmer ? `ការបញ្ចុះតម្លៃ (${discountPercent}%)` : `Discount (${discountPercent}%)`}</span>
                             <span className="font-mono">-${discountAmount.toFixed(2)}</span>
                           </div>
                         )}
 
                         <div className="flex justify-between items-center">
-                          <span>Delivery &amp; Service Fee</span>
+                          <span>{t("ordersPage.deliveryFee", "Delivery & Service Fee")}</span>
                           {isFreeDelivery ? (
                             <span className="text-emerald-800 font-black uppercase text-[10px] bg-emerald-100 px-2 py-0.5 rounded-md">
-                              FREE ($0.00)
+                              {isKhmer ? "ឥតគិតថ្លៃ ($0.00)" : "FREE ($0.00)"}
                             </span>
                           ) : (
                             <span className="font-bold text-gray-900 font-mono">${deliveryFee.toFixed(2)}</span>
@@ -1017,7 +1031,7 @@ function OrdersPageContent() {
                         </div>
 
                         <div className="flex justify-between">
-                          <span>Estimated VAT / Tax (8%)</span>
+                          <span>{isKhmer ? "ពន្ធប៉ាន់ស្មាន VAT (៨%)" : "Estimated VAT / Tax (8%)"}</span>
                           <span className="font-bold text-gray-900 font-mono">${tax.toFixed(2)}</span>
                         </div>
                       </div>
@@ -1026,10 +1040,10 @@ function OrdersPageContent() {
                       <div className="pt-3.5 pb-2 flex items-baseline justify-between">
                         <div>
                           <span className="text-sm font-black text-gray-900 block uppercase tracking-tight">
-                            Total Due
+                            {t("ordersPage.grandTotal", "Total Due")}
                           </span>
                           <span className="text-[10px] text-gray-400 font-medium">
-                            Includes all dishes, taxes &amp; packaging
+                            {isKhmer ? "រួមបញ្ចូលមុខម្ហូប ពន្ធ និងការវេចខ្ចប់ទាំងអស់" : "Includes all dishes, taxes & packaging"}
                           </span>
                         </div>
                         <span className="text-2xl font-black text-emerald-800 font-mono">
@@ -1047,11 +1061,11 @@ function OrdersPageContent() {
                         {isSubmittingOrder ? (
                           <div className="flex items-center gap-2">
                             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                            <span>Confirming &amp; Generating Bill...</span>
+                            <span>{t("ordersPage.placingOrder", "Confirming & Generating Bill...")}</span>
                           </div>
                         ) : (
                           <>
-                            <span>Confirm Order &amp; Pay • ${grandTotal.toFixed(2)}</span>
+                            <span>{isKhmer ? `បញ្ជាក់ការកុម្ម៉ង់ & ទូទាត់ • ${grandTotal.toFixed(2)}` : `Confirm Order & Pay • ${grandTotal.toFixed(2)}`}</span>
                             <ArrowRight size={16} />
                           </>
                         )}
@@ -1059,7 +1073,7 @@ function OrdersPageContent() {
 
                       <div className="flex items-center justify-center gap-1.5 text-[10.5px] text-gray-400 text-center mt-3">
                         <ShieldCheck size={14} className="text-emerald-600" />
-                        <span>Instant order receipt &amp; real-time kitchen tracking</span>
+                        <span>{isKhmer ? "វិក្កយបត្របញ្ជាទិញភ្លាមៗ & តាមដានផ្ទះបាយផ្ទាល់" : "Instant order receipt & real-time kitchen tracking"}</span>
                       </div>
                     </div>
                   </div>
@@ -1085,7 +1099,7 @@ function OrdersPageContent() {
                       </div>
                       <div>
                         <h3 className="text-base font-black text-gray-900 leading-tight">
-                          Dishes Ordered in this Bill
+                          {isKhmer ? "មុខម្ហូបដែលបានកុម្ម៉ង់ក្នុងវិក្កយបត្រនេះ" : "Dishes Ordered in this Bill"}
                         </h3>
                         <span className="text-xs text-gray-500 font-medium">
                           {currentOrder.items.reduce((s, i) => s + i.quantity, 0)}{" "}
@@ -1100,7 +1114,7 @@ function OrdersPageContent() {
                       className="text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <RotateCcw size={13} />
-                      <span>Reorder All Dishes</span>
+                      <span>{isKhmer ? "កុម្ម៉ង់មុខម្ហូបទាំងអស់ម្តងទៀត" : "Reorder All Dishes"}</span>
                     </button>
                   </div>
 
@@ -1159,7 +1173,7 @@ function OrdersPageContent() {
                             href={`/Food?search=${encodeURIComponent(item.name)}`}
                             className="text-[10.5px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline block mt-0.5"
                           >
-                            View on Menu
+                            {isKhmer ? "មើលក្នុងបញ្ជីមុខម្ហូប" : "View on Menu"}
                           </Link>
                         </div>
                       </div>
@@ -1175,7 +1189,7 @@ function OrdersPageContent() {
                         {/* Card Header */}
                         <div className="flex items-center gap-2 pb-2 mb-3 border-b border-gray-400 text-gray-500 uppercase tracking-wider font-semibold text-[11px]">
                           <User size={14} className="text-emerald-600 shrink-0" />
-                          <span>Customer Info</span>
+                          <span>{isKhmer ? "ព័ត៌មានអតិថិជន" : "Customer Info"}</span>
                         </div>
 
                         {/* Customer Details */}
@@ -1203,7 +1217,7 @@ function OrdersPageContent() {
                         {/* Card Header */}
                         <div className="flex items-center gap-2 pb-2 mb-3 border-b border-gray-400 text-gray-700 uppercase tracking-wider font-semibold text-[11px]">
                           <Truck size={14} className="text-emerald-600 shrink-0" />
-                          <span>Delivery Info</span>
+                          <span>{isKhmer ? "ព័ត៌មានដឹកជញ្ជូន" : "Delivery Info"}</span>
                         </div>
 
                         {/* Delivery Details */}
@@ -1218,7 +1232,7 @@ function OrdersPageContent() {
 
                             return (
                               <div className="flex items-center justify-between">
-                                <span className="text-gray-800 font-medium">Delivery Partner:</span>
+                                <span className="text-gray-800 font-medium">{isKhmer ? "ដៃគូដឹកជញ្ជូន:" : "Delivery Partner:"}</span>
                                 <div className="flex items-center gap-1.5 font-semibold text-gray-800 bg-white px-2 py-1 rounded-md border border-gray-100 shadow-sm">
                                   <span>{partnerName}</span>
                                   {partnerImage && (
@@ -1268,7 +1282,7 @@ function OrdersPageContent() {
                         className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
                       >
                         <Printer size={14} />
-                        <span>Print / PDF Bill</span>
+                        <span>{t("ordersPage.printBill", "Print / PDF Bill")}</span>
                       </button>
 
                       <button
@@ -1277,7 +1291,7 @@ function OrdersPageContent() {
                         className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-xl text-xs font-semibold transition-all shadow-2xs cursor-pointer"
                       >
                         <Share2 size={13} />
-                        <span>{copiedLink ? "Link Copied!" : "Share Bill"}</span>
+                        <span>{copiedLink ? (isKhmer ? "បានចម្លងតំណ!" : "Link Copied!") : t("ordersPage.shareBill", "Share Bill")}</span>
                       </button>
                     </div>
 
@@ -1287,11 +1301,11 @@ function OrdersPageContent() {
                       className="flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
                     >
                       <QrCode size={14} />
-                      <span>QR Receipt</span>
+                      <span>{isKhmer ? "បង្កាន់ដៃ QR" : "QR Receipt"}</span>
                     </button>
                   </div>
                   <p className="text-[10.5px] text-gray-400 pl-1">
-                    In the print dialog, choose &quot;Save as PDF&quot; to download.
+                    In the print dialog, choose "Save as PDF" to download.
                   </p>
                 </div>
 
@@ -1309,7 +1323,7 @@ function OrdersPageContent() {
                         <span>TastyByte Foods</span>
                       </div>
                       <p className="text-[11px] text-gray-500 font-medium">
-                        Official Bill &amp; Tax Receipt
+                        {isKhmer ? "វិក្កយបត្រផ្លូវការ & បង្កាន់ដៃពន្ធ" : "Official Bill & Tax Receipt"}
                       </p>
                       <p className="text-[10px] text-gray-400">
                         Tax ID: VAT-9948102-KH
@@ -1318,7 +1332,7 @@ function OrdersPageContent() {
 
                     <div className="text-right">
                       <span className="text-xs font-black text-gray-900 block">
-                        TAX INVOICE
+                        {isKhmer ? "វិក្កយបត្រពន្ធ" : "TAX INVOICE"}
                       </span>
                       <span className="text-xs font-mono text-emerald-900 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                         #{currentOrder.orderNumber}
@@ -1351,9 +1365,9 @@ function OrdersPageContent() {
                   <table className="min-w-full space-y-2.5 text-xs text-gray-700 py-3">
                     <thead className="font-bold uppercase tracking-wider text-black border-b-1 border-black">
                       <tr className="flex justify-between">
-                        <th className="text-left">Menu Item</th>
-                        <th className="text-center ml-28">Qty</th>
-                        <th className="text-right">Amount</th>
+                        <th className="text-left">{isKhmer ? "មុខម្ហូប" : "Menu Item"}</th>
+                        <th className="text-center ml-28">{isKhmer ? "ចំនួន" : "Qty"}</th>
+                        <th className="text-right">{isKhmer ? "តម្លៃ" : "Amount"}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1376,7 +1390,7 @@ function OrdersPageContent() {
                   {/* Financial Calculations */}
                   <div className="space-y-2 text-xs text-gray-600 py-3 border-b border-gray-200">
                     <div className="flex justify-between">
-                      <span>Dishes Subtotal</span>
+                      <span>{t("ordersPage.subtotal", "Dishes Subtotal")}</span>
                       <span className="font-bold text-gray-900 font-mono">
                         ${currentOrder.bill.subtotal.toFixed(2)}
                       </span>
@@ -1392,7 +1406,7 @@ function OrdersPageContent() {
                     )}
 
                     <div className="flex justify-between items-center">
-                      <span>Delivery Fee</span>
+                      <span>{t("ordersPage.deliveryFee", "Delivery Fee")}</span>
                       {currentOrder.bill.deliveryFee === 0 ? (
                         <span className="text-emerald-800 font-black uppercase text-[10px] bg-emerald-100 px-2 py-0.5 rounded">
                           FREE
@@ -1405,7 +1419,7 @@ function OrdersPageContent() {
                     </div>
 
                     <div className="flex justify-between">
-                      <span>Estimated VAT / Tax (8%)</span>
+                      <span>{isKhmer ? "ពន្ធប៉ាន់ស្មាន VAT (៨%)" : "Estimated VAT / Tax (8%)"}</span>
                       <span className="font-bold text-gray-900 font-mono">
                         ${currentOrder.bill.tax.toFixed(2)}
                       </span>
@@ -1416,10 +1430,10 @@ function OrdersPageContent() {
                   <div className="pt-3.5 pb-2 flex items-baseline justify-between">
                     <div>
                       <span className="text-sm font-black text-gray-900 block uppercase tracking-tight">
-                        Total Paid
+                        {isKhmer ? "សរុបបានទូទាត់" : "Total Paid"}
                       </span>
                       <span className="text-[10px] text-gray-400">
-                        Includes all applicable taxes
+                        {isKhmer ? "រួមបញ្ចូលពន្ធដែលអាចអនុវត្តបានទាំងអស់" : "Includes all applicable taxes"}
                       </span>
                     </div>
                     <span className="text-2xl font-black text-emerald-800 font-mono">
@@ -1431,7 +1445,7 @@ function OrdersPageContent() {
                   <div className="mt-2.5 p-2.5 bg-gradient-to-r from-amber-50 via-emerald-50 to-teal-50 border border-amber-200/80 rounded-xl flex items-center justify-between text-xs">
                     <span className="font-bold text-gray-800 flex items-center gap-1.5">
                       <Sparkles size={13} className="text-amber-500" />
-                      <span>Loyalty Points Earned:</span>
+                      <span>{isKhmer ? "ពិន្ទុរង្វាន់ទទួលបាន:" : "Loyalty Points Earned:"}</span>
                     </span>
                     <span className="font-mono font-black text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded-lg border border-amber-300">
                       +{currentOrder.earnedPoints !== undefined
@@ -1444,10 +1458,10 @@ function OrdersPageContent() {
                   <div className="mt-4 pt-3 border-t border-dashed border-gray-200 text-center space-y-1">
                     <div className="flex items-center justify-center gap-1.5 text-[11px] text-emerald-800 font-bold">
                       <ShieldCheck size={14} className="text-emerald-600" />
-                      <span>Verified Genuine Payment Receipt</span>
+                      <span>{isKhmer ? "បង្កាន់ដៃទូទាត់ប្រាក់ពិតប្រាកដដែលបានផ្ទៀងផ្ទាត់" : "Verified Genuine Payment Receipt"}</span>
                     </div>
                     <p className="text-[10px] text-gray-400">
-                      Thank you for Ordering with TastyByte! For inquiries contact billing@tastybyte.com
+                      {isKhmer ? "សូមអរគុណសម្រាប់ការកុម្ម៉ង់ជាមួយ TastyByte! សម្រាប់ការសាកសួរ សូមទាក់ទង billing@tastybyte.com" : "Thank you for Ordering with TastyByte! For inquiries contact billing@tastybyte.com"}
                     </p>
                   </div>
                 </div>
@@ -1460,7 +1474,7 @@ function OrdersPageContent() {
                     className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-md transition-all active:scale-98 cursor-pointer"
                   >
                     <RotateCcw size={15} />
-                    <span>Reorder All Items in this Bill</span>
+                    <span>{isKhmer ? "កុម្ម៉ង់មុខម្ហូបទាំងអស់ក្នុងវិក្កយបត្រនេះម្តងទៀត" : "Reorder All Items in this Bill"}</span>
                   </button>
 
                   <Link
@@ -1468,7 +1482,7 @@ function OrdersPageContent() {
                     className="w-full py-3 px-4 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-2xs transition-all"
                   >
                     <ShoppingBag size={14} />
-                    <span>Explore More Food Dishes</span>
+                    <span>{isKhmer ? "ស្វែងរកមុខម្ហូបឆ្ងាញ់ៗបន្ថែម" : "Explore More Food Dishes"}</span>
                   </Link>
                 </div>
               </div>
@@ -1480,153 +1494,235 @@ function OrdersPageContent() {
           {/* ============================================================ */}
           {activeTab === "history" && (
             <div className="space-y-6">
-              {/* Filter & Search Toolbar */}
-              <div className="bg-white rounded-2xl p-4 border border-gray-200/90 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="relative w-full sm:w-80">
-                  <Search
-                    size={15}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Search by Order # or dish name..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-gray-900 font-medium"
-                  />
-                </div>
+              {/* Account Orders & Payments Analytics Banner */}
+              <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-emerald-700/40 relative overflow-hidden">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <span className="text-[10.5px] uppercase font-bold tracking-wider text-emerald-300 block mb-0.5">
+                      {isKhmer ? "ស្ថិតិការកុម្ម៉ង់នៃគណនី" : "Account Order Analytics"}
+                    </span>
+                    <h2 className="text-lg sm:text-xl font-black text-white">
+                      {isKhmer ? `ប្រវត្តិការកុម្ម៉ង់របស់ ${user?.name || ""}` : (user?.name ? `${user.name}'s Order History` : "My Order History")}
+                    </h2>
+                    <p className="text-xs text-emerald-100/80 mt-0.5">
+                      {orders.length === 0
+                        ? "New user account • 0 orders placed"
+                        : `Tracking your ${orders.length} placed order${orders.length > 1 ? "s" : ""} and payments`}
+                    </p>
+                  </div>
 
-                <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
-                  {["all", "active", "delivered"].map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => setFilterStatus(status)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold capitalize transition-colors cursor-pointer ${filterStatus === status
-                        ? "bg-emerald-600 text-white shadow-xs"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                        }`}
-                    >
-                      {status === "all" ? "All Orders" : status}
-                    </button>
-                  ))}
+                  {/* Summary Metric Badges */}
+                  <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                    {/* Orders count */}
+                    <div className="bg-white/10 backdrop-blur-sm border border-white/20 px-3.5 py-2 rounded-2xl text-center min-w-[90px]">
+                      <span className="text-[10px] text-emerald-200 uppercase font-bold block">
+                        {isKhmer ? "បានកុម្ម៉ង់" : "Orders Placed"}
+                      </span>
+                      <span className="text-lg font-black text-white font-mono leading-tight">
+                        {orders.length}
+                      </span>
+                    </div>
+
+                    {/* Total payments */}
+                    <div className="bg-amber-400 text-gray-950 px-3.5 py-2 rounded-2xl text-center min-w-[110px] shadow-sm">
+                      <span className="text-[10px] uppercase font-black block tracking-tight">
+                        Total Paid
+                      </span>
+                      <span className="text-lg font-black font-mono leading-tight">
+                        ${totalOrderPayment.toFixed(2)}
+                      </span>
+                    </div>
+
+                    {/* Active Deliveries */}
+                    <div className="bg-white/10 backdrop-blur-sm border border-white/20 px-3.5 py-2 rounded-2xl text-center min-w-[90px]">
+                      <span className="text-[10px] text-emerald-200 uppercase font-bold block">
+                        {isKhmer ? "កំពុងដំណើរការ" : "Active Now"}
+                      </span>
+                      <span className="text-lg font-black text-emerald-300 font-mono leading-tight">
+                        {activeOrders.length}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* List of Historical Orders */}
-              {filteredOrders.length === 0 ? (
-                <div className="bg-white rounded-3xl p-12 text-center border border-dashed border-gray-300">
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-                    <Receipt size={30} />
+              {orders.length === 0 ? (
+                /* New user with 0 orders display */
+                <div className="bg-white rounded-3xl p-12 text-center border border-dashed border-gray-300 shadow-xs">
+                  <div className="w-18 h-18 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-100 shadow-inner">
+                    <Receipt size={36} />
                   </div>
-                  <h3 className="text-base font-bold text-gray-800">No matching orders found</h3>
-                  <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
-                    Try searching with another keyword or place a new tasty order from our menu!
+                  <h3 className="text-lg font-black text-gray-900">
+                    {isKhmer ? "មិនទាន់មានការកុម្ម៉ង់នៅឡើយទេ" : "0 Orders Placed Yet"}
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
+                    {isKhmer ? "អ្នកមិនទាន់បានកុម្ម៉ង់ម្ហូបណាមួយនៅឡើយទេ។ នៅពេលអ្នកកុម្ម៉ង់លើកដំបូង វិក្កយបត្រ ស្ថានភាពតាមដាន និងការទូទាត់របស់អ្នកនឹងចាប់ផ្តើមកត់ត្រានៅទីនេះដោយស្វ័យប្រវត្តិ!" : "You haven't placed any food orders yet. As soon as you order your first meal, your order bills, tracking status, and payment count will start recording here automatically!"}
                   </p>
-                  <Link
-                    href="/Food"
-                    className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
-                  >
-                    <ShoppingBag size={14} />
-                    <span>Explore Food Menu</span>
-                  </Link>
+                  <div className="mt-5 inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 text-xs font-bold px-3.5 py-1.5 rounded-full border border-emerald-200">
+                    <span>{isKhmer ? "ការទូទាត់បច្ចុប្បន្ន:" : "Current Payments Made:"}</span>
+                    <span className="font-mono text-emerald-900 font-extrabold">$0.00</span>
+                  </div>
+                  <div className="mt-6">
+                    <Link
+                      href="/Food"
+                      className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
+                    >
+                      <ShoppingBag size={15} />
+                      <span>{isKhmer ? "ស្វែងរកមុខម្ហូប & កុម្ម៉ង់លើកដំបូង" : "Browse Food Menu & Place First Order"}</span>
+                    </Link>
+                  </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5">
-                  {filteredOrders.map((order) => (
-                    <div
-                      key={order.id}
-                      className="bg-white rounded-3xl p-5 border border-gray-200 hover:border-emerald-400 hover:shadow-md transition-all group flex flex-col justify-between"
-                    >
-                      <div>
-                        {/* Order Number & Status Header */}
-                        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-extrabold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                              #{order.orderNumber}
-                            </span>
-                            <span className="text-[11px] text-gray-400">
-                              {new Date(order.createdAt).toLocaleDateString()}
-                            </span>
+                <>
+                  {/* Filter & Search Toolbar */}
+                  <div className="bg-white rounded-2xl p-4 border border-gray-200/90 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="relative w-full sm:w-80">
+                      <Search
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                      />
+                      <input
+                        type="text"
+                        placeholder={t("ordersPage.historySearch", "Search by Order # or dish name...")}
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-gray-900 font-medium"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
+                      {["all", "active", "delivered"].map((status) => (
+                        <button
+                          key={status}
+                          type="button"
+                          onClick={() => setFilterStatus(status)}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold capitalize transition-colors cursor-pointer ${filterStatus === status
+                            ? "bg-emerald-600 text-white shadow-xs"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                            }`}
+                        >
+                          {status === "all" ? t("ordersPage.filterAll", "All Orders") : status === "active" ? t("ordersPage.filterActive", "Active") : status === "delivered" ? t("ordersPage.filterDelivered", "Delivered") : status}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* List of Historical Orders */}
+                  {filteredOrders.length === 0 ? (
+                    <div className="bg-white rounded-3xl p-12 text-center border border-dashed border-gray-300">
+                      <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                        <Receipt size={30} />
+                      </div>
+                      <h3 className="text-base font-bold text-gray-800">{t("ordersPage.noOrdersFound", "No matching orders found")}</h3>
+                      <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
+                        {isKhmer ? "សាកល្បងស្វែងរកដោយពាក្យគន្លឹះផ្សេង ឬកុម្ម៉ង់មុខម្ហូបឆ្ងាញ់ៗថ្មីពីបញ្ជីរបស់យើង!" : "Try searching with another keyword or place a new tasty order from our menu!"}
+                      </p>
+                      <Link
+                        href="/Food"
+                        className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+                      >
+                        <ShoppingBag size={14} />
+                        <span>{isKhmer ? "ស្វែងរកបញ្ជីមុខម្ហូប" : "Explore Food Menu"}</span>
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5">
+                      {filteredOrders.map((order) => (
+                        <div
+                          key={order.id}
+                          className="bg-white rounded-3xl p-5 border border-gray-200 hover:border-emerald-400 hover:shadow-md transition-all group flex flex-col justify-between"
+                        >
+                          <div>
+                            {/* Order Number & Status Header */}
+                            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-extrabold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                  #{order.orderNumber}
+                                </span>
+                                <span className="text-[11px] text-gray-400">
+                                  {new Date(order.createdAt).toLocaleDateString()}
+                                </span>
+                              </div>
+
+                            </div>
+
+                            {/* Items Thumbnails Preview */}
+                            <div className="py-3.5 flex items-center gap-2 overflow-x-auto">
+                              {order.items.slice(0, 4).map((item, idx) => (
+                                <div
+                                  key={idx}
+                                  className="relative h-13 w-13 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0"
+                                  title={`${item.name} (${item.quantity}x)`}
+                                >
+                                  <img
+                                    src={item.imageUrl}
+                                    alt={item.name}
+                                    className="h-full w-full object-cover"
+                                  />
+                                  <span className="absolute bottom-0 right-0 bg-black/75 text-white text-[9px] font-bold px-1 rounded-tl">
+                                    ×{item.quantity}
+                                  </span>
+                                </div>
+                              ))}
+                              {order.items.length > 4 && (
+                                <span className="text-xs font-bold text-gray-500 pl-1">
+                                  +{order.items.length - 4} more
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="text-xs text-gray-600 flex items-center justify-between flex-wrap gap-1">
+                              <span>
+                                <strong>{order.items.reduce((s, i) => s + i.quantity, 0)}</strong>{" "}
+                                {isKhmer ? `មុខ • ទូទាត់តាមរយៈ ${order.bill.paymentMethod}` : `dishes • Paid via ${order.bill.paymentMethod}`}
+                              </span>
+                              {order.deliveryPartner && (
+                                <span className="text-[10.5px] font-bold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-md">
+                                  {order.deliveryPartner}
+                                </span>
+                              )}
+                            </div>
                           </div>
 
-                        </div>
-
-                        {/* Items Thumbnails Preview */}
-                        <div className="py-3.5 flex items-center gap-2 overflow-x-auto">
-                          {order.items.slice(0, 4).map((item, idx) => (
-                            <div
-                              key={idx}
-                              className="relative h-13 w-13 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0"
-                              title={`${item.name} (${item.quantity}x)`}
-                            >
-                              <img
-                                src={item.imageUrl}
-                                alt={item.name}
-                                className="h-full w-full object-cover"
-                              />
-                              <span className="absolute bottom-0 right-0 bg-black/75 text-white text-[9px] font-bold px-1 rounded-tl">
-                                ×{item.quantity}
+                          {/* Footer Actions */}
+                          <div className="mt-4 pt-3.5 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <div>
+                              <span className="text-[10px] text-gray-400 uppercase font-semibold block">
+                                {isKhmer ? "សរុបវិក្កយបត្រ" : "Bill Total"}
+                              </span>
+                              <span className="text-base font-black text-emerald-800 font-mono">
+                                ${order.bill.total.toFixed(2)}
                               </span>
                             </div>
-                          ))}
-                          {order.items.length > 4 && (
-                            <span className="text-xs font-bold text-gray-500 pl-1">
-                              +{order.items.length - 4} more
-                            </span>
-                          )}
-                        </div>
 
-                        <div className="text-xs text-gray-600 flex items-center justify-between flex-wrap gap-1">
-                          <span>
-                            <strong>{order.items.reduce((s, i) => s + i.quantity, 0)}</strong>{" "}
-                            dishes • Paid via {order.bill.paymentMethod}
-                          </span>
-                          {order.deliveryPartner && (
-                            <span className="text-[10.5px] font-bold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-md">
-                              {order.deliveryPartner}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleReorder(order.id, order.orderNumber)}
+                                className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1 border border-emerald-200 transition-colors cursor-pointer"
+                              >
+                                <RotateCcw size={12} />
+                                <span>{t("ordersPage.reorder", "Reorder")}</span>
+                              </button>
 
-                      {/* Footer Actions */}
-                      <div className="mt-4 pt-3.5 border-t border-gray-100 flex items-center justify-between gap-2">
-                        <div>
-                          <span className="text-[10px] text-gray-400 uppercase font-semibold block">
-                            Bill Total
-                          </span>
-                          <span className="text-base font-black text-emerald-800 font-mono">
-                            ${order.bill.total.toFixed(2)}
-                          </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedOrder(order);
+                                  setActiveTab("detail");
+                                }}
+                                className="px-3 py-1.5 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                              >
+                                <span>{t("ordersPage.viewBill", "View Bill")}</span>
+                                <ChevronRight size={13} />
+                              </button>
+                            </div>
+                          </div>
                         </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleReorder(order.id, order.orderNumber)}
-                            className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1 border border-emerald-200 transition-colors cursor-pointer"
-                          >
-                            <RotateCcw size={12} />
-                            <span>Reorder</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedOrder(order);
-                              setActiveTab("detail");
-                            }}
-                            className="px-3 py-1.5 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                          >
-                            <span>View Bill</span>
-                            <ChevronRight size={13} />
-                          </button>
-                        </div>
-                      </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -1648,7 +1744,7 @@ function OrdersPageContent() {
 
               <div>
                 <h3 className="text-base font-black text-gray-900">
-                  Digital Bill QR Code
+                  {isKhmer ? "កូដ QR វិក្កយបត្រឌីជីថល" : "Digital Bill QR Code"}
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
                   Order #{currentOrder.orderNumber} • ${currentOrder.bill.total.toFixed(2)}
@@ -1668,7 +1764,7 @@ function OrdersPageContent() {
               </div>
 
               <p className="text-[11px] text-gray-400 leading-relaxed">
-                Scan this QR code with any mobile scanner to inspect itemized payment verification and invoice details.
+                {isKhmer ? "ស្កេនកូដ QR នេះជាមួយម៉ាស៊ីនស្កេនទូរស័ព្ទណាមួយ ដើម្បីពិនិត្យមើលការផ្ទៀងផ្ទាត់ការទូទាត់ និងព័ត៌មានលម្អិតវិក្កយបត្រ។" : "Scan this QR code with any mobile scanner to inspect itemized payment verification and invoice details."}
               </p>
 
               <button
@@ -1676,7 +1772,7 @@ function OrdersPageContent() {
                 onClick={() => setShowQRModal(false)}
                 className="w-full py-2.5 bg-gray-900 hover:bg-black text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
               >
-                Close QR Code
+                {isKhmer ? "បិទកូដ QR" : "Close QR Code"}
               </button>
             </div>
           </div>
@@ -1696,7 +1792,7 @@ export default function OrdersPage() {
           <div className="flex flex-col items-center gap-3">
             <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
             <span className="text-xs font-bold text-gray-600">
-              Loading Order Menu &amp; Bill Details...
+              "Loading..."
             </span>
           </div>
         </div>

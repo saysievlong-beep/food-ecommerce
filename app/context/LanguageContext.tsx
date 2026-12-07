@@ -1,6 +1,20 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
+import {
+  TRANSLATIONS as WEBSITE_TRANSLATIONS,
+  Language,
+  FOOD_TRANSLATIONS,
+} from '../i18n/translations';
 
 export interface CountryLanguage {
   code: string;
@@ -18,13 +32,24 @@ export const COUNTRY_LANGUAGES: CountryLanguage[] = [
   {
     code: 'en-US',
     country: 'United States',
-    countryKh: 'United States',
+    countryKh: 'សហរដ្ឋអាមេរិក',
     language: 'English',
     nativeName: 'English (US)',
     flag: '🇺🇸',
     currency: 'USD',
     currencySymbol: '$',
     region: 'Americas',
+  },
+  {
+    code: 'km-KH',
+    country: 'Cambodia',
+    countryKh: 'កម្ពុជា',
+    language: 'Khmer',
+    nativeName: 'ភាសាខ្មែរ',
+    flag: '🇰🇭',
+    currency: 'KHR',
+    currencySymbol: '៛',
+    region: 'Asia',
   },
   {
     code: 'zh-CN',
@@ -847,7 +872,7 @@ export const COUNTRY_LANGUAGES: CountryLanguage[] = [
   },
 ];
 
-export const TRANSLATIONS: Record<string, Record<string, string>> = {
+export const ADMIN_TRANSLATIONS: Record<string, Record<string, string>> = {
   zh: {
     'admin.dashboard': '仪表板',
     'admin.dishes': '菜品管理',
@@ -955,6 +980,24 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'admin.total_order': 'ការបញ្ជាទិញសរុប',
     'admin.total_sale': 'ការលក់សរុប',
     'admin.total_profit': 'ប្រាក់ចំណេញសរុប',
+    'admin.operations': 'ប្រតិបត្តិការ',
+    'admin.management': 'ការគ្រប់គ្រង',
+    'admin.kitchen': 'ផ្ទះបាយ',
+    'admin.inventory': 'ស្តុកទំនិញ',
+    'admin.executive_dashboard': 'ផ្ទាំងគ្រប់គ្រងប្រតិបត្តិការ',
+    'admin.today': 'ថ្ងៃនេះ',
+    'admin.this_week': 'សប្តាហ៍នេះ',
+    'admin.this_month': 'ខែនេះ',
+    'admin.this_year': 'ឆ្នាំនេះ',
+    'admin.storefront': 'ហាងអនឡាញ',
+    'admin.pos_menu': 'បញ្ជីមុខម្ហូប',
+    'admin.current_order': 'ការបញ្ជាទិញបច្ចុប្បន្ន',
+    'admin.dine_in': 'ញ៉ាំក្នុងហាង',
+    'admin.take_away': 'ខ្ចប់ទៅផ្ទះ',
+    'admin.delivery': 'ដឹកជញ្ជូន',
+    'admin.subtotal': 'សរុបរង',
+    'admin.grand_total': 'សរុបរួម',
+    'admin.charge_print': 'គិតលុយ & បោះពុម្ពវិក្កយបត្រ',
   },
   ja: {
     'admin.dashboard': 'ダッシュボード',
@@ -1290,15 +1333,75 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     'admin.total_order': 'Total Order',
     'admin.total_sale': 'Total Sale',
     'admin.total_profit': 'Total Profit',
+    'admin.operations': 'OPERATIONS',
+    'admin.management': 'MANAGEMENT',
+    'admin.kitchen': 'Kitchen',
+    'admin.inventory': 'Inventory',
+    'admin.executive_dashboard': 'Executive Operations Dashboard',
+    'admin.today': 'Today',
+    'admin.this_week': 'This Week',
+    'admin.this_month': 'This Month',
+    'admin.this_year': 'This Year',
+    'admin.storefront': 'Storefront',
+    'admin.pos_menu': 'Menu',
+    'admin.current_order': 'Current Order',
+    'admin.dine_in': 'Dine in',
+    'admin.take_away': 'Take Away',
+    'admin.delivery': 'Delivery',
+    'admin.subtotal': 'Subtotal',
+    'admin.grand_total': 'Grand Total',
+    'admin.charge_print': 'Charge & Print Ticket',
   },
 };
 
 interface LanguageContextType {
+  // Default Website EN/KH translation API
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  toggleLanguage: () => void;
+  t: (path: string, fallback?: string) => string;
+  getCategoryLabel: (id: string, defaultLabel?: string) => string;
+  getFoodTranslation: (
+    name: string,
+    defaultDesc?: string,
+    defaultCategory?: string,
+    defaultTag?: string
+  ) => {
+    name: string;
+    description: string;
+    category: string;
+    tag: string;
+  };
+  translateBadge: (badge?: string) => string;
+  isKhmer: boolean;
+  isEnglish: boolean;
+  // Admin multi-country selector API
   selectedCountry: CountryLanguage;
   setCountryLanguage: (code: string) => void;
   allCountries: CountryLanguage[];
-  t: (key: string, defaultText?: string) => string;
 }
+
+const BADGE_MAP: Record<string, { en: string; kh: string }> = {
+  popular: { en: 'Popular', kh: 'ពេញនិយម' },
+  "chef's pick": { en: "Chef's Pick", kh: 'ចុងភៅណែនាំ' },
+  "chef's choice": { en: "Chef's Choice", kh: 'ចុងភៅជ្រើសរើស' },
+  trending: { en: 'Trending', kh: 'ពេញនិយមខ្លាំង' },
+  'best seller': { en: 'Best Seller', kh: 'លក់ដាច់បំផុត' },
+  'hot deal': { en: 'Hot Deal', kh: 'ការផ្តល់ជូនក្តៅគគុក' },
+  'selling fast': { en: 'Selling Fast', kh: 'លក់ដាច់លឿន' },
+  'flash deal': { en: 'Flash Deal', kh: 'ការលក់ពិសេស' },
+  new: { en: 'NEW', kh: 'ថ្មី' },
+  'new arrival': { en: 'New Arrival', kh: 'មកដល់ថ្មី' },
+  organic: { en: 'Organic', kh: 'សរីរាង្គ' },
+  'fresh today': { en: 'Fresh Today', kh: 'ស្រស់ៗថ្ងៃនេះ' },
+  'super deal': { en: 'Super Deal', kh: 'ការផ្តល់ជូនអស្ចារ្យ' },
+  '50% off': { en: '50% OFF', kh: 'បញ្ចុះ 50%' },
+  '46% off': { en: '46% OFF', kh: 'បញ្ចុះ 46%' },
+  '47% off': { en: '47% OFF', kh: 'បញ្ចុះ 47%' },
+  '45% off': { en: '45% OFF', kh: 'បញ្ចុះ 45%' },
+};
+
+const LANGUAGE_STORAGE_KEY = 'app_language';
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
@@ -1321,8 +1424,9 @@ function subscribeLang(callback: () => void) {
 function getLangSnapshot(): string {
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
-    if (!saved || saved.toLowerCase().startsWith('km')) {
-      return DEFAULT_COUNTRY.code;
+    if (!saved) {
+      const appLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      return appLang === 'kh' ? 'km-KH' : DEFAULT_COUNTRY.code;
     }
     return saved;
   } catch {
@@ -1334,7 +1438,9 @@ function getLangServerSnapshot(): string {
   return DEFAULT_COUNTRY.code;
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguageState] = useState<Language>('en');
+
   const activeCode = useSyncExternalStore(
     subscribeLang,
     getLangSnapshot,
@@ -1344,85 +1450,247 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const selectedCountry =
     COUNTRY_LANGUAGES.find((c) => c.code === activeCode) || DEFAULT_COUNTRY;
 
-  // Clear any stale Khmer language selection from localStorage
+  // Load default website/admin language (en/kh) from localStorage
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(LANG_STORAGE_KEY);
-        if (saved && saved.toLowerCase().startsWith('km')) {
-          localStorage.setItem(LANG_STORAGE_KEY, DEFAULT_COUNTRY.code);
-          window.dispatchEvent(new Event(LANG_CHANGE_EVENT));
-        }
-      } catch {
-        // ignore
+    try {
+      const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      const savedCountry = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === 'kh' || saved === 'en') {
+        setLanguageState(saved);
+      } else if (savedCountry && savedCountry.toLowerCase().startsWith('km')) {
+        setLanguageState('kh');
       }
+    } catch {
+      // ignore
     }
   }, []);
 
-  // Sync HTML lang and data attributes when country/language changes
+  // Listen to storage events from other tabs or windows for app_language
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === LANGUAGE_STORAGE_KEY && (e.newValue === 'kh' || e.newValue === 'en')) {
+        setLanguageState(e.newValue);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  // Sync HTML lang and data attributes when language or country changes
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      const langPrefix = selectedCountry.code.split('-')[0].toLowerCase();
+      const langPrefix =
+        language === 'kh'
+          ? 'kh'
+          : selectedCountry.code.split('-')[0].toLowerCase();
       document.documentElement.lang = langPrefix;
       document.documentElement.setAttribute('data-country-code', selectedCountry.code);
     }
-  }, [selectedCountry]);
+  }, [language, selectedCountry]);
 
-  const setCountryLanguage = (code: string) => {
+  const setLanguage = useCallback((lang: Language) => {
+    setLanguageState(lang);
+    const syncedCountryCode = lang === 'kh' ? 'km-KH' : 'en-US';
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+      localStorage.setItem(LANG_STORAGE_KEY, syncedCountryCode);
+      if (typeof document !== 'undefined') {
+        document.documentElement.lang = lang;
+        document.documentElement.setAttribute('data-country-code', syncedCountryCode);
+      }
+      window.dispatchEvent(new Event('languagechange'));
+      window.dispatchEvent(new Event(LANG_CHANGE_EVENT));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleLanguage = useCallback(() => {
+    setLanguage(language === 'en' ? 'kh' : 'en');
+  }, [language, setLanguage]);
+
+  const setCountryLanguage = useCallback((code: string) => {
     const found = COUNTRY_LANGUAGES.find((c) => c.code === code);
     if (found) {
       try {
         localStorage.setItem(LANG_STORAGE_KEY, code);
+        if (code.toLowerCase().startsWith('km')) {
+          setLanguageState('kh');
+          localStorage.setItem(LANGUAGE_STORAGE_KEY, 'kh');
+        } else if (code.toLowerCase().startsWith('en')) {
+          setLanguageState('en');
+          localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+        }
       } catch {
-        // Fallback
+        // ignore
       }
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event(LANG_CHANGE_EVENT));
+        window.dispatchEvent(new Event('languagechange'));
       }
     }
-  };
+  }, []);
 
-  const t = (key: string, defaultText?: string): string => {
-    // 1. Try exact code, e.g. "zh-CN"
-    const exact = TRANSLATIONS[selectedCountry.code]?.[key];
-    if (exact) return exact;
+  const t = useCallback(
+    (path: string, fallback?: string): string => {
+      // 1. If Khmer is active (via EN/KH switch or km-KH country), check Khmer admin dictionary first
+      if (language === 'kh' || selectedCountry.code.toLowerCase().startsWith('km')) {
+        const kmAdmin = ADMIN_TRANSLATIONS['km']?.[path];
+        if (kmAdmin) return kmAdmin;
+      }
 
-    // 2. Try language prefix, e.g. "zh", "km", "ja"
-    const prefix = selectedCountry.code.split('-')[0].toLowerCase();
-    const byPrefix = TRANSLATIONS[prefix]?.[key];
-    if (byPrefix) return byPrefix;
+      // 2. If a non-default country is selected (e.g. Admin multi-language), check ADMIN_TRANSLATIONS first
+      if (selectedCountry.code !== DEFAULT_COUNTRY.code) {
+        const exact = ADMIN_TRANSLATIONS[selectedCountry.code]?.[path];
+        if (exact) return exact;
 
-    // 3. Fallback to English
-    const fallback = TRANSLATIONS['en']?.[key];
-    if (fallback) return fallback;
+        const prefix = selectedCountry.code.split('-')[0].toLowerCase();
+        const byPrefix = ADMIN_TRANSLATIONS[prefix]?.[path];
+        if (byPrefix) return byPrefix;
+      }
 
-    return defaultText ?? key;
-  };
+      // 3. Check nested dot-notation in Default Website EN/KH translations
+      const parts = path.split('.');
+      let current: unknown = WEBSITE_TRANSLATIONS;
+      let foundNested = true;
+      for (const part of parts) {
+        if (current && typeof current === 'object' && part in (current as Record<string, unknown>)) {
+          current = (current as Record<string, unknown>)[part];
+        } else {
+          foundNested = false;
+          break;
+        }
+      }
+      if (foundNested && current && typeof current === 'object' && language in (current as Record<string, unknown>)) {
+        return (current as Record<string, string>)[language];
+      }
+
+      // 4. Check flat Admin dictionary (selected country -> prefix -> English)
+      const exactAdmin = ADMIN_TRANSLATIONS[selectedCountry.code]?.[path];
+      if (exactAdmin) return exactAdmin;
+      const prefixAdmin = ADMIN_TRANSLATIONS[selectedCountry.code.split('-')[0].toLowerCase()]?.[path];
+      if (prefixAdmin) return prefixAdmin;
+      const fallbackAdmin = ADMIN_TRANSLATIONS['en']?.[path];
+      if (fallbackAdmin) return fallbackAdmin;
+
+      return fallback ?? (parts.length > 1 ? parts[parts.length - 1] : path);
+    },
+    [language, selectedCountry]
+  );
+
+  const getCategoryLabel = useCallback(
+    (id: string, defaultLabel?: string): string => {
+      const cleanId = id.toLowerCase().trim();
+      const catTranslations = (
+        WEBSITE_TRANSLATIONS.categories as Record<string, { en: string; kh: string }>
+      )[cleanId];
+      if (catTranslations && catTranslations[language]) {
+        return catTranslations[language];
+      }
+      return defaultLabel || id;
+    },
+    [language]
+  );
+
+  const translateBadge = useCallback(
+    (badge?: string): string => {
+      if (!badge) return '';
+      if (language === 'en') return badge;
+      const clean = badge.trim().toLowerCase();
+      if (BADGE_MAP[clean]) {
+        return BADGE_MAP[clean][language] || badge;
+      }
+      return badge;
+    },
+    [language]
+  );
+
+  const getFoodTranslation = useCallback(
+    (name: string, defaultDesc = '', defaultCategory = '', defaultTag = '') => {
+      if (language === 'en') {
+        return {
+          name,
+          description: defaultDesc,
+          category: defaultCategory,
+          tag: defaultTag,
+        };
+      }
+      const entry = FOOD_TRANSLATIONS[name];
+      if (entry) {
+        return {
+          name: entry.name || name,
+          description: entry.description || defaultDesc,
+          category: entry.category || getCategoryLabel(defaultCategory, defaultCategory),
+          tag: entry.tag ? translateBadge(entry.tag) : translateBadge(defaultTag),
+        };
+      }
+      return {
+        name,
+        description: defaultDesc,
+        category: getCategoryLabel(defaultCategory, defaultCategory),
+        tag: translateBadge(defaultTag),
+      };
+    },
+    [language, getCategoryLabel, translateBadge]
+  );
+
+  const value = useMemo<LanguageContextType>(
+    () => ({
+      language,
+      setLanguage,
+      toggleLanguage,
+      t,
+      getCategoryLabel,
+      getFoodTranslation,
+      translateBadge,
+      isKhmer: language === 'kh',
+      isEnglish: language === 'en',
+      selectedCountry,
+      setCountryLanguage,
+      allCountries: COUNTRY_LANGUAGES,
+    }),
+    [
+      language,
+      setLanguage,
+      toggleLanguage,
+      t,
+      getCategoryLabel,
+      getFoodTranslation,
+      translateBadge,
+      selectedCountry,
+      setCountryLanguage,
+    ]
+  );
 
   return (
-    <LanguageContext.Provider
-      value={{
-        selectedCountry,
-        setCountryLanguage,
-        allCountries: COUNTRY_LANGUAGES,
-        t,
-      }}
-    >
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );
 }
 
-export function useLanguage() {
+export function useLanguage(): LanguageContextType {
   const context = useContext(LanguageContext);
   if (!context) {
     return {
+      language: 'en',
+      setLanguage: () => {},
+      toggleLanguage: () => {},
+      t: (path: string, fallback?: string) => fallback ?? path,
+      getCategoryLabel: (id: string, defaultLabel?: string) => defaultLabel || id,
+      getFoodTranslation: (name: string, defaultDesc = '', defaultCategory = '', defaultTag = '') => ({
+        name,
+        description: defaultDesc,
+        category: defaultCategory,
+        tag: defaultTag,
+      }),
+      translateBadge: (badge?: string) => badge || '',
+      isKhmer: false,
+      isEnglish: true,
       selectedCountry: DEFAULT_COUNTRY,
       setCountryLanguage: () => {},
       allCountries: COUNTRY_LANGUAGES,
-      t: (key: string, defaultText?: string) => defaultText ?? key,
     };
   }
   return context;
 }
-

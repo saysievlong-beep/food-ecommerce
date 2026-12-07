@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Star, Sparkles, Plus, Check } from "lucide-react";
+import { Star, Sparkles, Plus, Minus, Check } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useOrders } from "../context/OrderContext";
+import { useLanguage } from "../context/LanguageContext";
 
 export type FoodItem = {
   id: string;
@@ -101,9 +102,16 @@ export function FoodCard({
   isVisible = true,
 }: FoodCardProps) {
   const router = useRouter();
+  const { t, getFoodTranslation, isKhmer } = useLanguage();
   const { requireAuth } = useAuth();
   const { addToCart } = useOrders();
   const [isAdded, setIsAdded] = useState(false);
+
+  const translated = getFoodTranslation(name, description, category, tag);
+  const displayName = translated.name;
+  const displayDesc = translated.description;
+  const displayCategory = translated.category;
+  const displayTag = translated.tag;
 
   const handleCardClick = () => {
     try {
@@ -129,18 +137,18 @@ export function FoodCard({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    requireAuth(() => {
+    const success = addToCart({
+      id,
+      name,
+      category: category || "Trending",
+      price,
+      imageUrl,
+      quantity: 1,
+    });
+    if (success !== false) {
       setIsAdded(true);
-      addToCart({
-        id,
-        name,
-        category: category || "Trending",
-        price,
-        imageUrl,
-        quantity: 1,
-      });
-      setTimeout(() => setIsAdded(false), 1500);
-    }, `Please log in to order ${name}.`);
+      setTimeout(() => setIsAdded(false), 1200);
+    }
   };
 
   return (
@@ -160,12 +168,12 @@ export function FoodCard({
       <div className="relative h-48 w-full overflow-hidden bg-gray-100">
         <img
           src={imageUrl}
-          alt={name}
+          alt={displayName}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        {tag && (
+        {displayTag && (
           <span className="absolute left-3 top-3 inline-flex items-center rounded-md bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-            {tag}
+            {displayTag}
           </span>
         )}
       </div>
@@ -173,15 +181,15 @@ export function FoodCard({
       {/* Details & Centered Menu Title & Description */}
       <div className="flex flex-1 flex-col justify-between p-4.5">
         <div>
-          {category && (
+          {displayCategory && (
             <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 mb-1 block">
-              {category}
+              {displayCategory}
             </span>
           )}
 
           {/* Centered Menu Name */}
           <h3 className="text-base font-bold text-gray-900 group-hover:text-emerald-700 transition-colors">
-            {name}
+            {displayName}
           </h3>
 
           {/* Rating */}
@@ -190,14 +198,14 @@ export function FoodCard({
               <Star size={13} className="fill-amber-400 text-amber-400" />
               <span className="font-semibold text-gray-800">{rating.toFixed(1)}</span>
               {typeof reviews === "number" && (
-                <span className="text-gray-400 font-normal">({reviews} reviews)</span>
+                <span className="text-gray-400 font-normal">({reviews} {t('common.reviews', 'reviews')})</span>
               )}
             </div>
           )}
 
           {/* Text Describe Detail */}
           <p className="mt-2 text-xs text-gray-600 leading-relaxed line-clamp-2">
-            {description}
+            {displayDesc}
           </p>
         </div>
 
@@ -215,7 +223,7 @@ export function FoodCard({
                 <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md border inline-flex items-center gap-0.5 ${
                   isDouble ? "text-amber-800 bg-amber-50 border-amber-200" : "text-emerald-800 bg-emerald-50 border-emerald-200"
                 }`}>
-                  +{pts} {pts === 1 ? "pt" : "pts"} {isDouble && <span className="text-[8px] bg-amber-200 text-amber-900 px-0.5 rounded font-black">2x</span>}
+                  +{pts} {isKhmer ? "ពិន្ទុ" : pts === 1 ? "pt" : "pts"} {isDouble && <span className="text-[8px] bg-amber-200 text-amber-900 px-0.5 rounded font-black">2x</span>}
                 </span>
               );
             })()}
@@ -233,12 +241,12 @@ export function FoodCard({
             {isAdded ? (
               <>
                 <Check size={13} className="stroke-[3]" />
-                <span>Added</span>
+                <span>{t('cart.addedToCart', 'Added')}</span>
               </>
             ) : (
               <>
                 <Plus size={13} className="stroke-[2.5]" />
-                <span>Add</span>
+                <span>{t('cart.addToCart', 'Add')}</span>
               </>
             )}
           </button>
@@ -255,10 +263,13 @@ export type TrendFoodProps = {
 };
 
 export default function TrendFood({
-  title = "Trending Delicious Dishes",
-  subtitle = "Explore our most loved handcrafted specialties and culinary highlights.",
+  title,
+  subtitle,
   items = DEFAULT_TRENDING_FOODS,
 }: TrendFoodProps) {
+  const { t } = useLanguage();
+  const displayTitle = title || t('home.trendingTitle', 'Trending Delicious Dishes');
+  const displaySubtitle = subtitle || t('home.trendingSubtitle', 'Explore our most loved handcrafted specialties and culinary highlights.');
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -303,18 +314,18 @@ export default function TrendFood({
         >
           <div className="flex items-center gap-2 text-emerald-600 font-semibold text-xs uppercase tracking-wider mb-1">
             <Sparkles size={14} />
-            <span>Highlights</span>
+            <span>{t('common.highlights', 'Highlights')}</span>
           </div>
           <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-            {title}
+            {displayTitle}
           </h2>
           <p className="mt-1 text-sm text-gray-500 max-w-2xl">
-            {subtitle}
+            {displaySubtitle}
           </p>
         </div>
 
         {/* Grid of Simple Picture Cards */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((food, index) => (
             <FoodCard
               key={food.id}

@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Flame, ArrowRight, Star, TrendingUp, Trophy } from "lucide-react";
+import { Flame, ArrowRight, Star } from "lucide-react";
 import { DateRangeFilter } from "./AdminStatCards";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface BestSellingDishesCardProps {
   dateRange?: DateRangeFilter;
@@ -13,6 +14,7 @@ export default function BestSellingDishesCard({
   dateRange = "today",
   onNavigateDishes,
 }: BestSellingDishesCardProps) {
+  const { isKhmer } = useLanguage();
   // Today's Ranking
   const todayDishes = [
     {
@@ -301,19 +303,19 @@ export default function BestSellingDishesCard({
   const dateBadge =
     dateRange === "today" ? (
       <span className="px-1.5 py-0.2 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold">
-        Today
+        {isKhmer ? "ថ្ងៃនេះ" : "Today"}
       </span>
     ) : dateRange === "week" ? (
       <span className="px-1.5 py-0.2 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 text-[9px] font-bold">
-        This Week
+        {isKhmer ? "សប្តាហ៍នេះ" : "This Week"}
       </span>
     ) : dateRange === "month" ? (
       <span className="px-1.5 py-0.2 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 text-[9px] font-bold">
-        This Month
+        {isKhmer ? "ខែនេះ" : "This Month"}
       </span>
     ) : (
       <span className="px-1.5 py-0.2 rounded-full bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[9px] font-black uppercase tracking-wider border border-emerald-300/80 dark:border-emerald-700/60">
-        This Year (2026)
+        {isKhmer ? "ឆ្នាំនេះ (2026)" : "This Year (2026)"}
       </span>
     );
 
@@ -340,11 +342,11 @@ export default function BestSellingDishesCard({
           </div>
           <div>
             <h3 className="text-xs font-bold text-gray-900 dark:text-white tracking-tight flex items-center gap-1.5">
-              <span>Best-Selling Dishes</span>
+              <span>{isKhmer ? "មុខម្ហូបលក់ដាច់បំផុត" : "Best-Selling Dishes"}</span>
               {dateBadge}
             </h3>
             <p className="text-[10px] text-gray-400">
-              Ranked by kitchen order frequency &amp; gross revenue
+              {isKhmer ? "ចំណាត់ថ្នាក់តាមចំនួនកុម្ម៉ង់ និងចំណូលសរុប" : "Ranked by kitchen order frequency & gross revenue"}
             </p>
           </div>
         </div>
@@ -355,7 +357,7 @@ export default function BestSellingDishesCard({
             onClick={onNavigateDishes}
             className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 transition-colors cursor-pointer"
           >
-            <span>All Dishes</span>
+            <span>{isKhmer ? "មុខម្ហូបទាំងអស់" : "All Dishes"}</span>
             <ArrowRight className="w-3 h-3" />
           </button>
         )}
@@ -409,7 +411,9 @@ export default function BestSellingDishesCard({
                 <div className="flex items-center gap-1.5 text-[9px] text-gray-400">
                   <span>{dish.category}</span>
                   <span>·</span>
-                  <span className="font-bold text-gray-700 dark:text-slate-300">{dish.soldCount.toLocaleString()} orders</span>
+                  <span className="font-bold text-gray-700 dark:text-slate-300">
+                    {dish.soldCount.toLocaleString()} {isKhmer ? "ការកុម្ម៉ង់" : "orders"}
+                  </span>
                   <span>·</span>
                   <div className="flex items-center text-amber-500 gap-0.5">
                     <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
